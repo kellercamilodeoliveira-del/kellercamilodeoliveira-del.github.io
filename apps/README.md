@@ -95,3 +95,8 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - O app tem o Roteiro de abordagem (empresa pequena x empresa grande) e o filtro por porte (Todos / Pequenas / Grandes).
 - Status (contatada / descartada) e empresas adicionadas à mão ficam no Firebase `escritorio-c3acb`, no documento `os_oficinas/keller-ia-prospeccao` (subcoleções `status` e `extras`). Usa as mesmas regras das Fichas de Serviço: o administrador é o mesmo do Ponto; cada pessoa liberada é um `os_usuarios/{uid}` com `oficinaId: 'keller-ia-prospeccao'`. Esse documento aparece na lista de oficinas do painel do MR Truck como "Keller IA – Prospecção (não é oficina)": não mexer nele por lá.
 - Quem libera acesso: o Keller, na parte "Quem tem acesso" do próprio app.
+
+## Alerta de Vencimentos SST — demonstração para a Gers Florestal
+- Demo: https://kellercamilodeoliveira-del.github.io/apps/alerta-vencimentos/ (arquivo único `apps/alerta-vencimentos/index.html`).
+- Controla vencimento de ASO, treinamentos (NR-31, NR-35, NR-12…), PGR, PCMSO e PPP, com resumo para WhatsApp.
+- Dados de exemplo fictícios; o que o usuário lança fica só no navegador dele (localStorage `alertaVenc1`). Ainda sem Firebase nem envio automático pelo motor.

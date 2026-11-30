@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alerta de Vencimentos SST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prático, de campo — um quadro de controle do SESMT, sem enfeite
+   IDEA: a régua de vencimentos pregada na parede do escritório da frente florestal
+   PICTURE: régua dos próximos 90 dias com cada documento marcado no dia em que vence
+   COLOUR and TYPE: verde-eucalipto escuro + papel claro + laranja de sinalização; Barlow Condensed + Inter
+   LAYOUT: cabeçalho, contadores e régua no topo; abas com a lista de trabalho logo abaixo */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f3,#0c1a14);--card:light-dark(#ffffff,#12261d);--ink:light-dark(#10241a,#e6efe8);
+--mut:light-dark(#5b6d62,#9fb3a6);--line:light-dark(#dbe4dd,#24402f);--brand:#0f3d2e;--acc:#f26a1b;
+--red:light-dark(#c62828,#ff6b6b);--org:light-dark(#d9540f,#ff9a52);--amb:light-dark(#a87500,#f3c44b);--blu:light-dark(#1f6390,#7cc0ee);--grn:light-dark(#2e7d32,#7fd38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05}
+header{background:var(--brand);color:#eef5f0;padding:22px max(4vw,16px) 20px}
+header .top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;max-width:1180px;margin:auto}
+h1{font-size:clamp(32px,6vw,46px);margin:0}
+header p{margin:4px 0 0;color:#bcd3c4;font-size:15px}
+.tag{background:var(--acc);color:#fff;font-weight:600;font-size:13px;padding:4px 10px;border-radius:99px;white-space:nowrap}
+main{max-width:1180px;margin:auto;padding:18px max(4vw,16px) 48px}
+.counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.c .num{font-size:clamp(30px,5vw,40px);display:block}
+.c small{color:var(--mut);font-size:13px}
+.c.on{outline:3px solid var(--acc)}
+.ruler{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:12px;padding:14px 14px 10px}
+.ruler h2{font-size:22px;margin:0 0 6px}
+.track{position:relative;height:84px;margin:8px 4px 0;border-bottom:2px solid var(--ink)}
+.zone{position:absolute;top:0;bottom:0}
+.dot{position:absolute;width:14px;height:14px;border-radius:50%;transform:translate(-50%,0);border:2px solid var(--card);cursor:pointer}
+.tick{position:absolute;bottom:-22px;font-size:12px;color:var(--mut);transform:translateX(-50%);white-space:nowrap}
+.tick:before{content:"";position:absolute;left:50%;top:-6px;height:6px;border-left:1px solid var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:30px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+nav{display:flex;gap:6px;overflow-x:auto;margin:20px 0 12px;padding-bottom:2px}
+nav button{flex:none;font:600 15px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:10px 16px;min-height:44px;cursor:pointer}
+nav button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.bar input{flex:1 1 220px;width:auto}.bar select{flex:0 1 200px;width:auto}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--s);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.row b{font-weight:600}.row .meta{color:var(--mut);font-size:14px}
+.pill{font-size:13px;font-weight:600;color:var(--s);white-space:nowrap;text-align:right}
+.pill span{display:block;color:var(--mut);font-weight:500}
+.ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--s) 14%,transparent);color:var(--s);font:700 13px Inter}
+.btn{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--brand);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.acc{background:var(--acc)}
+.renew{grid-column:1/-1;display:none;gap:8px;flex-wrap:wrap;align-items:center;padding-top:6px}
+.renew.open{display:flex}.renew input{width:auto;flex:1 1 160px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.card h2{font-size:24px;margin:0 0 8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.f{margin-bottom:12px}.hint{font-size:13px;color:var(--mut);margin-top:4px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.person h3{margin:0 0 2px;font-size:17px}.person .meta{color:var(--mut);font-size:14px;margin-bottom:8px}
+.chip{display:inline-block;font-size:13px;padding:3px 9px;border-radius:99px;margin:0 4px 4px 0;background:color-mix(in srgb,var(--s) 14%,transparent);color:var(--s);font-weight:600}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 Inter,sans-serif;margin:0 0 10px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{display:flex;gap:6px;align-items:center;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:8px 12px;cursor:pointer}
+.checks input{width:18px;min-height:0;height:18px}
+.empty{color:var(--mut);padding:24px;text-align:center}
+.note{font-size:13px;color:var(--mut);margin-top:18px}
+footer{text-align:center;font-size:13px;color:var(--mut);padding:0 16px 30px}
+@media(max-width:700px){.counts{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.c{padding:10px}.c small{font-size:12px}.row{grid-template-columns:minmax(0,1fr) auto}.ico{display:none}}
+@media(prefers-reduced-motion:no-preference){.dot{transition:transform .2s}.dot:hover{transform:translate(-50%,0) scale(1.5)}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div><h1>Alerta de Vencimentos</h1><p>ASO, treinamentos, PPP, PCMSO e PGR num quadro só — com aviso antes de vencer</p></div>
+  <span class="tag" id="empresaTag">Gers Florestal · demonstração</span>
+</div></header>
+<main>
+  <div class="counts" id="counts"></div>
+  <section class="ruler">
+    <h2>Próximos 90 dias</h2>
+    <div class="track" id="track"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <nav id="tabs">
+    <button data-t="lista" class="on">Vencimentos</button>
+    <button data-t="pessoas">Por colaborador</button>
+    <button data-t="novo">Novo registro</button>
+    <button data-t="alertas">Alertas no WhatsApp</button>
+    <button data-t="tipos">Prazos padrão</button>
+  </nav>
+  <section id="v-lista">
+    <div class="bar"><input id="q" placeholder="Buscar nome, documento ou frente…" aria-label="Buscar"><select id="fFrente" aria-label="Frente"></select><select id="fTipo" aria-label="Tipo"></select></div>
+    <div id="list"></div>
+  </section>
+  <section id="v-pessoas" hidden><div class="people" id="people"></div></section>
+  <section id="v-novo" hidden>
+    <form class="card" id="form">
+      <h2>Lançar documento</h2>
+      <div class="grid2">
+        <div class="f"><label for="nTipo">Documento</label><select id="nTipo"></select></div>
+        <div class="f"><label for="nQuem">Colaborador (vazio = documento da empresa)</label><input id="nQuem" list="dlPessoas" placeholder="Ex.: João Pereira"><datalist id="dlPessoas"></datalist></div>
+        <div class="f"><label for="nFrente">Frente / setor</label><input id="nFrente" list="dlFrentes" placeholder="Ex.: Colheita"><datalist id="dlFrentes"></datalist></div>
+        <div class="f"><label for="nFeito">Data de realização</label><input type="date" id="nFeito" required></div>
+        <div class="f"><label for="nVence">Vencimento</label><input type="date" id="nVence" required><div class="hint" id="nHint"></div></div>
+        <div class="f"><label for="nForn">Clínica / instrutor / responsável</label><input id="nForn" placeholder="Ex.: Clínica Ocupacional Marília"></div>
+      </div>
+      <button class="btn" type="submit">Salvar registro</button> <span id="nOk" class="hint"></span>
+    </form>
+  </section>
+  <section id="v-alertas" hidden>
+    <div class="card">
+      <h2>Quem recebe</h2>
+      <div id="resp"></div>
+      <div class="grid2" style="margin-top:8px">
+        <div class="f"><label for="rNome">Nome</label><input id="rNome" placeholder="Ex.: Auxiliar de SST"></div>
+        <div class="f"><label for="rFone">WhatsApp com DDD</label><input id="rFone" inputmode="tel" placeholder="(14) 99999-9999"></div>
+      </div>
+      <button class="btn alt" id="rAdd" type="button">Adicionar responsável</button>
+    </div>
+    <div class="card">
+      <h2>Quando avisar</h2>
+      <div class="checks" id="ante"></div>
+      <div class="hint">O aviso sai nesses marcos antes do vencimento e todo dia depois que venceu, até ser renovado.</div>
+    </div>
+    <div class="card">
+      <h2>Resumo de hoje</h2>
+      <pre id="msg"></pre>
+      <button class="btn" id="copy" type="button">Copiar mensagem</button>
+      <span id="waLinks"></span> <span id="cOk" class="hint"></span>
+      <div class="hint">Na versão instalada, este resumo chega sozinho no WhatsApp de cada responsável toda manhã, sem ninguém apertar botão.</div>
+    </div>
+  </section>
+  <section id="v-tipos" hidden>
+    <div class="card"><h2>Prazo padrão de cada documento</h2>
+    <div class="hint" style="margin-bottom:10px">Ao lançar, o vencimento é calculado com este prazo e pode ser ajustado. Os prazos são sugestões iniciais — o SESMT da empresa define os seus conforme PGR/PCMSO.</div>
+    <div id="tipos"></div></div>
+  </section>
+  <p class="note">Dados de exemplo, com nomes fictícios, só para demonstração. As alterações ficam salvas neste navegador. <button class="btn alt" id="reset" type="button" style="min-height:36px;padding:6px 12px;font-size:13px">Restaurar exemplo</button></p>
+</main>
+<footer>Keller IA · sistemas sob medida para a sua empresa · (14) 98832-4456</footer>
+<script>
+{
+const DAY=864e5, T0=new Date(new Date().toDateString());
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const add=(n)=>iso(new Date(T0.getTime()+n*DAY));
+const addM=(s,m)=>{const d=new Date(s+"T00:00");d.setMonth(d.getMonth()+m);return iso(d)};
+const br=s=>s.split("-").reverse().join("/");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TIPOS0=[
+ {id:"ASO",nome:"ASO periódico",m:12,sig:"ASO"},
+ {id:"NR31",nome:"NR-31 · Operação de motosserra",m:24,sig:"MS"},
+ {id:"NR12",nome:"NR-12 · Operação de máquinas florestais",m:24,sig:"MQ"},
+ {id:"NR35",nome:"NR-35 · Trabalho em altura",m:24,sig:"35"},
+ {id:"NR06",nome:"Treinamento de uso de EPI",m:12,sig:"EPI"},
+ {id:"INT",nome:"Integração no portal do contratante",m:12,sig:"PT"},
+ {id:"CNH",nome:"CNH / curso de motorista",m:60,sig:"CNH"},
+ {id:"PGR",nome:"PGR / PGRTR · revisão",m:24,sig:"PGR",emp:1},
+ {id:"PCMSO",nome:"PCMSO · relatório analítico",m:12,sig:"PC",emp:1},
+ {id:"PPP",nome:"PPP · revisão",m:12,sig:"PPP",emp:1}];
+const P=[["João Pereira","Colheita"],["Marcos Silva","Colheita"],["Ana Ribeiro","Silvicultura"],["Luiz Fernandes","Silvicultura"],["Carlos Souza","Oficina"],["Rafael Lima","Transporte"],["Diego Alves","Colheita"],["Paulo Matos","Transporte"]];
+const SEED=()=>{let id=1;const r=(t,i,d,f)=>{const tp=TIPOS0.find(x=>x.id===t);const v=add(d);return{id:id++,tipo:t,quem:i==null?"":P[i][0],frente:i==null?"Empresa":P[i][1],feito:addM(v,-tp.m),vence:v,forn:f||""}};
+ return[r("ASO",0,-4,"Clínica Ocupacional"),r("NR31",0,52),r("ASO",1,6,"Clínica Ocupacional"),r("NR31",1,23),r("INT",1,140),
+ r("ASO",2,38),r("NR06",2,-11),r("ASO",3,190),r("NR35",3,12),r("NR12",4,74),r("ASO",4,210),r("CNH",5,27),r("ASO",5,88),
+ r("INT",5,3),r("ASO",6,15),r("NR31",6,310),r("NR12",7,61),r("ASO",7,120),
+ r(  "PGR",null,44,"Técnico de Segurança"),r("PCMSO",null,19,"Médico responsável"),r("PPP",null,230,"RH")]};
+let S;
+const load=()=>{try{S=JSON.parse(localStorage.getItem("alertaVenc1"))}catch(e){}if(!S||!S.regs)S={regs:SEED(),tipos:TIPOS0.map(t=>({...t})),resp:[{nome:"Técnico de Segurança",fone:"14988324456"},{nome:"Auxiliar de SST",fone:""}],ante:[60,30,15,7,0]}};
+const save=()=>{try{localStorage.setItem("alertaVenc1",JSON.stringify(S))}catch(e){}};
+const tipo=id=>S.tipos.find(t=>t.id===id)||{nome:id,sig:"?",m:12};
+const dias=r=>Math.round((new Date(r.vence+"T00:00")-T0)/DAY);
+const ST=[{k:"venc",t:"Vencidos",c:"--red",f:d=>d<0},{k:"7",t:"Até 7 dias",c:"--org",f:d=>d>=0&&d<=7},{k:"30",t:"Até 30 dias",c:"--amb",f:d=>d>7&&d<=30},{k:"60",t:"Até 60 dias",c:"--blu",f:d=>d>30&&d<=60},{k:"ok",t:"Em dia",c:"--grn",f:d=>d>60}];
+const st=d=>ST.find(s=>s.f(d));
+const quando=d=>d<0?`venceu há ${-d} dia${d==-1?"":"s"}`:d==0?"vence hoje":`faltam ${d} dia${d==1?"":"s"}`;
+let fSt="", tab="lista";
+const $=id=>document.getElementById(id);
+function counts(){$("counts").innerHTML=ST.map(s=>{const n=S.regs.filter(r=>s.f(dias(r))).length;return`<button class="c ${fSt===s.k?"on":""}" data-k="${s.k}" style="--s:var(${s.c})"><span class="num" style="color:var(${s.c})">${n}</span><small>${s.t}</small></button>`}).join("")}
+function ruler(){const tr=$("track");let h="";const zs=[[0,7,"--org"],[7,30,"--amb"],[30,60,"--blu"],[60,90,"--grn"]];
+ zs.forEach(([a,b,c])=>h+=`<div class="zone" style="left:${a/90*100}%;width:${(b-a)/90*100}%;background:color-mix(in srgb,var(${c}) 9%,transparent)"></div>`);
+ [0,15,30,45,60,75,90].forEach(d=>h+=`<span class="tick" style="left:${d/90*100}%">${d==0?"hoje":"+"+d+"d"}</span>`);
+ const stack={};S.regs.map(r=>({r,d:dias(r)})).filter(o=>o.d<=90).sort((a,b)=>a.d-b.d).forEach(({r,d})=>{const x=Math.max(0,d);const b=Math.round(x/3);stack[b]=(stack[b]||0)+1;const y=66-stack[b]*17;const s=st(d);
+  h+=`<span class="dot" title="${esc(tipo(r.tipo).nome)} — ${esc(r.quem||"Empresa")} — ${esc(quando(d))}" style="left:${x/90*100}%;top:${Math.max(0,y)}px;background:var(${s.c})"></span>`});
+ tr.innerHTML=h;$("legend").innerHTML=ST.slice(0,4).map(s=>`<span><i style="background:var(${s.c})"></i>${s.t}</span>`).join("")+"<span>Vencidos aparecem colados em “hoje”</span>"}
+function filters(){const fr=[...new Set(S.regs.map(r=>r.frente))].sort();const keepF=$("fFrente").value,keepT=$("fTipo").value;
+ $("fFrente").innerHTML=`<option value="">Todas as frentes</option>`+fr.map(f=>`<option>${esc(f)}</option>`).join("");$("fFrente").value=keepF;
+ $("fTipo").innerHTML=`<option value="">Todos os documentos</option>`+S.tipos.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join("");$("fTipo").value=keepT;
+ $("nTipo").innerHTML=S.tipos.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join("");
+ $("dlPessoas").innerHTML=[...new Set(S.regs.map(r=>r.quem).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
+ $("dlFrentes").innerHTML=fr.map(f=>`<option value="${esc(f)}">`).join("")}
+function list(){const q=$("q").value.toLowerCase(),ff=$("fFrente").value,ft=$("fTipo").value;const s0=ST.find(s=>s.k===fSt);
+ const rs=S.regs.filter(r=>{const d=dias(r);return(!s0||s0.f(d))&&(!ff||r.frente===ff)&&(!ft||r.tipo===ft)&&(!q||(r.quem+" "+tipo(r.tipo).nome+" "+r.frente).toLowerCase().includes(q))}).sort((a,b)=>dias(a)-dias(b));
+ $("list").innerHTML=rs.length?rs.map(r=>{const d=dias(r),s=st(d),t=tipo(r.tipo);return`<div class="row" style="--s:var(${s.c})"><div class="ico">${esc(t.sig)}</div>
+ <div><b>${esc(t.nome)}</b><div class="meta">${esc(r.quem||"Documento da empresa")} · ${esc(r.frente)}${r.forn?" · "+esc(r.forn):""}</div></div>
+ <div class="pill">${esc(quando(d))}<span>${br(r.vence)}</span></div>
+ <div class="renew" id="rn${r.id}"><span class="meta">Renovado em</span><input type="date" value="${iso(T0)}" id="rd${r.id}" aria-label="Data da renovação"><button class="btn" data-ok="${r.id}">Confirmar renovação</button><button class="btn alt" data-del="${r.id}">Excluir</button></div>
+ <div style="grid-column:1/-1"><button class="btn alt" data-rn="${r.id}" style="min-height:36px;padding:6px 12px;font-size:14px">Renovar</button></div></div>`}).join(""):`<div class="empty">Nada por aqui com esses filtros.</div>`}
+function people(){const m={};S.regs.filter(r=>r.quem).forEach(r=>(m[r.quem]??={frente:r.frente,rs:[]}).rs.push(r));
+ $("people").innerHTML=Object.entries(m).sort((a,b)=>Math.min(...a[1].rs.map(dias))-Math.min(...b[1].rs.map(dias))).map(([n,o])=>{const w=Math.min(...o.rs.map(dias));return`<div class="card person" style="border-top:5px solid var(${st(w).c})"><h3>${esc(n)}</h3><div class="meta">${esc(o.frente)} · ${w<0?"com pendência vencida":w<=30?"atenção no próximo mês":"em dia"}</div>${o.rs.sort((a,b)=>dias(a)-dias(b)).map(r=>`<span class="chip" style="--s:var(${st(dias(r)).c})">${esc(tipo(r.tipo).sig)} · ${br(r.vence)}</span>`).join("")}</div>`}).join("")}
+function msg(){const hit=S.regs.map(r=>({r,d:dias(r)})).filter(o=>o.d<0||S.ante.includes(o.d)||o.d<=7).sort((a,b)=>a.d-b.d);
+ const venc=hit.filter(o=>o.d<0),prox=S.regs.map(r=>({r,d:dias(r)})).filter(o=>o.d>=0&&o.d<=30).sort((a,b)=>a.d-b.d);
+ const ln=o=>`• ${tipo(o.r.tipo).nome} — ${o.r.quem||"Empresa"} (${quando(o.d)}, ${br(o.r.vence)})`;
+ let t=`⚠️ Alerta de Vencimentos — ${br(iso(T0))}\n\n`;
+ t+=venc.length?`VENCIDOS (${venc.length}):\n${venc.map(ln).join("\n")}\n\n`:"Nenhum documento vencido. 👍\n\n";
+ t+=prox.length?`VENCEM NOS PRÓXIMOS 30 DIAS (${prox.length}):\n${prox.map(ln).join("\n")}\n\n`:"";
+ t+="Agende clínica e turmas de treinamento com antecedência.";return t}
+function alertas(){$("resp").innerHTML=S.resp.map((r,i)=>`<div class="row" style="--s:var(--grn);grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(r.nome)}</b><div class="meta">${r.fone?esc(r.fone):"sem número"}</div></div><button class="btn alt" data-rdel="${i}" style="min-height:36px;padding:6px 12px;font-size:14px">Remover</button></div>`).join("");
+ $("ante").innerHTML=[90,60,30,15,7,3,1,0].map(d=>`<label><input type="checkbox" data-a="${d}" ${S.ante.includes(d)?"checked":""}>${d==0?"No dia":d+" dias antes"}</label>`).join("");
+ const m=msg();$("msg").textContent=m;
+ $("waLinks").innerHTML=S.resp.filter(r=>r.fone).map(r=>{const f=r.fone.replace(/\D/g,"");return` <a class="btn acc" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/55${f.replace(/^55/,"")}?text=${encodeURIComponent(m)}">Enviar para ${esc(r.nome)}</a>`}).join("")}
+function tipos(){$("tipos").innerHTML=S.tipos.map((t,i)=>`<div class="row" style="--s:var(--blu);grid-template-columns:minmax(0,1fr) 130px"><div><b>${esc(t.nome)}</b><div class="meta">${t.emp?"Documento da empresa":"Por colaborador"}</div></div><select data-tm="${i}" aria-label="Prazo">${[3,6,12,24,36,60].map(m=>`<option value="${m}" ${t.m==m?"selected":""}>${m<12?m+" meses":m/12+(m==12?" ano":" anos")}</option>`).join("")}</select></div>`).join("")}
+function render(){counts();ruler();filters();list();people();alertas();tipos()}
+function hint(){const t=tipo($("nTipo").value);if($("nFeito").value)$("nVence").value=addM($("nFeito").value,t.m);$("nHint").textContent=`Prazo padrão: ${t.m} meses (ajuste se precisar)`}
+load();$("nFeito").value=iso(T0);hint();render();
+$("counts").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;fSt=fSt===b.dataset.k?"":b.dataset.k;show("lista");counts();list()};
+$("tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(b)show(b.dataset.t)};
+function show(t){tab=t;document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));["lista","pessoas","novo","alertas","tipos"].forEach(v=>$("v-"+v).hidden=v!==t)}
+["q","fFrente","fTipo"].forEach(i=>$(i).oninput=list);
+$("list").onclick=e=>{const t=e.target;if(t.dataset.rn){$("rn"+t.dataset.rn).classList.toggle("open")}
+ if(t.dataset.ok){const r=S.regs.find(x=>x.id==t.dataset.ok);const d=$("rd"+r.id).value||iso(T0);r.feito=d;r.vence=addM(d,tipo(r.tipo).m);save();render()}
+ if(t.dataset.del){S.regs=S.regs.filter(x=>x.id!=t.dataset.del);save();render()}};
+$("nTipo").onchange=hint;$("nFeito").onchange=hint;
+$("form").onsubmit=e=>{e.preventDefault();const t=tipo($("nTipo").value);const quem=$("nQuem").value.trim();
+ S.regs.push({id:Date.now(),tipo:t.id,quem,frente:$("nFrente").value.trim()||(quem?"Geral":"Empresa"),feito:$("nFeito").value,vence:$("nVence").value,forn:$("nForn").value.trim()});
+ save();render();$("nOk").textContent="Salvo ✓";$("nQuem").value="";$("nForn").value="";setTimeout(()=>$("nOk").textContent="",2500)};
+$("rAdd").onclick=()=>{const n=$("rNome").value.trim();if(!n)return;S.resp.push({nome:n,fone:$("rFone").value.trim()});$("rNome").value="";$("rFone").value="";save();alertas()};
+$("resp").onclick=e=>{const i=e.target.dataset.rdel;if(i!=null){S.resp.splice(+i,1);save();alertas()}};
+$("ante").onchange=e=>{const d=+e.target.dataset.a;S.ante=e.target.checked?[...S.ante,d]:S.ante.filter(x=>x!==d);save();alertas()};
+$("tipos").onchange=e=>{const i=e.target.dataset.tm;if(i!=null){S.tipos[i].m=+e.target.value;save();hint()}};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(msg());$("cOk").textContent="Copiado ✓"}catch(e){$("cOk").textContent="Selecione o texto acima e copie"}};
+$("reset").onclick=()=>{try{localStorage.removeItem("alertaVenc1")}catch(e){}S=null;load();render()};
+}
+</script>
+</body>
+</html>
