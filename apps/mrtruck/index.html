@@ -100,7 +100,7 @@ textarea.ruled:focus{background-color:#f5f8ff}
 
 .B{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:68px;border:none;border-radius:16px;font-size:21px;font-weight:800;color:#fff;background:var(--green);cursor:pointer;margin-top:14px;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.15)}
 .B:active{transform:translateY(2px);box-shadow:none}
-.B.blue{background:var(--blue)}.B.wa{background:var(--wa)}
+.B.blue{background:var(--blue)}.B.wa{background:var(--wa)}.B:disabled{opacity:.65;cursor:wait}
 .B.white{background:#fff;color:#222;border:2px solid #cfd4da;box-shadow:none}
 .lnk{display:block;width:100%;background:none;border:none;color:var(--mut);text-decoration:underline;font-size:16px;padding:14px;cursor:pointer}
 .err{background:#fde8e6;color:#9b2216;border-radius:12px;padding:12px 14px;font-weight:700;margin-top:14px}
@@ -1030,18 +1030,59 @@ async function gerarPDF(f){
     }
     const cv=await window.html2canvas(pp,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
     const pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-    const h=Math.min(297,210*cv.height/cv.width);
-    pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,h);
+    const h=Math.min(297,210*cv.height/cv.width),jpg=cv.toDataURL('image/jpeg',0.92);
+    pdf.addImage(jpg,'JPEG',0,0,210,h);
     const orc=f.tipo==='orc',cli=String(f.cliente||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
     const nome=(orc?'Orcamento':'OS-'+pad6(f.num))+(cli?'-'+cli:'')+'.pdf';
     const arq=new File([pdf.output('blob')],nome,{type:'application/pdf'});
     window.__ultimoPDF=arq;
-    if(ehCelular&&navigator.canShare&&navigator.canShare({files:[arq]})){
-      try{await navigator.share({files:[arq],title:nome});}catch(e){if(e&&e.name!=='AbortError')baixaArq(arq);}
-    }else baixaArq(arq);
-    toast('✅ PDF pronto');
+    if(!ehCelular)baixaArq(arq); // no computador já salva na pasta Downloads
+    painelEnvio(f,arq,cv);
   }catch(e){console.warn(e);toast(navigator.onLine?'Não deu para fazer o PDF. Tente de novo.':'Para fazer o PDF precisa de internet.');}
   finally{pa.classList.remove('gerando');gerandoPDF=false;}
+}
+/* Depois do PDF: campo com o número do cliente → abre o WhatsApp já com a mensagem e o link do documento.
+   O documento fica guardado CRIPTOGRAFADO; a chave vai só no link (depois do #), então só quem recebe consegue abrir. */
+const FS_REST='https://firestore.googleapis.com/v1/projects/escritorio-c3acb/databases/(default)/documents',FS_KEY='AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE';
+const b64u=b=>{let s='';const a=new Uint8Array(b);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+async function subirDocumento(f,cv){
+  let q=0.82,jpg=cv.toDataURL('image/jpeg',q);while(jpg.length>950000&&q>0.4){q-=0.12;jpg=cv.toDataURL('image/jpeg',q);}
+  const bytes=await (await fetch(jpg)).arrayBuffer();
+  const chave=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12)),id=b64u(crypto.getRandomValues(new Uint8Array(12)));
+  const k=await crypto.subtle.importKey('raw',chave,'AES-GCM',false,['encrypt']);
+  const cif=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes);
+  const orc=f.tipo==='orc',titulo=orc?'Orçamento':'Ordem de Serviço Nº '+pad6(f.num),iv2=crypto.getRandomValues(new Uint8Array(12));
+  const meta=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv2},k,new TextEncoder().encode(JSON.stringify({t:titulo,c:String(f.cliente||'')})));
+  const campos={d:b64u(cif),iv:b64u(iv),m:b64u(meta),mv:b64u(iv2),em:new Date().toISOString()}; // nome do cliente e nº também vão criptografados
+  const body={fields:Object.fromEntries(Object.entries(campos).map(([a,v])=>[a,{stringValue:v}]))};
+  const r=await fetch(`${FS_REST}/config/pdfmr_${id}?key=${FS_KEY}`,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('envio '+r.status);
+  return new URL('documento.html',location.href).href.split('?')[0]+'#'+id+'.'+b64u(chave);
+}
+let ENVIO=null;
+function painelEnvio(f,arq,cv){
+  const c=cliById(f.cid)||cliByNome(f.cliente)||{},orc=f.tipo==='orc';
+  ENVIO={f,arq,link:null,c};const tt=$('#toast');tt.classList.remove('show');clearTimeout(tt._h);
+  modal(`<h3>✅ PDF pronto${ehCelular?'':' e salvo'}</h3>${ehCelular?'':'<p class="s" style="margin:2px 0 10px">Ficou na pasta <b>Downloads</b> do computador.</p>'}
+    <div class="f" style="margin-top:6px"><label style="font-size:18px">📲 WhatsApp do cliente:</label>
+    <input id="waNum" type="tel" inputmode="tel" autocomplete="off" value="${esc(c.tel||'')}" placeholder="(14) 99999-9999" style="font-size:24px;letter-spacing:.5px"></div>
+    <div id="waErro"></div>
+    <button class="B wa" id="bWa" data-act="enviaWa" disabled>⏳ Preparando…</button>
+    ${ehCelular&&navigator.canShare&&navigator.canShare({files:[arq]})?'<button class="B white" data-act="compartilhaPdf">📎 Mandar o arquivo por outro aplicativo</button>':''}
+    <button class="lnk" data-act="fechar">Fechar</button>`);
+  setTimeout(()=>{const i=$('#waNum');if(i&&!i.value)i.focus();},80);
+  subirDocumento(f,cv).then(l=>{if(ENVIO&&ENVIO.f===f){ENVIO.link=l;const b=$('#bWa');if(b){b.disabled=false;b.textContent='📲 ENVIAR NO WHATSAPP';}}})
+    .catch(e=>{console.warn(e);const b=$('#bWa');if(b){b.disabled=false;b.textContent='📲 ENVIAR NO WHATSAPP';}if(ENVIO)ENVIO.semLink=true;});
+}
+function enviaWa(){
+  if(!ENVIO)return;const n=soNum($('#waNum').value);
+  if(n.length<10){$('#waErro').innerHTML='<div class="err">Digite o número com DDD. Ex.: 14 99999-9999</div>';$('#waNum').focus();return;}
+  const {f,c}=ENVIO,orc=f.tipo==='orc',nome=String(f.cliente||'').trim().split(' ')[0];
+  const doc=orc?'o seu orçamento':`a sua ordem de serviço Nº ${pad6(f.num)}`;
+  const txt=ENVIO.link?`Olá${nome?', '+nome:''}! Segue ${doc} da MR Truck Service:\n${ENVIO.link}`:`Olá${nome?', '+nome:''}! Segue ${doc} da MR Truck Service.`;
+  if(c&&c.id&&!soNum(c.tel)){c.tel=$('#waNum').value.trim();gravaCli(c);} // guarda o número no cadastro para a próxima vez
+  window.open(`https://wa.me/${waNum(n)}?text=${encodeURIComponent(txt)}`,'_blank','noopener');
+  closeModal();toast(ENVIO.link?'📲 WhatsApp aberto — é só apertar enviar':'📲 WhatsApp aberto — anexe o PDF que está em Downloads');
 }
 function baixaArq(arq){const u=URL.createObjectURL(arq),a=document.createElement('a');a.href=u;a.download=arq.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
 function fitPaper(){const b=$('#pbox'),s=$('#pscale');if(!b||!s)return;const sc=Math.min(1,(b.clientWidth-16)/760);s.style.transform=`scale(${sc})`;b.style.height=(s.firstElementChild.offsetHeight*sc+16)+'px';}
@@ -1244,6 +1285,8 @@ document.addEventListener('click',e=>{
     editar:()=>{closeModal();const f=fichaById(d.id);edit=f.id;F=formDe(f,'os');tela={v:'nova'};render();},
     imprimir:()=>imprimirA4(paperHTML(fichaById(tela.id))),
     pdf:()=>gerarPDF(fichaById(tela.id)),
+    enviaWa:()=>enviaWa(),
+    compartilhaPdf:async()=>{if(!ENVIO)return;try{await navigator.share({files:[ENVIO.arq],title:ENVIO.arq.name});}catch(e){if(e&&e.name!=='AbortError')baixaArq(ENVIO.arq);}},
     apagar:()=>modal(`<h3>Apagar esta ficha?</h3><p style="color:var(--mut);margin-bottom:6px">Não dá para desfazer.</p><button class="B" style="background:var(--red)" data-act="apagarOk">SIM, APAGAR</button><button class="B white" data-act="fechar">NÃO</button>`),
     apagarOk:()=>{const f=fichaById(tela.id);estornar(f,'apagada');db.fichas=db.fichas.filter(x=>x.id!==f.id);apagaFicha(f.id);closeModal();const c=cliById(f.cid);if(c){CAD=cadDoCliente(c);tela={v:'cliente',id:f.cid};}else tela={v:'salvas'};render();toast('Ficha apagada');},
     fechar:()=>closeModal(),
@@ -1264,6 +1307,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   const t=e.target;
+  if(t.id==='waNum'&&e.key==='Enter'){e.preventDefault();const b=$('#bWa');if(b&&!b.disabled)enviaWa();return;}
   if(SUG&&t===SUG.el){
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();marcaSug(e.key==='ArrowDown'?1:-1);return;}
     if(e.key==='Escape'){fechaSug();return;}
@@ -1374,7 +1418,7 @@ setTimeout(()=>{if(!pedidoInstalar&&!jaInstalado()&&!ehIOS)mostraBotaoInstalar()
 /* ====== atualização automática ======
    Cada publicação muda APP_VERSAO e o arquivo version.json. O sistema aberto confere de tempos em tempos
    e se recarrega sozinho; se houver uma ficha sendo preenchida, espera ela ser salva. */
-const APP_VERSAO='v26';
+const APP_VERSAO='v27';
 let attPendente=false;
 function temDigitacao(){
   if($('#modal').classList.contains('show'))return true;
