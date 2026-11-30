@@ -1,0 +1,40 @@
+import os,asyncio,json,re
+AQUI=os.path.dirname(os.path.abspath(__file__))
+__file__=os.path.join(AQUI,'busca_caminhao.py')
+exec(open(__file__,encoding='utf-8').read().split('async def main():')[0])
+D='/tmp/mrtruck-testes/pdf_whatsapp';os.makedirs(D,exist_ok=True)
+GUARDA={}
+async def firestore_falso(route):
+    r=route.request;doc=r.url.split('/documents/')[1].split('?')[0]
+    if r.method=='PATCH':GUARDA[doc]=json.loads(r.post_data);await route.fulfill(status=200,content_type='application/json',body=json.dumps({**GUARDA[doc],'name':doc}))
+    elif doc in GUARDA:await route.fulfill(status=200,content_type='application/json',body=json.dumps(GUARDA[doc]))
+    else:await route.fulfill(status=404,body='{}')
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch()
+        pg,errs=await setup(b,{'width':1200,'height':900})
+        await pg.context.route('**/firestore.googleapis.com/**',firestore_falso)
+        await pg.add_init_script("window.__abriu=[];window.open=function(u){window.__abriu.push(u===undefined?'SEM-URL '+String(new Error().stack).slice(0,300):u);return null}")
+        await pg.evaluate("window.__abriu=[];window.open=function(u){window.__abriu.push(u===undefined?'SEM-URL '+String(new Error().stack).slice(0,300):u);return null}")
+        await pg.fill('#iNum','9');await pg.fill('#iCliente','LUIS FERNANDO');await pg.fill('#veis [data-k=placa]','BZF4545')
+        await pg.fill('.ld[data-l=servico][data-i="0"]','Substituição da embreagem completa');await pg.fill('.lv[data-l=servico][data-i="0"]','1500')
+        await pg.click('[data-act=salvar]');await pg.wait_for_timeout(600)
+        async with pg.expect_download() as dl: await pg.click('[data-act=pdf]')
+        print('salvou no computador:',(await dl.value).suggested_filename)
+        await pg.wait_for_selector('#modal.show #waNum');await pg.wait_for_function("!document.querySelector('#bWa').disabled",timeout=20000)
+        await pg.locator('#mbox').screenshot(path=f'{D}/painel.png')
+        print('painel:',(await pg.inner_text('#modal')).replace(chr(10),' | '))
+        await pg.click('#bWa');await pg.wait_for_timeout(200);print('número curto:',(await pg.inner_text('#waErro')))
+        await pg.fill('#waNum','(14) 99766-5980');await pg.click('#bWa');await pg.wait_for_timeout(300)
+        ab=json.loads(await pg.evaluate('JSON.stringify(window.__abriu)'));print('DEBUG',[str(x)[:300] for x in ab if str(x).startswith('SEM')]);u=[x for x in ab if str(x).startswith('https://wa.me')][0];print('abriu:',u[:60])
+        from urllib.parse import unquote,urlparse,parse_qs
+        txt=parse_qs(urlparse(u).query)['text'][0];print('mensagem:',txt.replace(chr(10),' / '))
+        link=re.search(r'https?://\S+',txt).group(0);print('guardado criptografado:',list(GUARDA.keys()),'| tem nome do cliente em claro? ', 'LUIS' in json.dumps(GUARDA))
+        cli=await pg.context.new_page();await cli.set_viewport_size({'width':390,'height':844});await cli.goto(link);await cli.wait_for_timeout(1500)
+        print('cliente vê imagem:',await cli.evaluate("document.querySelector('#img')&&document.querySelector('#img').naturalWidth"),'| título:',await cli.inner_text('#titulo'))
+        await cli.screenshot(path=f'{D}/cliente.png')
+        async with cli.expect_download() as dl2: await cli.click('#baixar')
+        print('cliente baixou:',(await dl2.value).suggested_filename)
+        ruim=await pg.context.new_page();await ruim.goto(link.split('.')[0]+'.'+'x'*10 if False else link[:-5]+'AAAAA');await ruim.wait_for_timeout(800);print('chave errada:',(await ruim.inner_text('main')).replace(chr(10),' '))
+        print('errs',errs);await b.close()
+asyncio.run(main())

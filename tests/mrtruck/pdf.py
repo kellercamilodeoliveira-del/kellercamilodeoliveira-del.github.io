@@ -10,10 +10,13 @@ async def baixa(pg,act,nome):
     d=await dl.value;cam=f'{D}/{nome}';await d.save_as(cam)
     dados=open(cam,'rb').read()
     print(act,'->',d.suggested_filename,'| pdf:',dados[:5]==b'%PDF-','| tamanho ok:',len(dados)>20000,'| A4:',b'/MediaBox [0 0 595.27' in dados)
+    await pg.wait_for_selector('#modal.show #waNum',timeout=10000);print('abriu o campo do WhatsApp: sim')
+    await pg.click('#modal [data-act=fechar]');await pg.wait_for_timeout(200)
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch()
         pg,errs=await setup(b,{'width':1200,'height':900})
+        await pg.context.route('**/firestore.googleapis.com/**',lambda r:r.fulfill(status=200,content_type='application/json',body='{}')) # não grava nada de verdade
         await pg.fill('#iNum','77');await pg.fill('#iCliente','José da Silva');await pg.fill('#veis [data-k=placa]','BZF4545')
         await pg.fill('.ld[data-l=servico][data-i="0"]','Troca de embreagem');await pg.fill('.lv[data-l=servico][data-i="0"]','1500')
         await pg.click('[data-act=salvar]');await pg.wait_for_timeout(500)

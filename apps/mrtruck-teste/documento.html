@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#161616">
+<title>MR Truck Service — Documento</title>
+<link rel="icon" href="icone-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#e9e6df;color:#161616;min-height:100vh}
+.topo{background:#161616;border-bottom:4px solid #f6c418;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.topo img{height:46px;background:#fff;border-radius:8px;padding:3px 8px}
+.topo div{color:#fff}.topo b{display:block;font-size:17px;color:#f6c418}.topo span{font-size:14px;color:#ccc}
+main{max-width:820px;margin:0 auto;padding:14px 12px 40px}
+.B{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border:none;border-radius:14px;background:#1e9e5a;color:#fff;font-size:19px;font-weight:800;cursor:pointer;margin:0 0 14px}
+.folha{background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);overflow:hidden}
+.folha img{display:block;width:100%;height:auto}
+.msg{background:#fff;border-radius:14px;padding:28px 18px;text-align:center;font-size:18px;line-height:1.45}
+.spin{width:46px;height:46px;border:5px solid #ddd;border-top-color:#f6c418;border-radius:50%;margin:0 auto 14px;animation:g 1s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.dica{font-size:14px;color:#666;text-align:center;margin-top:12px}
+</style>
+</head>
+<body>
+<header class="topo"><img src="logo-mrtruck.svg" alt="MR Truck Service"><div><b id="titulo">MR Truck Service</b><span id="sub">Documento enviado pela oficina</span></div></header>
+<main id="m"><div class="msg"><div class="spin"></div>Abrindo o documento…</div></main>
+<script src="jspdf.min.js"></script>
+<script>
+/* Abre o documento que a oficina mandou pelo WhatsApp.
+   O arquivo fica guardado criptografado; a chave vem só no link (depois do #) e nunca vai para servidor nenhum. */
+const FS='https://firestore.googleapis.com/v1/projects/escritorio-c3acb/databases/(default)/documents',KEY='AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE';
+const m=document.getElementById('m');
+const deB64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function erro(t){m.innerHTML=`<div class="msg">😕 ${t}<div class="dica">Peça para a oficina mandar de novo.</div></div>`;}
+(async()=>{
+  const [id,chave]=(location.hash.slice(1)||'').split('.');
+  if(!id||!chave||!/^[\w-]+$/.test(id))return erro('Este link está incompleto.');
+  let campos;
+  try{const r=await fetch(`${FS}/config/pdfmr_${id}?key=${KEY}`);if(r.status===404)return erro('Este documento não foi encontrado.');if(!r.ok)throw 0;
+    const j=await r.json();campos=Object.fromEntries(Object.entries(j.fields||{}).map(([k,v])=>[k,v.stringValue||'']));}
+  catch(e){return erro('Não deu para abrir agora. Confira a internet e tente de novo.');}
+  let url;
+  try{const k=await crypto.subtle.importKey('raw',deB64u(chave),'AES-GCM',false,['decrypt']);
+    const dados=await crypto.subtle.decrypt({name:'AES-GCM',iv:deB64u(campos.iv)},k,deB64u(campos.d));
+    url=URL.createObjectURL(new Blob([dados],{type:'image/jpeg'}));
+    if(campos.m){const mt=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:deB64u(campos.mv)},k,deB64u(campos.m))));campos.t=mt.t;campos.c=mt.c;}}
+  catch(e){return erro('Este link está incompleto.');}
+  const titulo=campos.t||'Documento';document.title='MR Truck Service — '+titulo;
+  document.getElementById('titulo').textContent=titulo;document.getElementById('sub').textContent=campos.c?'Cliente: '+campos.c:'MR Truck Service';
+  m.innerHTML=`<button class="B" id="baixar">⬇️ BAIXAR EM PDF</button><div class="folha"><img id="img" alt="${esc(titulo)}"></div><div class="dica">Para ampliar, afaste dois dedos na tela.</div>`;
+  const img=document.getElementById('img');img.src=url;
+  document.getElementById('baixar').onclick=async()=>{
+    if(!img.complete)await new Promise(r=>img.onload=r);
+    const pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    pdf.addImage(img,'JPEG',0,0,210,Math.min(297,210*img.naturalHeight/img.naturalWidth));
+    const nome=(titulo+' '+(campos.c||'')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.pdf';
+    pdf.save(nome);
+  };
+})();
+</script>
+</body>
+</html>
