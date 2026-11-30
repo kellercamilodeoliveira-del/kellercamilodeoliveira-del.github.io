@@ -174,7 +174,8 @@ textarea.ruled:focus{background-color:#f5f8ff}
 .dica{font-size:13.5px;color:#5a4300;background:#fff7d6;border:1px dashed #e0c25a;border-radius:8px;padding:6px 9px;margin:4px 0 2px}
 .baixa{background:#eef8f1;border:1.5px solid #9fd7b5;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:16px}
 .baixa li{margin:4px 0 0 18px}.baixa .neg{color:var(--red);font-weight:800}
-.grip{display:flex;justify-content:flex-end;margin-top:2px}
+.grip{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+.bmais{background:#161616;color:#f6c418;border:none;border-radius:12px;padding:12px 18px;font-size:18px;font-weight:800;cursor:pointer;min-height:48px}.bmais:active{background:#333}
 .grip span{width:52px;height:24px;display:grid;place-items:center;color:#7d8590;cursor:ns-resize;touch-action:none;user-select:none;font-size:15px;letter-spacing:-2px;border-radius:6px;background:#f2f2ef}
 .grip span:active{background:#e6e2d4}
 .tot{text-align:right;font-weight:800;font-size:15.5px;margin-top:4px;color:#161616}
@@ -596,12 +597,12 @@ function vNova(){
     ${orc?'':`<div class="lembbox"><label>📌 Lembrete do caminhão <small>(opcional — só o que for importante guardar)</small></label><textarea id="iLemb" rows="${Math.max(2,String(F.lembrete||'').split('\n').length)}" placeholder="Ex.: Motor feito&#10;Embreagem trocada" autocomplete="off">${esc(F.lembrete||'')}</textarea><small style="display:block;color:#4b6b93;margin-top:4px;font-size:12.5px">Fica guardado com o km e a data desta ficha, na aba 📌 Lembretes.</small></div>`}
     <div class="sech"><span>Descrição do Serviço</span><small>Valor R$</small></div>
     <div id="L_servico">${linhasHTML('servico')}</div>
-    <div class="grip"><span data-grip="servico" title="Arraste para cima ou para baixo para tirar ou pôr linhas">⇕ ═</span></div>
+    <div class="grip"><button type="button" class="bmais" data-act="maisLinha" data-k="servico">➕ Mais uma linha</button><span data-grip="servico" title="Arraste para cima ou para baixo para tirar ou pôr linhas">⇕ ═</span></div>
     <div class="tot" id="T_servico">${totTxt('servico')}</div>
     <div class="sech"><span>Descrição Peças</span><small>Valor R$</small></div>
     <div id="estDica">${estDicaHTML()}</div>
     <div id="L_pecas">${linhasHTML('pecas')}</div>
-    <div class="grip"><span data-grip="pecas" title="Arraste para cima ou para baixo para tirar ou pôr linhas">⇕ ═</span></div>
+    <div class="grip"><button type="button" class="bmais" data-act="maisLinha" data-k="pecas">➕ Mais uma linha</button><span data-grip="pecas" title="Arraste para cima ou para baixo para tirar ou pôr linhas">⇕ ═</span></div>
     <div class="tot" id="T_pecas">${totTxt('pecas')}</div>
     <div class="tot geral" id="T_geral">${totGeralTxt()}</div>
     <div class="rod">${esc(C.cidade)} <u>${d.getDate()}</u> de <u>${MESES[d.getMonth()]}</u> de <u>${d.getFullYear()}</u></div>
@@ -683,7 +684,7 @@ function lerForm(){
 }
 function estDicaHTML(){return estoqueAtivo()?`<datalist id="lProd">${prodOpts()}</datalist><div class="dica">📦 Digite o <b>código da peça</b> do estoque (ex.: 15) e aperte Enter — o nome entra sozinho e, ao finalizar a OS, sai do estoque. Para 2 peças: <b>2x15</b>.</div>`:'';}
 function prodOpts(){return db.produtos.map(p=>`<option value="${esc(p.codigo)} — ${esc(p.nome)}">`).join('');}
-function linhasHTML(k){const pe=k==='pecas'&&estoqueAtivo(),mp=marcaPag(F.itens[k]);return F.itens[k].map((x,i)=>`<div class="ln${x.cod?' ligada':''}"><input class="ld${mp[i]?' pag':''}" data-l="${k}" data-i="${i}" value="${esc(x.d)}" autocomplete="off" enterkeyhint="next">${x.cod?`<button type="button" class="pcod" data-act="qtdPeca" data-i="${i}" title="Peça do estoque — toque para mudar a quantidade">📦 ${esc(x.cod)} · ${qtxt(x.q||1)}un</button>`:''}<input class="lv" data-l="${k}" data-i="${i}" data-v="1" value="${esc(x.v)}" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>`).join('');}
+function linhasHTML(k){const pe=k==='pecas'&&estoqueAtivo(),mp=marcaPag(F.itens[k]);return F.itens[k].map((x,i)=>`<div class="ln${x.cod?' ligada':''}"><input class="ld${mp[i]?' pag':''}" data-l="${k}" data-i="${i}" value="${esc(x.d)}" autocomplete="off" enterkeyhint="next">${x.cod?`<button type="button" class="pcod" data-act="qtdPeca" data-i="${i}" title="Peça do estoque — toque para mudar a quantidade">📦 ${esc(x.cod)} · ${qtxt(x.q||1)}un</button>`:''}<input class="lv" data-l="${k}" data-i="${i}" data-v="1" value="${esc(x.v)}" inputmode="decimal" placeholder="0,00" autocomplete="off" enterkeyhint="next"></div>`).join('');}
 function totTxt(k){const t=somaItens(F.itens[k]);return t?`Total ${k==='servico'?'serviço':'peças'}: R$ ${brl(t)}`:'';}
 function totGeralTxt(){const t=somaItens(F.itens.servico)+somaItens(F.itens.pecas);return t?`${F.tipo==='orc'?'TOTAL DO ORÇAMENTO':'TOTAL DA ORDEM'}: R$ ${brl(t)}`:'';}
 function lerItens(){document.querySelectorAll('input[data-l]').forEach(el=>{const it=F.itens[el.dataset.l][+el.dataset.i];if(it)it[el.dataset.v?'v':'d']=el.value;});}
@@ -1260,6 +1261,7 @@ document.addEventListener('click',e=>{
     finalizarOk:()=>{const f=fichaById(tela.id);f.status='finalizada';f.fechamento=hoje();const nb=darBaixa(f);gravaFicha(f);closeModal();tela.salvo=false;render();const tx=nb?`✅ OS finalizada · 📦 ${nb} peça${nb>1?'s saíram':' saiu'} do estoque`:'✅ OS finalizada — já está no currículo do caminhão';if(!avisoMinimo(f,tx))toast(tx);},
     reabrirC:()=>{const f=fichaById(d.id);f.status='aberta';f.fechamento=null;const nb=estornar(f,'reaberta');gravaFicha(f);const y=scrollY;render();scrollTo(0,y);toast(nb?'🔓 Ordem reaberta · 📦 peças voltaram para o estoque':'🔓 Ordem reaberta');},
     reabrir:()=>{const f=fichaById(tela.id);f.status='aberta';f.fechamento=null;const nb=estornar(f,'reaberta');gravaFicha(f);render();toast(nb?'🔓 Ordem reaberta · 📦 peças voltaram para o estoque':'Ordem de serviço reaberta');},
+    maisLinha:()=>{const k=d.k;if(!F||!F.itens||!F.itens[k])return;lerItens();F.itens[k].push({d:'',v:''});$('#L_'+k).innerHTML=linhasHTML(k);const nx=document.querySelector(`#L_${k} .ld[data-i="${F.itens[k].length-1}"]`);if(nx){nx.focus();nx.scrollIntoView({block:'center'});}},
     qtdPeca:()=>{lerItens();const i=+d.i,it=F.itens.pecas[i];modal(`<h3>📦 Quantas peças?</h3><p style="font-size:17px;margin:4px 0 10px"><b>${esc(it.d)}</b> · cód ${esc(it.cod)}</p><input class="in2" id="qPeca" inputmode="decimal" value="${qtxt(it.q||1)}" style="font-size:30px;text-align:center;font-weight:800" autocomplete="off"><button class="B" data-act="qtdPecaOk" data-i="${i}">✅ OK</button><button class="B white" data-act="desligaPeca" data-i="${i}">Esta peça não é do estoque</button><button class="lnk" data-act="fechar">Cancelar</button>`);setTimeout(()=>{const q=$('#qPeca');if(q){q.focus();q.select();}},60);},
     qtdPecaOk:()=>{const it=F.itens.pecas[+d.i],p=db.produtos.find(x=>x.id===it.prodId)||prodByCod(it.cod),nq=qn($('#qPeca').value)||1,auto=p&&p.preco&&Math.abs(money(it.v)-p.preco*(it.q||1))<0.005;it.q=nq;if(auto)it.v=brl(p.preco*nq);closeModal();$('#L_pecas').innerHTML=linhasHTML('pecas');pintaTotais();},
     desligaPeca:()=>{const it=F.itens.pecas[+d.i];delete it.cod;delete it.prodId;delete it.q;closeModal();$('#L_pecas').innerHTML=linhasHTML('pecas');toast('Tirado do estoque — fica só o texto');},
