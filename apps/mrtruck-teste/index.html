@@ -264,6 +264,7 @@ textarea.ruled:focus{background-color:#f5f8ff}
 .numex span{flex:1;min-width:220px}.numex button{background:#1e9e5a;color:#fff;border:none;border-radius:10px;padding:11px 16px;font-weight:800;font-size:16px;cursor:pointer}
 .juntabar{background:#e9f7ef!important;border-color:#1e9e5a!important;color:#14532d!important}
 .ld.pag,.pl .pd.pag{color:#c8102e!important;font-weight:800}.tlpag{color:#c8102e;font-weight:800}.pagc{color:#c8102e;font-weight:800;font-size:15px;margin-top:6px}
+.numex .numbt{display:flex;flex-wrap:wrap;gap:8px}.numex small{font-size:14px;font-weight:400}
 </style>
 </head>
 <body>
@@ -612,10 +613,13 @@ function vNova(){
   <button class="B" data-act="salvar">💾 ${orc?'SALVAR ORÇAMENTO':'SALVAR FICHA'}</button>
   ${edit?`<button class="lnk" data-act="cancelarEd">Cancelar alteração</button>`:`<button class="lnk" data-act="limparForm">Limpar tudo e começar outra</button>`}`;
 }
-const fichaDoNum=n=>n?db.fichas.find(x=>numInt(x.num)===n&&x.id!==edit):null;
+/* O mesmo Nº pode ser usado para clientes diferentes (serviços pequenos do dia numa ordem só): Nº 11 Picanha, Nº 11 Fernando… */
+const fichasDoNum=n=>n?db.fichas.filter(x=>numInt(x.num)===n&&x.id!==edit).sort((a,b)=>String(a.data).localeCompare(String(b.data))):[];
+const fichaDoNum=n=>fichasDoNum(n)[0]||null;
 function numInfoHTML(){
-  if(edit||F.tipo==='orc')return '';const f=fichaDoNum(numInt(F.num));if(!f)return '';
-  return `<div class="numex"><span>📂 A OS Nº <b>${esc(pad6(f.num))}</b> já existe — <b>${esc(f.cliente)}</b>, ${dt(f.data)}${statusDe(f)==='finalizada'?' (finalizada)':''}</span><button type="button" data-act="abrirOS" data-id="${f.id}">ABRIR A OS Nº ${esc(pad6(f.num))}</button></div>`;
+  if(edit||F.tipo==='orc')return '';const l=fichasDoNum(numInt(F.num));if(!l.length)return '';
+  return `<div class="numex"><span>📂 A Nº <b>${esc(pad6(l[0].num))}</b> já tem: ${l.map(f=>`<b>${esc(f.cliente)}</b>`).join(', ')}.<br><small>Para <b>outro cliente</b>, é só preencher a folha e salvar: vira mais uma Nº ${esc(pad6(l[0].num))}.</small></span>
+    <span class="numbt">${l.map(f=>`<button type="button" data-act="abrirOS" data-id="${f.id}">📂 ABRIR: ${esc(nomeCurto(f.cliente)||'CLIENTE').toUpperCase()}</button>`).join('')}</span></div>`;
 }
 function formTemAlgo(){lerForm();return !!(F.cliente.trim()||F.motorista.trim()||String(F.lembrete||'').trim()||F.veiculos.some(v=>v.placa||v.modelo||v.chassi)||['servico','pecas'].some(k=>F.itens[k].some(x=>String(x.d||'').trim()||String(x.v||'').trim())));}
 function juntarNaOS(f){ // põe o que está escrito agora dentro da OS antiga e abre ela para conferir
@@ -1160,8 +1164,16 @@ function salvar(){
     if(!edit||n!==antes){
       const u=ultimaOS(),prox=proxOS();
       const rep=db.fichas.find(x=>numInt(x.num)===n&&x.id!==edit);
-      if(rep&&!edit){modal(`<h3>A OS Nº ${esc(pad6(rep.num))} já existe</h3><p style="font-size:17px;margin:6px 0 12px">Cliente <b>${esc(rep.cliente)}</b>, aberta em ${dt(rep.data)}${statusDe(rep)==='finalizada'?' (finalizada)':''}.<br>Quer colocar o que você escreveu aqui <b>dentro dela</b>?</p>
-        <button class="B" data-act="juntarOS" data-id="${rep.id}">➕ SIM, JUNTAR NA OS Nº ${esc(pad6(rep.num))}</button>${prox?`<button class="B white" data-act="usarProx">Não, usar a próxima: Nº ${prox}</button>`:''}<button class="lnk" data-act="fechar">Cancelar</button>`);return;}
+      if(rep&&!edit&&!F.repetir){
+        const reps=fichasDoNum(n),cli=F.cliente.trim(),mesmo=cli&&reps.find(x=>nomeKey(x.cliente)===nomeKey(cli)),P=esc(pad6(rep.num));
+        modal(`<h3>A Nº ${P} já foi usada</h3><p style="font-size:17px;margin:6px 0 12px">Já tem Nº ${P} para: ${reps.map(x=>`<b>${esc(x.cliente)}</b> (${dt(x.data)})`).join(', ')}.</p>
+        ${mesmo?`<button class="B" data-act="juntarOS" data-id="${mesmo.id}">➕ JUNTAR NA Nº ${P} — ${esc(nomeCurto(mesmo.cliente)).toUpperCase()}</button>`
+          :cli?`<button class="B" data-act="repetirNum">✅ ABRIR OUTRA Nº ${P} PARA ${esc(nomeCurto(cli)).toUpperCase()}</button>`
+          :`<p class="s" style="margin:0 0 10px">Para abrir outra Nº ${P}, escreva primeiro o nome do <b>cliente</b>.</p>`}
+        ${reps.filter(x=>x!==mesmo).map(x=>`<button class="B white" data-act="juntarOS" data-id="${x.id}">Juntar na Nº ${P} — ${esc(nomeCurto(x.cliente))}</button>`).join('')}
+        ${prox?`<button class="B white" data-act="usarProx">Usar a próxima: Nº ${prox}</button>`:''}<button class="lnk" data-act="fechar">Cancelar</button>`);return;}
+      if(rep&&!edit&&F.repetir){/* outra ficha com o mesmo Nº, para outro cliente — liberado */}
+      else
       if(rep||(u.n&&n<=u.n&&!edit)){er(`A ordem Nº <b>${esc(num)}</b> já foi aberta${rep?` (cliente ${esc(rep.cliente)})`:''}. Número usado não se repete.${prox?` A próxima é a Nº <b>${prox}</b>.`:''}`);foco();return;}
       if(u.n&&n>u.n+1){er(`Não dá para pular número. A próxima ordem de serviço é a Nº <b>${prox}</b>.`);foco();return;}
     }
@@ -1283,6 +1295,7 @@ document.addEventListener('click',e=>{
       <button class="B" data-act="juntarOS" data-id="${f.id}">➕ SIM, JUNTAR NA OS Nº ${esc(pad6(f.num))}</button><button class="B white" data-act="editar" data-id="${f.id}">Só abrir a OS (deixar de lado o que escrevi)</button><button class="lnk" data-act="fechar">Cancelar</button>`);return;}
       edit=f.id;F=formDe(f,'os');tela={v:'nova'};render();scrollTo(0,0);toast('OS Nº '+pad6(f.num)+' reaberta');},
     juntarOS:()=>{closeModal();const f=fichaById(d.id);if(f){juntarNaOS(f);toast('Juntado — confira e toque em SALVAR');}},
+    repetirNum:()=>{closeModal();F.repetir=true;salvar();},
     usarProx:()=>{closeModal();const p=proxOS();F.num=String(p);const i=$('#iNum');if(i)i.value=p;salvar();},
     editar:()=>{closeModal();const f=fichaById(d.id);edit=f.id;F=formDe(f,'os');tela={v:'nova'};render();},
     imprimir:()=>imprimirA4(paperHTML(fichaById(tela.id))),
@@ -1420,7 +1433,7 @@ setTimeout(()=>{if(!pedidoInstalar&&!jaInstalado()&&!ehIOS)mostraBotaoInstalar()
 /* ====== atualização automática ======
    Cada publicação muda APP_VERSAO e o arquivo version.json. O sistema aberto confere de tempos em tempos
    e se recarrega sozinho; se houver uma ficha sendo preenchida, espera ela ser salva. */
-const APP_VERSAO='v32';
+const APP_VERSAO='v33';
 let attPendente=false;
 function temDigitacao(){
   if($('#modal').classList.contains('show'))return true;
