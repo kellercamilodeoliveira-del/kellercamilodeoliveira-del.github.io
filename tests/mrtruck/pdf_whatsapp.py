@@ -36,5 +36,21 @@ async def main():
         async with cli.expect_download() as dl2: await cli.click('#baixar')
         print('cliente baixou:',(await dl2.value).suggested_filename)
         ruim=await pg.context.new_page();await ruim.goto(link.split('.')[0]+'.'+'x'*10 if False else link[:-5]+'AAAAA');await ruim.wait_for_timeout(800);print('chave errada:',(await ruim.inner_text('main')).replace(chr(10),' '))
+        # e-mail + contatos guardados no cliente
+        await pg.evaluate("(()=>{window.__mail=[];const o=HTMLElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(String(this.href).startsWith('mailto:')){window.__mail.push(this.href);return;}return o.call(this)};return 1})()")
+        async with pg.expect_download() as dl3: await pg.click('[data-act=pdf]')
+        await pg.wait_for_selector('#modal.show #emCli');await pg.wait_for_function("!document.querySelector('#bEm').disabled",timeout=20000)
+        print('2ª vez já veio o número:',await pg.input_value('#waNum'))
+        await pg.click('#bEm');await pg.wait_for_timeout(150);print('e-mail vazio:',await pg.inner_text('#emErro'))
+        await pg.fill('#emCli','luis@uol.com.br');await pg.locator('#mbox').screenshot(path=f'{D}/painel_email.png');await pg.click('#bEm');await pg.wait_for_timeout(300)
+        from urllib.parse import unquote
+        m=(await pg.evaluate('window.__mail'))[0];print('mailto:',unquote(m)[:160].replace(chr(10),' / '))
+        # outra ficha, outro caminhão, mesmo cliente
+        await pg.click('#tNova');await pg.wait_for_timeout(300);await pg.fill('#iNum','10');await pg.fill('#iCliente','LUIS FERNANDO');await pg.fill('#veis [data-k=placa]','CCC1D22')
+        await pg.fill('.ld[data-l=servico][data-i="0"]','Troca de óleo');await pg.fill('.lv[data-l=servico][data-i="0"]','400')
+        await pg.click('[data-act=salvar]');await pg.wait_for_timeout(600)
+        async with pg.expect_download() as dl4: await pg.click('[data-act=pdf]')
+        await pg.wait_for_selector('#modal.show #emCli')
+        print('outro caminhão do mesmo cliente → WhatsApp:',await pg.input_value('#waNum'),'| e-mail:',await pg.input_value('#emCli'))
         print('errs',errs);await b.close()
 asyncio.run(main())
