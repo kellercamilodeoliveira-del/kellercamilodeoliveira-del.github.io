@@ -897,7 +897,6 @@ function vVer(){
   ${pl?`<button class="B white" data-act="curriculo" data-p="${pl}">📋 CURRÍCULO DO CAMINHÃO ${esc(pl)}</button>`:''}
   <button class="B blue" data-act="imprimir">🖨️ IMPRIMIR</button>
   <button class="B blue" data-act="pdf">📄 GERAR PDF</button>
-  ${c.tel?`<a class="B wa" href="${waLink(f)}" target="_blank" rel="noopener">📲 MANDAR NO WHATSAPP</a>`:''}
   <button class="B white" data-act="editar" data-id="${f.id}">✏️ COMPLETAR / CORRIGIR</button>
   <div class="paperBox" id="pbox" style="margin-top:14px"><div class="paperScale" id="pscale">${paperHTML(f)}</div></div>
   <button class="B" data-act="nova">📝 FAZER OUTRA FICHA</button>
@@ -913,7 +912,6 @@ function vVerOrc(){
      :`<button class="B" data-act="virarOS" style="margin-top:0;min-height:80px;font-size:21px">📝 CLIENTE APROVOU: VIRAR ORDEM DE SERVIÇO</button>`}
   <button class="B blue" data-act="imprimirOrc">🖨️ IMPRIMIR ORÇAMENTO</button>
   <button class="B blue" data-act="pdfOrc">📄 GERAR PDF DO ORÇAMENTO</button>
-  ${c.tel?`<a class="B wa" href="${waLink(o)}" target="_blank" rel="noopener">📲 MANDAR NO WHATSAPP</a>`:''}
   <button class="B white" data-act="editarOrc" data-id="${o.id}">✏️ COMPLETAR / CORRIGIR</button>
   <div class="paperBox" id="pbox" style="margin-top:14px"><div class="paperScale" id="pscale">${paperHTML(o)}</div></div>
   <button class="B" data-act="orcNovo">💰 FAZER OUTRO ORÇAMENTO</button>
@@ -1433,7 +1431,7 @@ setTimeout(()=>{if(!pedidoInstalar&&!jaInstalado()&&!ehIOS)mostraBotaoInstalar()
 /* ====== atualização automática ======
    Cada publicação muda APP_VERSAO e o arquivo version.json. O sistema aberto confere de tempos em tempos
    e se recarrega sozinho; se houver uma ficha sendo preenchida, espera ela ser salva. */
-const APP_VERSAO='v33';
+const APP_VERSAO='v34';
 let attPendente=false;
 function temDigitacao(){
   if($('#modal').classList.contains('show'))return true;
