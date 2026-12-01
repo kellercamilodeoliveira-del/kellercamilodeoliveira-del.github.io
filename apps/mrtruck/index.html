@@ -174,7 +174,8 @@ textarea.ruled:focus{background-color:#f5f8ff}
 .dica{font-size:13.5px;color:#5a4300;background:#fff7d6;border:1px dashed #e0c25a;border-radius:8px;padding:6px 9px;margin:4px 0 2px}
 .baixa{background:#eef8f1;border:1.5px solid #9fd7b5;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:16px}
 .baixa li{margin:4px 0 0 18px}.baixa .neg{color:var(--red);font-weight:800}
-.grip{display:flex;justify-content:flex-end;margin-top:2px}
+.grip{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+.bmais{background:#161616;color:#f6c418;border:none;border-radius:12px;padding:12px 18px;font-size:18px;font-weight:800;cursor:pointer;min-height:48px}.bmais:active{background:#333}
 .grip span{width:52px;height:24px;display:grid;place-items:center;color:#7d8590;cursor:ns-resize;touch-action:none;user-select:none;font-size:15px;letter-spacing:-2px;border-radius:6px;background:#f2f2ef}
 .grip span:active{background:#e6e2d4}
 .tot{text-align:right;font-weight:800;font-size:15.5px;margin-top:4px;color:#161616}
@@ -263,6 +264,7 @@ textarea.ruled:focus{background-color:#f5f8ff}
 .numex span{flex:1;min-width:220px}.numex button{background:#1e9e5a;color:#fff;border:none;border-radius:10px;padding:11px 16px;font-weight:800;font-size:16px;cursor:pointer}
 .juntabar{background:#e9f7ef!important;border-color:#1e9e5a!important;color:#14532d!important}
 .ld.pag,.pl .pd.pag{color:#c8102e!important;font-weight:800}.tlpag{color:#c8102e;font-weight:800}.pagc{color:#c8102e;font-weight:800;font-size:15px;margin-top:6px}
+.numex .numbt{display:flex;flex-wrap:wrap;gap:8px}.numex small{font-size:14px;font-weight:400}
 </style>
 </head>
 <body>
@@ -596,12 +598,12 @@ function vNova(){
     ${orc?'':`<div class="lembbox"><label>📌 Lembrete do caminhão <small>(opcional — só o que for importante guardar)</small></label><textarea id="iLemb" rows="${Math.max(2,String(F.lembrete||'').split('\n').length)}" placeholder="Ex.: Motor feito&#10;Embreagem trocada" autocomplete="off">${esc(F.lembrete||'')}</textarea><small style="display:block;color:#4b6b93;margin-top:4px;font-size:12.5px">Fica guardado com o km e a data desta ficha, na aba 📌 Lembretes.</small></div>`}
     <div class="sech"><span>Descrição do Serviço</span><small>Valor R$</small></div>
     <div id="L_servico">${linhasHTML('servico')}</div>
-    <div class="grip"><span data-grip="servico" title="Arraste para cima ou para baixo para tirar ou pôr linhas">⇕ ═</span></div>
+    <div class="grip"><button type="button" class="bmais" data-act="maisLinha" data-k="servico">➕ Mais uma linha</button><span data-grip="servico" title="Arraste para cima ou para baixo para tirar ou pôr linhas">⇕ ═</span></div>
     <div class="tot" id="T_servico">${totTxt('servico')}</div>
     <div class="sech"><span>Descrição Peças</span><small>Valor R$</small></div>
     <div id="estDica">${estDicaHTML()}</div>
     <div id="L_pecas">${linhasHTML('pecas')}</div>
-    <div class="grip"><span data-grip="pecas" title="Arraste para cima ou para baixo para tirar ou pôr linhas">⇕ ═</span></div>
+    <div class="grip"><button type="button" class="bmais" data-act="maisLinha" data-k="pecas">➕ Mais uma linha</button><span data-grip="pecas" title="Arraste para cima ou para baixo para tirar ou pôr linhas">⇕ ═</span></div>
     <div class="tot" id="T_pecas">${totTxt('pecas')}</div>
     <div class="tot geral" id="T_geral">${totGeralTxt()}</div>
     <div class="rod">${esc(C.cidade)} <u>${d.getDate()}</u> de <u>${MESES[d.getMonth()]}</u> de <u>${d.getFullYear()}</u></div>
@@ -611,10 +613,13 @@ function vNova(){
   <button class="B" data-act="salvar">💾 ${orc?'SALVAR ORÇAMENTO':'SALVAR FICHA'}</button>
   ${edit?`<button class="lnk" data-act="cancelarEd">Cancelar alteração</button>`:`<button class="lnk" data-act="limparForm">Limpar tudo e começar outra</button>`}`;
 }
-const fichaDoNum=n=>n?db.fichas.find(x=>numInt(x.num)===n&&x.id!==edit):null;
+/* O mesmo Nº pode ser usado para clientes diferentes (serviços pequenos do dia numa ordem só): Nº 11 Picanha, Nº 11 Fernando… */
+const fichasDoNum=n=>n?db.fichas.filter(x=>numInt(x.num)===n&&x.id!==edit).sort((a,b)=>String(a.data).localeCompare(String(b.data))):[];
+const fichaDoNum=n=>fichasDoNum(n)[0]||null;
 function numInfoHTML(){
-  if(edit||F.tipo==='orc')return '';const f=fichaDoNum(numInt(F.num));if(!f)return '';
-  return `<div class="numex"><span>📂 A OS Nº <b>${esc(pad6(f.num))}</b> já existe — <b>${esc(f.cliente)}</b>, ${dt(f.data)}${statusDe(f)==='finalizada'?' (finalizada)':''}</span><button type="button" data-act="abrirOS" data-id="${f.id}">ABRIR A OS Nº ${esc(pad6(f.num))}</button></div>`;
+  if(edit||F.tipo==='orc')return '';const l=fichasDoNum(numInt(F.num));if(!l.length)return '';
+  return `<div class="numex"><span>📂 A Nº <b>${esc(pad6(l[0].num))}</b> já tem: ${l.map(f=>`<b>${esc(f.cliente)}</b>`).join(', ')}.<br><small>Para <b>outro cliente</b>, é só preencher a folha e salvar: vira mais uma Nº ${esc(pad6(l[0].num))}.</small></span>
+    <span class="numbt">${l.map(f=>`<button type="button" data-act="abrirOS" data-id="${f.id}">📂 ABRIR: ${esc(nomeCurto(f.cliente)||'CLIENTE').toUpperCase()}</button>`).join('')}</span></div>`;
 }
 function formTemAlgo(){lerForm();return !!(F.cliente.trim()||F.motorista.trim()||String(F.lembrete||'').trim()||F.veiculos.some(v=>v.placa||v.modelo||v.chassi)||['servico','pecas'].some(k=>F.itens[k].some(x=>String(x.d||'').trim()||String(x.v||'').trim())));}
 function juntarNaOS(f){ // põe o que está escrito agora dentro da OS antiga e abre ela para conferir
@@ -683,7 +688,7 @@ function lerForm(){
 }
 function estDicaHTML(){return estoqueAtivo()?`<datalist id="lProd">${prodOpts()}</datalist><div class="dica">📦 Digite o <b>código da peça</b> do estoque (ex.: 15) e aperte Enter — o nome entra sozinho e, ao finalizar a OS, sai do estoque. Para 2 peças: <b>2x15</b>.</div>`:'';}
 function prodOpts(){return db.produtos.map(p=>`<option value="${esc(p.codigo)} — ${esc(p.nome)}">`).join('');}
-function linhasHTML(k){const pe=k==='pecas'&&estoqueAtivo(),mp=marcaPag(F.itens[k]);return F.itens[k].map((x,i)=>`<div class="ln${x.cod?' ligada':''}"><input class="ld${mp[i]?' pag':''}" data-l="${k}" data-i="${i}" value="${esc(x.d)}" autocomplete="off" enterkeyhint="next">${x.cod?`<button type="button" class="pcod" data-act="qtdPeca" data-i="${i}" title="Peça do estoque — toque para mudar a quantidade">📦 ${esc(x.cod)} · ${qtxt(x.q||1)}un</button>`:''}<input class="lv" data-l="${k}" data-i="${i}" data-v="1" value="${esc(x.v)}" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>`).join('');}
+function linhasHTML(k){const pe=k==='pecas'&&estoqueAtivo(),mp=marcaPag(F.itens[k]);return F.itens[k].map((x,i)=>`<div class="ln${x.cod?' ligada':''}"><input class="ld${mp[i]?' pag':''}" data-l="${k}" data-i="${i}" value="${esc(x.d)}" autocomplete="off" enterkeyhint="next">${x.cod?`<button type="button" class="pcod" data-act="qtdPeca" data-i="${i}" title="Peça do estoque — toque para mudar a quantidade">📦 ${esc(x.cod)} · ${qtxt(x.q||1)}un</button>`:''}<input class="lv" data-l="${k}" data-i="${i}" data-v="1" value="${esc(x.v)}" inputmode="decimal" placeholder="0,00" autocomplete="off" enterkeyhint="next"></div>`).join('');}
 function totTxt(k){const t=somaItens(F.itens[k]);return t?`Total ${k==='servico'?'serviço':'peças'}: R$ ${brl(t)}`:'';}
 function totGeralTxt(){const t=somaItens(F.itens.servico)+somaItens(F.itens.pecas);return t?`${F.tipo==='orc'?'TOTAL DO ORÇAMENTO':'TOTAL DA ORDEM'}: R$ ${brl(t)}`:'';}
 function lerItens(){document.querySelectorAll('input[data-l]').forEach(el=>{const it=F.itens[el.dataset.l][+el.dataset.i];if(it)it[el.dataset.v?'v':'d']=el.value;});}
@@ -825,7 +830,7 @@ function listaClientes(q){
     <div class="s">${vs.length} veículo${vs.length===1?'':'s'} · ${n} ficha${n===1?'':'s'}</div>
     <div class="placas">${vs.map(v=>`<span class="placa">${esc(v.placa)}</span>`).join('')}</div></div>`;}).join('')||'<div class="empty">Nada encontrado.</div>';
 }
-function cadDoCliente(c){return {id:c?c.id:null,nome:c?c.nome:'',tel:c?(c.tel||''):'',veiculos:c&&(c.veiculos||[]).length?c.veiculos.map(v=>({...v})):[{placa:'',modelo:'',chassi:'',km:0}]};}
+function cadDoCliente(c){return {id:c?c.id:null,nome:c?c.nome:'',tel:c?(c.tel||''):'',email:c?(c.email||''):'',veiculos:c&&(c.veiculos||[]).length?c.veiculos.map(v=>({...v})):[{placa:'',modelo:'',chassi:'',km:0}]};}
 function vCliente(){
   const c=CAD.id?cliById(CAD.id):null;
   const lf=c?db.fichas.filter(f=>f.cid===c.id).sort((a,b)=>String(b.data).localeCompare(String(a.data))):[];
@@ -834,6 +839,7 @@ function vCliente(){
     <div style="font-size:22px;font-weight:800">${c?'Cadastro do cliente':'Cadastrar cliente novo'}</div>
     <div class="f"><label>Cliente:</label><input id="cNome" value="${esc(CAD.nome)}" autocomplete="off" autocapitalize="words" placeholder="Nome ou empresa"></div>
     <div class="f"><label>WhatsApp:</label><input id="cTel" value="${esc(CAD.tel)}" inputmode="tel" autocomplete="off" placeholder="(14) 9...."></div>
+    <div class="f"><label>E-mail:</label><input id="cEmail" type="email" value="${esc(CAD.email||'')}" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="cliente@email.com"></div>
     <div class="sec" id="cQt" style="font-size:18px">🚚 Caminhões deste cliente (${CAD.veiculos.length})</div>
     <div id="cVeis">${cadVeisHTML()}</div>
     <button class="addv" data-act="cadAddVei">➕ Adicionar mais um caminhão</button>
@@ -858,7 +864,7 @@ function cadVeisHTML(){
   </div>`).join('')||'<div class="empty" style="margin-top:12px">Nenhum caminhão. Toque em ➕ abaixo.</div>';
 }
 function lerCad(){
-  if(!$('#cNome'))return;CAD.nome=$('#cNome').value;CAD.tel=$('#cTel').value;
+  if(!$('#cNome'))return;CAD.nome=$('#cNome').value;CAD.tel=$('#cTel').value;CAD.email=($('#cEmail')||{}).value||'';
   document.querySelectorAll('#cVeis input[data-c]').forEach(el=>{CAD.veiculos[+el.dataset.i][el.dataset.c]=el.value;});
 }
 function cadSalvar(quieto){
@@ -876,8 +882,8 @@ function cadSalvar(quieto){
   let c=CAD.id?cliById(CAD.id):null;
   const kmAntigo=p=>((c&&(c.veiculos||[]).find(x=>x.placa===p))||{}).km||0;
   const veiculos=vs.map(v=>({...v,km:kmAntigo(v.placa)}));
-  if(!c){c={id:uid('c'),nome,tel:CAD.tel.trim(),veiculos};db.clientes.push(c);}
-  else{const mudouNome=c.nome!==nome;c.nome=nome;c.tel=CAD.tel.trim();c.veiculos=veiculos;
+  if(!c){c={id:uid('c'),nome,tel:CAD.tel.trim(),email:String(CAD.email||'').trim(),veiculos};db.clientes.push(c);}
+  else{const mudouNome=c.nome!==nome;c.nome=nome;c.tel=CAD.tel.trim();c.email=String(CAD.email||'').trim();c.veiculos=veiculos;
     if(mudouNome)db.fichas.filter(f=>f.cid===c.id).forEach(f=>{f.cliente=nome;gravaFicha(f);});}
   gravaCli(c);CAD=cadDoCliente(c);
   if(!quieto){tela={v:'cliente',id:c.id};render();toast('✅ Cadastro salvo');}
@@ -892,7 +898,6 @@ function vVer(){
   ${pl?`<button class="B white" data-act="curriculo" data-p="${pl}">📋 CURRÍCULO DO CAMINHÃO ${esc(pl)}</button>`:''}
   <button class="B blue" data-act="imprimir">🖨️ IMPRIMIR</button>
   <button class="B blue" data-act="pdf">📄 GERAR PDF</button>
-  ${c.tel?`<a class="B wa" href="${waLink(f)}" target="_blank" rel="noopener">📲 MANDAR NO WHATSAPP</a>`:''}
   <button class="B white" data-act="editar" data-id="${f.id}">✏️ COMPLETAR / CORRIGIR</button>
   <div class="paperBox" id="pbox" style="margin-top:14px"><div class="paperScale" id="pscale">${paperHTML(f)}</div></div>
   <button class="B" data-act="nova">📝 FAZER OUTRA FICHA</button>
@@ -908,7 +913,6 @@ function vVerOrc(){
      :`<button class="B" data-act="virarOS" style="margin-top:0;min-height:80px;font-size:21px">📝 CLIENTE APROVOU: VIRAR ORDEM DE SERVIÇO</button>`}
   <button class="B blue" data-act="imprimirOrc">🖨️ IMPRIMIR ORÇAMENTO</button>
   <button class="B blue" data-act="pdfOrc">📄 GERAR PDF DO ORÇAMENTO</button>
-  ${c.tel?`<a class="B wa" href="${waLink(o)}" target="_blank" rel="noopener">📲 MANDAR NO WHATSAPP</a>`:''}
   <button class="B white" data-act="editarOrc" data-id="${o.id}">✏️ COMPLETAR / CORRIGIR</button>
   <div class="paperBox" id="pbox" style="margin-top:14px"><div class="paperScale" id="pscale">${paperHTML(o)}</div></div>
   <button class="B" data-act="orcNovo">💰 FAZER OUTRO ORÇAMENTO</button>
@@ -1067,12 +1071,18 @@ function painelEnvio(f,arq,cv){
     <div class="f" style="margin-top:6px"><label style="font-size:18px">📲 WhatsApp do cliente:</label>
     <input id="waNum" type="tel" inputmode="tel" autocomplete="off" value="${esc(c.tel||'')}" placeholder="(14) 99999-9999" style="font-size:24px;letter-spacing:.5px"></div>
     <div id="waErro"></div>
-    <button class="B wa" id="bWa" data-act="enviaWa" disabled>⏳ Preparando…</button>
+    <button class="B wa benv" id="bWa" data-act="enviaWa" disabled>⏳ Preparando…</button>
+    <div class="f" style="margin-top:14px"><label style="font-size:18px">📧 E-mail do cliente:</label>
+    <input id="emCli" type="email" inputmode="email" autocomplete="off" autocapitalize="off" value="${esc(c.email||'')}" placeholder="cliente@email.com" style="font-size:20px"></div>
+    <div id="emErro"></div>
+    <button class="B blue benv" id="bEm" data-act="enviaEmail" disabled>⏳ Preparando…</button>
+    <div style="text-align:center;margin:-4px 0 6px"><button class="lnk" data-act="enviaGmail" style="font-size:15px">ou abrir no Gmail</button></div>
     ${ehCelular&&navigator.canShare&&navigator.canShare({files:[arq]})?'<button class="B white" data-act="compartilhaPdf">📎 Mandar o arquivo por outro aplicativo</button>':''}
     <button class="lnk" data-act="fechar">Fechar</button>`);
   setTimeout(()=>{const i=$('#waNum');if(i&&!i.value)i.focus();},80);
-  subirDocumento(f,cv).then(l=>{if(ENVIO&&ENVIO.f===f){ENVIO.link=l;const b=$('#bWa');if(b){b.disabled=false;b.textContent='📲 ENVIAR NO WHATSAPP';}}})
-    .catch(e=>{console.warn(e);const b=$('#bWa');if(b){b.disabled=false;b.textContent='📲 ENVIAR NO WHATSAPP';}if(ENVIO)ENVIO.semLink=true;});
+  const libera=()=>{const a=$('#bWa'),b=$('#bEm');if(a){a.disabled=false;a.textContent='📲 ENVIAR NO WHATSAPP';}if(b){b.disabled=false;b.textContent='📧 ENVIAR POR E-MAIL';}};
+  subirDocumento(f,cv).then(l=>{if(ENVIO&&ENVIO.f===f){ENVIO.link=l;libera();}})
+    .catch(e=>{console.warn(e);if(ENVIO)ENVIO.semLink=true;libera();});
 }
 function enviaWa(){
   if(!ENVIO)return;const n=soNum($('#waNum').value);
@@ -1080,9 +1090,37 @@ function enviaWa(){
   const {f,c}=ENVIO,orc=f.tipo==='orc',nome=String(f.cliente||'').trim().split(' ')[0];
   const doc=orc?'o seu orçamento':`a sua ordem de serviço Nº ${pad6(f.num)}`;
   const txt=ENVIO.link?`Olá${nome?', '+nome:''}! Segue ${doc} da MR Truck Service:\n${ENVIO.link}`:`Olá${nome?', '+nome:''}! Segue ${doc} da MR Truck Service.`;
-  if(c&&c.id&&!soNum(c.tel)){c.tel=$('#waNum').value.trim();gravaCli(c);} // guarda o número no cadastro para a próxima vez
+  guardaContato();
   window.open(`https://wa.me/${waNum(n)}?text=${encodeURIComponent(txt)}`,'_blank','noopener');
   closeModal();toast(ENVIO.link?'📲 WhatsApp aberto — é só apertar enviar':'📲 WhatsApp aberto — anexe o PDF que está em Downloads');
+}
+/* O número e o e-mail ficam no cadastro do cliente: na próxima ficha dele (qualquer caminhão) já vêm preenchidos */
+function guardaContato(){
+  if(!ENVIO)return;let c=ENVIO.c;const f=ENVIO.f;
+  if(!c||!c.id){c=cliById(f.cid)||cliByNome(f.cliente);if(!c)return;ENVIO.c=c;}
+  const t=($('#waNum')||{}).value||'',e=String(($('#emCli')||{}).value||'').trim();let mudou=false;
+  if(soNum(t).length>=10&&soNum(t)!==soNum(c.tel)){c.tel=t.trim();mudou=true;}
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)&&e.toLowerCase()!==String(c.email||'').toLowerCase()){c.email=e;mudou=true;}
+  if(mudou)gravaCli(c);
+}
+function textoEmail(){
+  const {f}=ENVIO,orc=f.tipo==='orc',nome=String(f.cliente||'').trim().split(' ')[0];
+  const assunto=orc?'Orçamento — MR Truck Service':`Ordem de Serviço Nº ${pad6(f.num)} — MR Truck Service`;
+  const doc=orc?'o seu orçamento':`a sua ordem de serviço Nº ${pad6(f.num)}`;
+  const corpo=`Olá${nome?', '+nome:''}!\n\nSegue ${doc} da MR Truck Service${ENVIO.link?':\n'+ENVIO.link+'\n\n(É só clicar no link para ver e baixar em PDF.)':'.'}\n\nQualquer dúvida, estamos à disposição.\nMR Truck Service — (14) 3841-5980`;
+  return {assunto,corpo};
+}
+function confereEmail(){
+  const e=String($('#emCli').value||'').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$('#emErro').innerHTML='<div class="err">Digite o e-mail do cliente. Ex.: nome@email.com</div>';$('#emCli').focus();return '';}
+  return e;
+}
+function enviaEmail(gmail){
+  if(!ENVIO)return;const e=confereEmail();if(!e)return;guardaContato();
+  const {assunto,corpo}=textoEmail();
+  if(gmail)window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(e)}&su=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`,'_blank','noopener');
+  else{const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(e)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;document.body.appendChild(a);a.click();a.remove();}
+  closeModal();toast(ENVIO.link?'📧 E-mail aberto — é só apertar enviar':'📧 E-mail aberto — anexe o PDF que está em Downloads');
 }
 function baixaArq(arq){const u=URL.createObjectURL(arq),a=document.createElement('a');a.href=u;a.download=arq.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
 function fitPaper(){const b=$('#pbox'),s=$('#pscale');if(!b||!s)return;const sc=Math.min(1,(b.clientWidth-16)/760);s.style.transform=`scale(${sc})`;b.style.height=(s.firstElementChild.offsetHeight*sc+16)+'px';}
@@ -1159,8 +1197,16 @@ function salvar(){
     if(!edit||n!==antes){
       const u=ultimaOS(),prox=proxOS();
       const rep=db.fichas.find(x=>numInt(x.num)===n&&x.id!==edit);
-      if(rep&&!edit){modal(`<h3>A OS Nº ${esc(pad6(rep.num))} já existe</h3><p style="font-size:17px;margin:6px 0 12px">Cliente <b>${esc(rep.cliente)}</b>, aberta em ${dt(rep.data)}${statusDe(rep)==='finalizada'?' (finalizada)':''}.<br>Quer colocar o que você escreveu aqui <b>dentro dela</b>?</p>
-        <button class="B" data-act="juntarOS" data-id="${rep.id}">➕ SIM, JUNTAR NA OS Nº ${esc(pad6(rep.num))}</button>${prox?`<button class="B white" data-act="usarProx">Não, usar a próxima: Nº ${prox}</button>`:''}<button class="lnk" data-act="fechar">Cancelar</button>`);return;}
+      if(rep&&!edit&&!F.repetir){
+        const reps=fichasDoNum(n),cli=F.cliente.trim(),mesmo=cli&&reps.find(x=>nomeKey(x.cliente)===nomeKey(cli)),P=esc(pad6(rep.num));
+        modal(`<h3>A Nº ${P} já foi usada</h3><p style="font-size:17px;margin:6px 0 12px">Já tem Nº ${P} para: ${reps.map(x=>`<b>${esc(x.cliente)}</b> (${dt(x.data)})`).join(', ')}.</p>
+        ${mesmo?`<button class="B" data-act="juntarOS" data-id="${mesmo.id}">➕ JUNTAR NA Nº ${P} — ${esc(nomeCurto(mesmo.cliente)).toUpperCase()}</button>`
+          :cli?`<button class="B" data-act="repetirNum">✅ ABRIR OUTRA Nº ${P} PARA ${esc(nomeCurto(cli)).toUpperCase()}</button>`
+          :`<p class="s" style="margin:0 0 10px">Para abrir outra Nº ${P}, escreva primeiro o nome do <b>cliente</b>.</p>`}
+        ${reps.filter(x=>x!==mesmo).map(x=>`<button class="B white" data-act="juntarOS" data-id="${x.id}">Juntar na Nº ${P} — ${esc(nomeCurto(x.cliente))}</button>`).join('')}
+        ${prox?`<button class="B white" data-act="usarProx">Usar a próxima: Nº ${prox}</button>`:''}<button class="lnk" data-act="fechar">Cancelar</button>`);return;}
+      if(rep&&!edit&&F.repetir){/* outra ficha com o mesmo Nº, para outro cliente — liberado */}
+      else
       if(rep||(u.n&&n<=u.n&&!edit)){er(`A ordem Nº <b>${esc(num)}</b> já foi aberta${rep?` (cliente ${esc(rep.cliente)})`:''}. Número usado não se repete.${prox?` A próxima é a Nº <b>${prox}</b>.`:''}`);foco();return;}
       if(u.n&&n>u.n+1){er(`Não dá para pular número. A próxima ordem de serviço é a Nº <b>${prox}</b>.`);foco();return;}
     }
@@ -1260,6 +1306,7 @@ document.addEventListener('click',e=>{
     finalizarOk:()=>{const f=fichaById(tela.id);f.status='finalizada';f.fechamento=hoje();const nb=darBaixa(f);gravaFicha(f);closeModal();tela.salvo=false;render();const tx=nb?`✅ OS finalizada · 📦 ${nb} peça${nb>1?'s saíram':' saiu'} do estoque`:'✅ OS finalizada — já está no currículo do caminhão';if(!avisoMinimo(f,tx))toast(tx);},
     reabrirC:()=>{const f=fichaById(d.id);f.status='aberta';f.fechamento=null;const nb=estornar(f,'reaberta');gravaFicha(f);const y=scrollY;render();scrollTo(0,y);toast(nb?'🔓 Ordem reaberta · 📦 peças voltaram para o estoque':'🔓 Ordem reaberta');},
     reabrir:()=>{const f=fichaById(tela.id);f.status='aberta';f.fechamento=null;const nb=estornar(f,'reaberta');gravaFicha(f);render();toast(nb?'🔓 Ordem reaberta · 📦 peças voltaram para o estoque':'Ordem de serviço reaberta');},
+    maisLinha:()=>{const k=d.k;if(!F||!F.itens||!F.itens[k])return;lerItens();F.itens[k].push({d:'',v:''});$('#L_'+k).innerHTML=linhasHTML(k);const nx=document.querySelector(`#L_${k} .ld[data-i="${F.itens[k].length-1}"]`);if(nx){nx.focus();nx.scrollIntoView({block:'center'});}},
     qtdPeca:()=>{lerItens();const i=+d.i,it=F.itens.pecas[i];modal(`<h3>📦 Quantas peças?</h3><p style="font-size:17px;margin:4px 0 10px"><b>${esc(it.d)}</b> · cód ${esc(it.cod)}</p><input class="in2" id="qPeca" inputmode="decimal" value="${qtxt(it.q||1)}" style="font-size:30px;text-align:center;font-weight:800" autocomplete="off"><button class="B" data-act="qtdPecaOk" data-i="${i}">✅ OK</button><button class="B white" data-act="desligaPeca" data-i="${i}">Esta peça não é do estoque</button><button class="lnk" data-act="fechar">Cancelar</button>`);setTimeout(()=>{const q=$('#qPeca');if(q){q.focus();q.select();}},60);},
     qtdPecaOk:()=>{const it=F.itens.pecas[+d.i],p=db.produtos.find(x=>x.id===it.prodId)||prodByCod(it.cod),nq=qn($('#qPeca').value)||1,auto=p&&p.preco&&Math.abs(money(it.v)-p.preco*(it.q||1))<0.005;it.q=nq;if(auto)it.v=brl(p.preco*nq);closeModal();$('#L_pecas').innerHTML=linhasHTML('pecas');pintaTotais();},
     desligaPeca:()=>{const it=F.itens.pecas[+d.i];delete it.cod;delete it.prodId;delete it.q;closeModal();$('#L_pecas').innerHTML=linhasHTML('pecas');toast('Tirado do estoque — fica só o texto');},
@@ -1281,11 +1328,14 @@ document.addEventListener('click',e=>{
       <button class="B" data-act="juntarOS" data-id="${f.id}">➕ SIM, JUNTAR NA OS Nº ${esc(pad6(f.num))}</button><button class="B white" data-act="editar" data-id="${f.id}">Só abrir a OS (deixar de lado o que escrevi)</button><button class="lnk" data-act="fechar">Cancelar</button>`);return;}
       edit=f.id;F=formDe(f,'os');tela={v:'nova'};render();scrollTo(0,0);toast('OS Nº '+pad6(f.num)+' reaberta');},
     juntarOS:()=>{closeModal();const f=fichaById(d.id);if(f){juntarNaOS(f);toast('Juntado — confira e toque em SALVAR');}},
+    repetirNum:()=>{closeModal();F.repetir=true;salvar();},
     usarProx:()=>{closeModal();const p=proxOS();F.num=String(p);const i=$('#iNum');if(i)i.value=p;salvar();},
     editar:()=>{closeModal();const f=fichaById(d.id);edit=f.id;F=formDe(f,'os');tela={v:'nova'};render();},
     imprimir:()=>imprimirA4(paperHTML(fichaById(tela.id))),
     pdf:()=>gerarPDF(fichaById(tela.id)),
     enviaWa:()=>enviaWa(),
+    enviaEmail:()=>enviaEmail(false),
+    enviaGmail:()=>{if(!ENVIO||!ENVIO.link&&!ENVIO.semLink)return toast('⏳ Espere um instante…');enviaEmail(true);},
     compartilhaPdf:async()=>{if(!ENVIO)return;try{await navigator.share({files:[ENVIO.arq],title:ENVIO.arq.name});}catch(e){if(e&&e.name!=='AbortError')baixaArq(ENVIO.arq);}},
     apagar:()=>modal(`<h3>Apagar esta ficha?</h3><p style="color:var(--mut);margin-bottom:6px">Não dá para desfazer.</p><button class="B" style="background:var(--red)" data-act="apagarOk">SIM, APAGAR</button><button class="B white" data-act="fechar">NÃO</button>`),
     apagarOk:()=>{const f=fichaById(tela.id);estornar(f,'apagada');db.fichas=db.fichas.filter(x=>x.id!==f.id);apagaFicha(f.id);closeModal();const c=cliById(f.cid);if(c){CAD=cadDoCliente(c);tela={v:'cliente',id:f.cid};}else tela={v:'salvas'};render();toast('Ficha apagada');},
@@ -1308,6 +1358,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   const t=e.target;
   if(t.id==='waNum'&&e.key==='Enter'){e.preventDefault();const b=$('#bWa');if(b&&!b.disabled)enviaWa();return;}
+  if(t.id==='emCli'&&e.key==='Enter'){e.preventDefault();const b=$('#bEm');if(b&&!b.disabled)enviaEmail(false);return;}
   if(SUG&&t===SUG.el){
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();marcaSug(e.key==='ArrowDown'?1:-1);return;}
     if(e.key==='Escape'){fechaSug();return;}
@@ -1336,6 +1387,7 @@ document.addEventListener('input',e=>{
     if(t.dataset.l==='pecas'){if(ligaPeca(t,false,true)){fechaSug();return;}
       const it=F.itens.pecas[+t.dataset.i];if(it&&it.cod&&t.value!==it.d){delete it.cod;delete it.prodId;delete it.q;const ln=t.parentElement;ln.classList.remove('ligada');const b=ln.querySelector('.pcod');if(b)b.remove();}}
     quebraLinha(t);pintaPag(t.dataset.l);const at=document.activeElement;if(at&&at.dataset&&at.dataset.l&&!at.dataset.v)abreSug(at);else fechaSug();return;}
+  if(t.id==='emCli'||t.id==='waNum'){const e=$(t.id==='emCli'?'#emErro':'#waErro');if(e)e.innerHTML='';return;}
   if(t.id==='iNum'){F.num=t.value;const ni=$('#numInfo');if(ni)ni.innerHTML=numInfoHTML();return;}
   if(t.id==='iLemb'){t.style.height='auto';t.style.height=t.scrollHeight+'px';return;}
   if(t.id==='iCliente'){F.cliente=t.value;$('#conhecidos').innerHTML=conhecidosHTML();return;}
@@ -1418,7 +1470,7 @@ setTimeout(()=>{if(!pedidoInstalar&&!jaInstalado()&&!ehIOS)mostraBotaoInstalar()
 /* ====== atualização automática ======
    Cada publicação muda APP_VERSAO e o arquivo version.json. O sistema aberto confere de tempos em tempos
    e se recarrega sozinho; se houver uma ficha sendo preenchida, espera ela ser salva. */
-const APP_VERSAO='v27';
+const APP_VERSAO='v28';
 let attPendente=false;
 function temDigitacao(){
   if($('#modal').classList.contains('show'))return true;
