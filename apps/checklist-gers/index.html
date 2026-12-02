@@ -55,6 +55,16 @@ nav::-webkit-scrollbar{display:none}
 nav button{flex:0 0 auto;background:none;border:0;color:#444;padding:10px 12px 11px;font-weight:bold;font-size:14px;border-bottom:4px solid transparent;white-space:nowrap}
 nav button.on{color:var(--azul);border-bottom-color:var(--azul)}
 nav button.painel{margin-left:auto}
+.grupos{display:flex;gap:6px;max-width:900px;margin:0 auto;padding:6px 10px 4px;overflow-x:auto;scrollbar-width:none}
+.grupos::-webkit-scrollbar{display:none}
+.grupos button{flex:1 0 auto;border:2px solid #bbb;background:#fff;border-radius:6px;padding:9px 12px;font-weight:bold;font-size:14px;color:#333;white-space:nowrap}
+.grupos button.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.grupos button[data-grupo=multibio].on,.grupos button[data-grupo=campo].on{background:var(--verde);border-color:var(--verde)}
+.escolha{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:8px}
+.escolha button{text-align:left;background:#fff;border:2px solid #222;border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:4px;font-size:15px;color:#111}
+.escolha button:active{background:#eef4fb}
+.escolha small{color:#555;font-size:13px}
+.escolha .and{color:#B7791F;font-weight:bold}
 main{max-width:900px;margin:0 auto;padding:14px 10px}
 h1{font-size:20px;font-weight:bold}
 .ref{color:#555;font-size:14px;margin:4px 0 12px}
@@ -161,6 +171,7 @@ select{border:1px solid var(--preto);padding:9px;background:#fff;width:100%}
 <header>
   <div class="topo"><b>Checklist de Frota</b><div class="topo-dir"><small id="hoje"></small><span class="rede" id="rede">Online</span></div></div>
   <div class="topo" style="padding-top:0"><span class="usu" id="usu"></span></div>
+  <div class="grupos" id="grupos" role="group" aria-label="Cliente"></div>
   <nav id="abas"></nav>
 </header>
 <div class="instalar" id="instalar"><div><span id="instTxt">Instale o app no celular para usar sem internet.</span><span><button class="btn pri" id="instBtn">Instalar app</button> <button class="btn sec" id="instFechar" aria-label="Fechar aviso">Agora não</button></span></div></div>
@@ -192,7 +203,8 @@ const erroTxt=e=>({'auth/invalid-credential':'E-mail ou senha incorretos.','auth
 
 // ---------- DADOS DOS CHECKLISTS ----------
 const S=(t,arr)=>({t,itens:arr.map(x=>{const[p,q]=x.split('|');return{t:p,pr:q}})});
-const trocaPR=(sec,prs)=>({t:sec.t,itens:sec.itens.map((it,i)=>({t:it.t,pr:prs[i]}))});
+// Nos checklists Multibio - Lacan (Gers) o crachá não leva o nome Bracell
+const trocaPR=(sec,prs)=>({t:sec.t,itens:sec.itens.map((it,i)=>({t:it.t.replace(/crachá Bracell/g,'crachá'),pr:prs[i]}))});
 
 const onibusSec=S('Itens inspecionados',[
 'Documentos (CRLV, DER, ARTESP, CNH categoria mínima D) e crachá Bracell válidos|IM','Treinamento de transporte coletivo|IM','Tacógrafo e certificado de cronotacógrafo: disco diagrama ou impressão|IM','Limpeza interna|1','Limpador de para-brisa (injetor de água e palhetas)|5','Para-brisa em boas condições|5','Sistema elétrico (luz alta e baixa, luz da placa, luz de freio, luz vigia baú, setas, pisca-alerta)|2','Extintor de incêndio (válido, lacrado, pressurizado e no suporte)|5','Sistema de freio e freio estacionário|IM','Painel sem alertas de manutenção|IM','Sinalização sonora (buzina, sirene e sensor de ré)|IM','Cinto de segurança de passageiros e motorista|IM','Bancos de passageiros e motorista (condições, funcionamento, regulagem e amortecimento)|IM','Pneus e estepe (desgaste excessivo, avarias e calibragem)|IM','Rodas (trincas, porcas e parafusos completos com indicador de aperto)|IM','Três pontos de acesso, maçanetas, portas, vidros, limitador da porta, estribos e corrimão|IM','Inspeção eletromecânica|IM','Nível de água do radiador e óleo do motor|IM','Saída de emergência nas laterais (direita/esquerda)|IM','Espelhos retrovisores e quebra-sol|3','Sistema de ar condicionado|3','Proteção dos polos (+) e (−) da bateria|2','Cones de sinalização (4 peças, conservados e refletivos), triângulo, chave de roda, martelinho e 2 calços de apoio|5','Para-choque traseiro e proteção lateral de motos|5','Sinalização traseira: placa de comprimento e faixas refletivas|5','Retrovisores direito/esquerdo|3','Condições do veículo (externo)|3','Objetos soltos|1','Assoalho e pedaleiras (antiderrapante)|7','Vazamentos (água, óleo lubrificante e/ou combustível em tanques, reservatórios, conexões e pistões)|3','Rádio de comunicação|5','Partida (ignição)|3','Barra de direção e terminais|3']);
@@ -205,28 +217,28 @@ pipaGers.itens[0]={t:'Documentos (CRLV, AET e CNH categoria E) válidos',pr:'IM'
 const onibusGers=trocaPR(onibusSec,'IM IM IM MP MP MP MP MP IM IM IM IM IM IM IM IM IM IM IM MP MP MP MP MP MP MP MP MP MP MP MP MP MP'.split(' '));
 
 const CK=[
-{id:'trator',curto:'Trator',nome:'Trator de pneu e implemento',ref:'Bracell, FOR.FLO.BSP.039, revisão 3',
+{id:'trator',grupo:'bracell',curto:'Trator',nome:'Trator de pneu e implemento',ref:'Bracell, FOR.FLO.BSP.039, revisão 3',
  nota:'Em atividade noturna, o farol (item 36) passa a ser imediato.',secoes:[
  S('Trator',['Alarme sonoro de ré|IM','Documentos: CNH categoria mínima B e crachá Bracell válidos|IM','Sistema de travamento do banco (parafusos)|IM','Câmbio em condições de uso (escapando marcha)|IM','Operador treinado para realizar a atividade|IM','Chave geral ou ignição / sistema de partida|IM','Embreagem em condições de uso (engatando e tracionando)|IM','Funcionamento de freio/estacionário (realizado teste)|IM','Vazamento de combustível/diesel no motor|IM','Extintor (lacre, manômetro, suporte e validade)|IM','Níveis de óleo do motor, freio e hidráulico (acima do mínimo)|IM','Proteção de partes móveis (TDP e partes giratórias: correias e engrenagens)|IM','Condições da porta (fechadura, limitador, amortecedor, aberturas e borrachas)|IM','Cintos de segurança em condições de uso|IM','Funcionamento do ar condicionado|IM','Vazamento de combustível/diesel no motor|IM','Saída de emergência funcionando e identificada|1','Estado dos vidros|10','Estrutura de proteção em caso de tombamento|20','Proteção de escapamento e cardan|2','Câmera de ré ou frontal|5','Bacia de contenção|1','Buzina|1','Escada de acesso à cabine e implemento / três pontos|3','Nível de fluido do radiador (só a frio ou via painel)|1','Vazamento de água e ar|2','Barra de tração em boas condições|2','Pneus dianteiros/traseiros: calibragem e condições|3','Estado das rodas (trincas, porcas e parafusos)|2','Inspeção geral de trincas|2','Acúmulo de resíduos (risco de incêndio)|1','Condições da cabine (assoalho e limpeza)|1','Limpador e lavador de para-brisa|2','Painel de comando, instrumentos e indicadores|3','Sinalização de distância segura de 20 metros|2','Sistema elétrico: faróis, piscas e luzes de freio|3','Bateria (fixação e proteção dos terminais)|2','Fiação elétrica exposta ou solta|1','Lubrificação dos pontos graxeiros|1','Condições da cabine (assoalho e limpeza)|1','Mangueiras e cilindros hidráulicos|1','Proteções e fixações (carenagens e tanques)|1']),
  S('Implemento',['Corrente de segurança do implemento de arrasto (gancho com trava ou anilha)|IM','Proteção de partes móveis (TDP, engrenagem, correias, cardan)|1','Macaco de apoio / sustentação da carreta (pé de apoio)|1','Sinalização de segurança (distância, alertas e perigos)|1','Sinalização de distância, alertas e perigos|1','Proteção contra queda / guarda-corpo do implemento|2','Calço de apoio para estacionar carretas/implemento|1','Trava de segurança da tampa do adubo|1','Inspeção geral de trincas|2','Trava dos cilindros do levante|1','Proteção do aro de roda|2','Escada de acesso e guarda-corpo|1','Suporte de água para higienização das mãos|3','Pino e trava contra pino do engate (travas de segurança)|1','Proteção contra projeção de partículas|2'])]},
-{id:'leve',curto:'Veículo leve',nome:'Veículo leve',ref:'Bracell, FOR.FLO.BSP.048, revisão 1',secoes:[
+{id:'leve',grupo:'bracell',curto:'Veículo leve',nome:'Veículo leve',ref:'Bracell, FOR.FLO.BSP.048, revisão 1',secoes:[
  S('Itens inspecionados',['Documentos (CRLV e CNH categoria mínima B), crachá Bracell válidos e identificador de motorista|IM','Limpeza interna e externa|IM','Objetos fixados (mochilas, garrafas, celular etc.)|IM','Rádio de comunicação|IM','Bancos (condições, funcionamento, regulagem e amortecimento)|4','Cinto de segurança (motorista e passageiros)|IM','Painel de controle|IM','Telemetria e câmera|IM','Nível de combustível (abastecimento)|IM','Nível de água do radiador e óleo do motor|IM','Para-brisa|IM','Limpador de para-brisa (injetor de água e palhetas)|1','Espelhos retrovisores e quebra-sol|1','Ar condicionado|4','Barra de direção (alinhamento) e buzina|IM','Assoalho e pedaleiras (antiderrapante)|1','Maçanetas, abertura das portas e vidros|1','Sistema de freio, fluido de freio e freio de estacionamento|IM','Faróis (baixo e alto)|IM','Luz de freio, luz de ré e lanternas traseiras|IM','Pneus (sem desgaste além do limite TWI, avarias e calibragem)|IM','Estepe (calibrado e sem desgaste além do limite TWI)|IM','Rodas (porcas, parafusos e trincas)|IM','Macaco hidráulico, chave de roda e triângulo|2','Vazamentos de água, óleo lubrificante e/ou combustível|1','Placas (visualização e lacre)|IM','Bateria e proteção dos terminais|2','Extintor de incêndio (válido, lacrado, pressurizado e no suporte)|2'])]},
-{id:'onibus',curto:'Ônibus',nome:'Ônibus',ref:'Bracell, FOR.FLO.BSP.094, revisão 00',secoes:[onibusSec]},
-{id:'prancha',curto:'Prancha',nome:'Caminhão prancha',ref:'Bracell, FOR.FLO.BSP.049, revisão 01',secoes:[
+{id:'onibus',grupo:'bracell',curto:'Ônibus',nome:'Ônibus',ref:'Bracell, FOR.FLO.BSP.094, revisão 00',secoes:[onibusSec]},
+{id:'prancha',grupo:'bracell',curto:'Prancha',nome:'Caminhão prancha',ref:'Bracell, FOR.FLO.BSP.049, revisão 01',secoes:[
  S('Itens inspecionados',['Documentos (CRLV, AET e CNH categoria E) e crachá Bracell válidos|IM','Limpeza interna da cabine e objetos fixados|IM','Tacógrafo: disco diagrama ou impressão|IM','Rádio de comunicação|IM','Bancos (condições, funcionamento, regulagem e amortecimento)|4','Cinto de segurança|IM','Painel de controle, telemetria e câmera|IM','Saída de emergência (identificação e abertura)|IM','Nível de água do radiador e óleo do motor|IM','Para-brisa (trinca só fora do campo de visão do motorista e até 15 cm)|IM','Limpador de para-brisa (injetor de água e palhetas)|1','Espelhos retrovisores e quebra-sol|1','Ar condicionado|4','Barra de direção e terminais|IM','Assoalho e pedaleiras (antiderrapante)|1','Maçanetas, portas, vidros e limitador da porta|1','Estribos e corrimão (três pontos de apoio)|IM','Sistema de freio e freio estacionário cavalo/carreta|IM','Sinalização sonora (buzina, sirene e sensor de ré)|IM','Extintor de incêndio (válido, lacrado, pressurizado e no suporte)|2','Sistema de freio cavalo/carreta (condições e vazamento de ar das cuícas e mangueiras)|IM','Freio estacionário|IM','Sistema elétrico (luz alta e baixa, luz da placa, luz de freio, luz vigia malhal, setas, pisca-alerta)|IM','Bateria e proteção dos terminais|2','Vazamento de água, óleo lubrificante e/ou combustível|1','Cardã e cruzetas (lubrificação e fixação)|2','Suspensão (feixes de molas, bolsas de ar, amortecedores), conexões e mangueiras|2','Quinta roda cavalo/carreta (folga e parafusos de fixação)|IM','Corrente ou pino de segurança|IM','Pneus (desgaste excessivo, avarias e calibragem)|IM','Rodas (trincas, porcas e parafusos completos com indicador de aperto)|IM','Rampas de acesso (conservação, pneumático, correntes, travas e pinos de segurança)|IM','Sistema de amarração (conservação das cintas, tensionadores, catracas e cabos)|IM','Corrente (2 peças) e cinta (1 peça por pneu)|IM','Faixas refletivas laterais e traseiras|2','Chassi: trincas (informar local)|2','Paralamas e lameiros|2','Para-choque traseiro e proteção lateral de motos|IM','Sinalização traseira: placa de comprimento e faixas refletivas|1','Sistema de amarração de carga (cintas, tensionadores, catracas e cabos)|IM','Engate, pino e contrapino para reboque|IM','Cones de sinalização (5 peças, conservados e refletivos)|IM'])]},
-{id:'pipa',curto:'Pipa',nome:'Caminhão pipa',ref:'Bracell, FOR.FLO.BSP.038, revisão 3',secoes:[pipaSec]},
-{id:'munck',curto:'Munck',nome:'Caminhão munck',ref:'Bracell, FOR.FLO.BSP.040, revisão 2',secoes:[
+{id:'pipa',grupo:'bracell',curto:'Pipa',nome:'Caminhão pipa',ref:'Bracell, FOR.FLO.BSP.038, revisão 3',secoes:[pipaSec]},
+{id:'munck',grupo:'bracell',curto:'Munck',nome:'Caminhão munck',ref:'Bracell, FOR.FLO.BSP.040, revisão 2',secoes:[
  S('Documentos obrigatórios',['CRLV válido|IM','Certificado de cronotacógrafo válido|IM','Inspeção eletromecânica em dia (adesivo dentro da validade)|5','CNH de categoria compatível e válida|IM','Crachá de identificação do condutor|1','RNTRC (adesivo e protocolo de consulta)|IM']),
  S('Condições do veículo',['Sistema de freio e freio estacionário funcionando corretamente|IM','Vedação de borracha, abertura por empeno, amortecedor e travamento da porta|IM','Banco e pedaleiras bem fixados, com regulagens sem danos|IM','Barra de direção e terminais sem fissuras e trincas|IM','Cinto de segurança em boas condições e sem fissuras|IM','Tacógrafo funcionando|IM','Três pontos de acesso disponíveis e em bom estado|IM','Faixas refletivas laterais e traseiras em boas condições e visíveis|IM','Instrumentos do painel funcionando sem interferência ou mau contato|IM','Parte elétrica (farol, sirene de ré, buzina) funcionando sem interferência ou mau contato|2','Pneus e estepes dentro do limite (TWI) e calibrados|IM','Vazamentos de óleo (em locais críticos, parar imediatamente)|3','Escada de acesso à carroceria em bom estado e com guarda-corpo|IM','Rodas com parafusos completos, indicador de aperto e sem trincas|IM','Calços das rodas disponíveis e em boas condições|IM','Limpador de para-brisa e injetor de água funcionando|2','Ausência de objetos soltos na carroceria|2','Nível de água do radiador e óleo do motor adequados|1','Extintor com selo, lacre, manômetro no verde e recarga na validade|IM','Cardã e cruzetas bem lubrificados|7','Macaco, chave de rodas e triângulo no kit estepe|1','Cardã e sua cinta, cruzetas e terminais bem fixados|1','Bateria: fixação e proteção dos terminais|3','Vidros laterais e retrovisores sem trincas e com boa visibilidade|5','Estado dos vidros (trinca no para-brisa menor que 15 cm e fora do campo de visão)|1','Sistema de ar condicionado funcionando|5','Suspensão, feixe de molas e chassi|3','Martelo de borracha ou madeira para bater pneu disponível|2']),
  S('Acessório de içamento',['Pranchão de madeira para as patolas|IM','Indicação de carga visível|IM','Mangueiras hidráulicas livres de rachaduras|IM','Pino e contrapino|IM','Trava de segurança do gancho|IM','Estado e funcionamento das patolas|IM','Funcionamento da lança|IM','Manoplas de comando (vazamento/travamento)|IM','6 cones refletivos de sinalização disponíveis|IM','Corda-guia e cintas de içamento inspecionadas|IM'])]},
-{id:'comboio',curto:'Comboio',nome:'Caminhão comboio',ref:'Bracell, FOR.FLO.BSP.078, revisão 01',extra:true,
+{id:'comboio',grupo:'bracell',curto:'Comboio',nome:'Caminhão comboio',ref:'Bracell, FOR.FLO.BSP.078, revisão 01',extra:true,
  nota:'A distância de 10 metros do local de abastecimento deve ser respeitada e sinalizada.',secoes:[
  S('Documentos obrigatórios',['CRLV válido|IM','Certificado de cronotacógrafo válido|IM','Inspeção CETEM válida|IM','CIPP válido|IM','CNH categoria D ou E válida|IM','Capacitação: cursos MOPP / NR 20 válidos|IM','Crachá de identificação do condutor|1','Placa do teste hidrostático do compressor válida|3','Ficha de Dados de Segurança (FDS, antiga FISPQ)|IM']),
  S('Condições do veículo',['Banco e pedaleiras bem fixados, com regulagens sem danos|IM','Barra de direção e terminais sem fissuras e trincas|IM','Cinto de segurança em boas condições e sem fissuras|IM','Cones de sinalização de 10 metros para a área de abastecimento|IM','Dispositivo de aterramento comboio/máquina e haste em uso|IM','Envelope com NF do produto e ficha de emergência (transporte)|IM','Faixas refletivas laterais e traseiras em boas condições e visíveis|IM','Instrumentos do painel funcionando sem interferência ou mau contato|IM','Parte elétrica (farol, sirene de ré, buzina) funcionando sem interferência ou mau contato|IM','Pneus e estepes dentro do limite e calibrados|IM','Sinalização com nº da ONU e líquido inflamável nos quatro lados|IM','Vazamentos de ar e óleo|IM','Sinalização de distância PERIGO / AFASTE-SE disponível|IM','Rodas com parafusos completos e indicador de aperto|IM','Calços das rodas disponíveis e em boas condições|2','Estribos com piso antiderrapante e sem danos|3','Extintor da cabine com selo, lacre, manômetro no verde e recarga na validade|IM','Extintores externos com selo, lacre, manômetro no verde e recarga na validade|IM','Cardã e cruzetas bem lubrificados|1','Macaco, chave de rodas e triângulo no kit estepe|1','Cardã e sua cinta, cruzetas e terminais bem fixados|1','Portas, para-brisa, vidros laterais e retrovisores sem trincas e com boa visibilidade|1','Guarda-corpo em boas condições|2','Suspensão, feixe de molas e chassi|5','Veículo em bom estado de conservação e limpo|3','Limpador e injetor de água do para-brisa funcionando|1','Tacógrafo funcionando|IM','Sistema de freio e freio estacionário funcionando corretamente|IM','Sistema de ar condicionado funcionando|5']),
  S('Kit emergência (bolsa)',['Kit de EPIs: capacete com jugular, avental PVC, máscara com filtro VO, luva PVC, bota PVC e óculos ampla visão|IM','1 manta absorvente|IM','1 lanterna comum com 2 pilhas grandes|3','1 rolo de fita zebrada amarela e preta de 100 metros|1','Bacia ou balde para contenção de vazamento|IM','6 cones preto e amarelo de 50 cm|2','4 cones refletivos laranja e branco (NBR 15071)|IM','1 jogo de ferramentas (alicate, chave estrela 13 mm, chave Phillips e chave de fenda)|2','4 placas série Perigo "Afaste-se"|2','4 batoques|2','1 lona plástica 3x4|2','2 calços de madeira|2','1 martelo de borracha ou madeira|2','1 pá antifaísca|IM','1 enxada antifaísca|IM'])]},
-{id:'pipagers',curto:'Pipa Multibio',nome:'Caminhão pipa (Multibio - Lacan)',ref:'Gers Florestal, revisão 01',gers:true,secoes:[pipaGers]},
-{id:'onibusgers',curto:'Ônibus Multibio',nome:'Ônibus, micro e van (Multibio - Lacan)',ref:'Gers Florestal, revisão 01',gers:true,secoes:[onibusGers]},
-{id:'campo',curto:'Insp. de Campo',nome:'Inspeção de Campo - Técnico de Operações Florestais',ref:'Bracell, Inspeção de Campo, revisão 1',campo:true,secoes:[
+{id:'pipagers',grupo:'multibio',curto:'Caminhão pipa',nome:'Caminhão pipa (Multibio - Lacan)',ref:'Gers Florestal, revisão 01',gers:true,secoes:[pipaGers]},
+{id:'onibusgers',grupo:'multibio',curto:'Ônibus / micro / van',nome:'Ônibus, micro e van (Multibio - Lacan)',ref:'Gers Florestal, revisão 01',gers:true,secoes:[onibusGers]},
+{id:'campo',grupo:'campo',curto:'Inspeção de Campo',nome:'Inspeção de Campo - Técnico de Operações Florestais',ref:'Bracell, Inspeção de Campo, revisão 1',campo:true,secoes:[
  S('Sinalização e Vias de Acesso',['Existe indicação clara de acesso às frentes de serviço e placas de segurança operacionais?|1','As vias estão em condições adequadas de trafegabilidade para colaboradores e veículos?|7','Existem placas de sinalização de risco e advertência para transeuntes, posicionadas em locais adequados?|1','Há barreiras de contenção ou sinalização em áreas de risco com declividade acentuada?|IM','As placas indicam os cuidados básicos de prevenção e limites de velocidade para veículos?|1','Existe sinalização adequada para estacionamento de veículos leves e pesados próximo à área de vivência?|1']),
  S('EPI',['Todos os empregados possuem fichas de EPI?|1','As fichas de EPI estão preenchidas e assinadas corretamente e sem rasuras?|1','Há estoque mínimo de EPIs para substituição imediata?|1']),
  S('Gestão de Segurança',['Lista de presença assinada nas DDS (Diálogo Diário de Segurança) está atualizada?|IM','A liberação de área está devidamente preenchida e de conhecimento de toda a equipe?|IM','A última versão do Microplanejamento da área está atualizada, disponível e divulgada para a equipe?|IM','Os colaboradores estão utilizando crachás e autorizados no portal de clientes?|IM','O transporte manual de cargas está adequado à capacidade física do trabalhador?|IM','Há materiais de bloqueio de energia disponíveis (cabo com cadeado e chave, maleta e cartão de preenchimento)?|IM','Está sendo realizado corretamente o bloqueio de energias perigosas durante a manutenção?|IM','Existe gestante atuando na frente de trabalho? Se sim, as condições estão adequadas?|IM']),
@@ -248,9 +260,9 @@ const tratorGers=trocaPR(_trator.secoes[0],'IM IM IM IM IM IM IM IM IM IM IM IM 
 const implementoGers=trocaPR(_trator.secoes[1],'IM MP MP MP MP MP MP MP MP MP MP MP MP MP MP'.split(' '));
 const leveGers=trocaPR(_leve.secoes[0],'IM IM IM IM MP IM IM IM IM IM IM MP MP MP IM MP MP MP MP IM IM IM IM MP MP IM MP MP'.split(' '));
 CK.push(
- {id:'tratorml',curto:'Trator Multibio',nome:'Trator de pneu e implemento (Multibio - Lacan)',ref:'Gers Florestal, revisão 01',gers:true,
+ {id:'tratorml',grupo:'multibio',curto:'Trator',nome:'Trator de pneu e implemento (Multibio - Lacan)',ref:'Gers Florestal, revisão 01',gers:true,
   nota:'Em atividade noturna, o farol (item 36) passa a ser imediato.',secoes:[tratorGers,implementoGers]},
- {id:'leveml',curto:'Leve Multibio',nome:'Veículo leve (Multibio - Lacan)',ref:'Gers Florestal, revisão 01',gers:true,secoes:[leveGers]}
+ {id:'leveml',grupo:'multibio',curto:'Veículo leve',nome:'Veículo leve (Multibio - Lacan)',ref:'Gers Florestal, revisão 01',gers:true,secoes:[leveGers]}
 );
 
 // ---------- ARMAZENAMENTO ----------
@@ -272,7 +284,13 @@ const agendarRasc=()=>{if(!usuario)return;clearTimeout(timerRasc);timerRasc=setT
 const hojeISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const fmt=iso=>iso?iso.split('-').reverse().join('/'):'';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let aba='trator',registros=[],filtro='todos',aberto=null,filtroStatus='todos';
+// Separação por cliente: o operador escolhe o botão e só vê os checklists daquele cliente
+const GRUPOS=[{id:'bracell',nome:'Bracell'},{id:'multibio',nome:'Multibio / Lacan'},{id:'campo',nome:'Inspeção de Campo'}];
+let grupo=(()=>{try{const g=localStorage.getItem('grupoCK');return GRUPOS.some(x=>x.id===g)?g:'bracell'}catch(e){return 'bracell'}})();
+const ckDoGrupo=()=>CK.filter(c=>c.grupo===grupo);
+const primeiraAba=()=>{const l=ckDoGrupo();return l.length===1?l[0].id:'inicio'};
+const ESPECIAIS=['inicio','painel','empresas','relatorios'];
+let aba=primeiraAba(),registros=[],filtro='todos',aberto=null,filtroStatus='todos';
 let usuario=null,perfil=null,empresa=null,ehMaster=false,empresas=[],usuarios=[],filtroEmp='todas',tela='login';
 const subs=[];const pararSubs=()=>{while(subs.length)subs.pop()()};
 const nomeEmp=id=>(empresas.find(e=>e.id===id)||{}).nome||'';
@@ -287,7 +305,7 @@ const total=ck=>ck.secoes.reduce((a,s)=>a+s.itens.length,0);
 const dh=ts=>new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const hm=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 const dur=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
-function marcarInicio(){if(aba==='painel'||aba==='empresas'||aba==='relatorios')return;const d=rasc(aba);if(!d.inicio){d.inicio=Date.now();const el=document.getElementById('tIni');if(el)el.textContent=dh(d.inicio)}}
+function marcarInicio(){if(ESPECIAIS.includes(aba))return;const d=rasc(aba);if(!d.inicio){d.inicio=Date.now();const el=document.getElementById('tIni');if(el)el.textContent=dh(d.inicio)}}
 const prTxt=p=>p==='IM'?'Imediato':p==='MP'?'Manut. programada':p+(p==='1'?' dia':' dias');
 const rotuloFrota=ck=>ck&&ck.campo?'Frente de trabalho':'Frota';
 
@@ -299,8 +317,16 @@ function campos(ck){
 }
 
 // ---------- RENDER ----------
+function renderInicio(){
+ const g=GRUPOS.find(x=>x.id===grupo)||GRUPOS[0];
+ const andamento=id=>{const r=rascunhos[id];return r&&Object.values(r.resp||{}).some(x=>x&&x.s)};
+ $('#app').innerHTML=`<h1 style="margin:6px 0 4px">${esc(g.nome)}</h1><p class="ref">Toque no checklist que você vai fazer.</p>
+ <div class="escolha">${ckDoGrupo().map(c=>`<button data-aba="${c.id}"><b>${esc(('CHECKLIST - '+c.nome.replace(/\s*\([^)]*\)\s*$/,'')).toUpperCase())}</b><small>${total(c)} itens${andamento(c.id)?' · <span class="and">em andamento</span>':''}</small></button>`).join('')}</div>`;
+ renderBarra();
+}
 function renderAbas(){
- $('#abas').innerHTML=CK.map(c=>`<button data-aba="${c.id}" class="${aba===c.id?'on':''}">${c.curto}</button>`).join('')+
+ $('#grupos').innerHTML=GRUPOS.map(g=>`<button data-grupo="${g.id}" class="${grupo===g.id?'on':''}" aria-pressed="${grupo===g.id}">${g.nome}</button>`).join('');
+ $('#abas').innerHTML=(ckDoGrupo().length>1?ckDoGrupo():[]).map(c=>`<button data-aba="${c.id}" class="${aba===c.id?'on':''}">${c.curto}</button>`).join('')+
   `<button data-aba="painel" class="painel ${aba==='painel'?'on':''}">Painel do gestor</button>`+
   `<button data-aba="relatorios" class="painel ${aba==='relatorios'?'on':''}">Relatórios</button>`+
   (ehMaster?`<button data-aba="empresas" class="${aba==='empresas'?'on':''}">Empresas</button>`:'');
@@ -338,7 +364,7 @@ function renderCK(){
  renderBarra();
 }
 function renderBarra(){
- if(aba==='painel'||aba==='empresas'||aba==='relatorios'||tela!=='app'){$('#barra').innerHTML='';return}
+ if(ESPECIAIS.includes(aba)||tela!=='app'){$('#barra').innerHTML='';return}
  const ck=ckDe(aba),n=Object.values(rasc(aba).resp).filter(r=>r.s).length,t=total(ck);
  $('#barra').innerHTML=`<div><div class="prog"><small>${n} de ${t} itens respondidos</small><div class="trilho"><i style="width:${n/t*100}%"></i></div></div><button class="btn pri" data-act="salvar">Salvar inspeção</button></div>`;
 }
@@ -416,8 +442,8 @@ function renderRelatorios(){
 }
 function render(){
  renderUsu();
- if(tela!=='app'){$('#abas').innerHTML='';renderBarra();return}
- renderAbas();aba==='painel'?renderPainel():aba==='empresas'?renderEmpresas():aba==='relatorios'?renderRelatorios():renderCK()}
+ if(tela!=='app'){$('#abas').innerHTML='';$('#grupos').innerHTML='';renderBarra();return}
+ renderAbas();aba==='inicio'?renderInicio():aba==='painel'?renderPainel():aba==='empresas'?renderEmpresas():aba==='relatorios'?renderRelatorios():renderCK()}
 function renderUsu(){
  $('#usu').innerHTML=usuario?`${ehMaster?'Administrador geral':esc(empresa?empresa.nome:'')}: ${esc(usuario.email)} <button data-act="sair">Sair</button>`:'';
 }
@@ -508,6 +534,8 @@ async function salvar(){
 
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.grupo){grupo=b.dataset.grupo;try{localStorage.setItem('grupoCK',grupo)}catch(x){}
+  if(!['painel','relatorios','empresas'].includes(aba))aba=primeiraAba();render();window.scrollTo(0,0);return}
  if(b.dataset.aba){aba=b.dataset.aba;render();window.scrollTo(0,0);return}
  if(b.dataset.k){
   marcarInicio();const d=rasc(aba),r=d.resp[b.dataset.k]||(d.resp[b.dataset.k]={});
@@ -575,7 +603,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.share){compartilhar(registros.find(r=>r.id===b.dataset.share));return}
 });
 document.addEventListener('input',e=>{
- const t=e.target,d=tela==='app'&&aba!=='painel'&&aba!=='empresas'&&rasc(aba);if(d&&(t.dataset.cab||t.dataset.obs||t.hasAttribute('data-obsg')))marcarInicio();
+ const t=e.target,d=tela==='app'&&!ESPECIAIS.includes(aba)&&rasc(aba);if(d&&(t.dataset.cab||t.dataset.obs||t.hasAttribute('data-obsg')))marcarInicio();
  if(t.dataset.cab)d.cab[t.dataset.cab]=t.value;
  else if(t.dataset.obs)(d.resp[t.dataset.obs]||(d.resp[t.dataset.obs]={})).o=t.value;
  else if(t.hasAttribute('data-obsg'))d.obs=t.value;
@@ -845,7 +873,7 @@ $('#instFechar').onclick=()=>$('#instalar').style.display='none';
    subs.push(onSnapshot(doc(db,'empresas',perfil.empresaId),es=>{
     if(!es.exists())return;const eraAtiva=empresa&&empresa.ativa;empresa={...es.data(),id:es.id};
     if(!empresa.ativa){renderAviso('Acesso aguardando liberação',`O acesso da ${esc(empresa.nome)} ainda não está liberado. Fale com o responsável pelo app.`);return}
-    if(!eraAtiva){tela='app';aba='trator';render();
+    if(!eraAtiva){tela='app';aba=primeiraAba();render();
      subs.push(onSnapshot(query(collection(db,'inspecoes'),where('empresaId','==',perfil.empresaId)),{includeMetadataChanges:true},s=>{registros=lista(s);atualizar()},erroSub))}
     else renderUsu();
    },erroSub));

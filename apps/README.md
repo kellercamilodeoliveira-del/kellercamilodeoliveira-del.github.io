@@ -13,7 +13,8 @@ Regras para o agente Mecânico:
 - Oficial: https://kellercamilodeoliveira-del.github.io/apps/checklist-gers/
 - Teste: https://kellercamilodeoliveira-del.github.io/apps/checklist-gers-teste/
 - Regra fixa da Bracell/Gers: o cabeçalho dos checklists tem que manter escrito "GERS FLORESTAL" (e "Bracell" nos checklists da Bracell), mesmo com logos.
-- Versão antiga ainda no ar (congelada, sem créditos no Netlify): https://checklist-frota-keller.netlify.app
+- Decisão do Keller (dez/2026): NÃO usar mais o Netlify para este app. Toda publicação é aqui no GitHub. O endereço antigo https://checklist-frota-keller.netlify.app está fora do ar (créditos do Netlify).
+- Separação por cliente (dez/2026): botões no topo Bracell · Multibio / Lacan · Inspeção de Campo (`GRUPOS` e o campo `grupo` de cada checklist no `CK`). Ao escolher o cliente aparece a lista dos checklists dele; o formulário só abre quando a pessoa toca num checklist. A Inspeção de Campo fica sozinha no seu botão e abre direto. Suzano entra depois como mais um grupo (o Keller vai mandar).
 
 ## Ponto Eletrônico (produto Keller IA, multiempresa)
 - App: https://kellercamilodeoliveira-del.github.io/apps/ponto/
