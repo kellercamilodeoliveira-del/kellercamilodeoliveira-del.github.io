@@ -14,7 +14,7 @@ Regras para o agente Mecânico:
 - Teste: https://kellercamilodeoliveira-del.github.io/apps/checklist-gers-teste/
 - Regra fixa da Bracell/Gers: o cabeçalho dos checklists tem que manter escrito "GERS FLORESTAL" (e "Bracell" nos checklists da Bracell), mesmo com logos.
 - Decisão do Keller (dez/2026): NÃO usar mais o Netlify para este app. Toda publicação é aqui no GitHub. O endereço antigo https://checklist-frota-keller.netlify.app está fora do ar (créditos do Netlify).
-- Separação por cliente (dez/2026): botões no topo Bracell · Multibio / Lacan · Inspeção de Campo (`GRUPOS` e o campo `grupo` de cada checklist no `CK`). Ao escolher o cliente aparece a lista dos checklists dele; o formulário só abre quando a pessoa toca num checklist. A Inspeção de Campo fica sozinha no seu botão e abre direto. Suzano entra depois como mais um grupo (o Keller vai mandar).
+- Separação por cliente (dez/2026): botões no topo Bracell · Multibio / Lacan · SSMA (`GRUPOS` e o campo `grupo` de cada checklist no `CK`). Ao escolher o cliente aparece a lista dos checklists dele; o formulário só abre quando a pessoa toca num checklist. O botão SSMA abre direto a "Inspeção de Segurança Florestal (SSMA)" (id `ssma`, 10 seções, 86 itens, montada a partir do relatório de inspeção de 26/11/26 que o Keller mandou). A antiga "Inspeção de Campo" (id `campo`, grupo `antigo`) saiu do menu mas continua no código para as inspeções já salvas abrirem e gerarem PDF certo — não apagar. Suzano entra depois como mais um grupo (o Keller vai mandar).
 
 ## Ponto Eletrônico (produto Keller IA, multiempresa)
 - App: https://kellercamilodeoliveira-del.github.io/apps/ponto/
