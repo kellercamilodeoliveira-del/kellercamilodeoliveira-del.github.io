@@ -1,6 +1,6 @@
 // Service worker: guarda o app no celular para funcionar sem internet
 const PREFIXO='gers-oficial-';
-const VERSAO=PREFIXO+'v4';
+const VERSAO=PREFIXO+'v5';
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 const LOCAIS=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png'];

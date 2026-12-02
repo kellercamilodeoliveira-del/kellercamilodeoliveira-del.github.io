@@ -203,8 +203,9 @@ const erroTxt=e=>({'auth/invalid-credential':'E-mail ou senha incorretos.','auth
 
 // ---------- DADOS DOS CHECKLISTS ----------
 const S=(t,arr)=>({t,itens:arr.map(x=>{const[p,q]=x.split('|');return{t:p,pr:q}})});
-// Nos checklists Multibio - Lacan (Gers) o crachá não leva o nome Bracell
-const trocaPR=(sec,prs)=>({t:sec.t,itens:sec.itens.map((it,i)=>({t:it.t.replace(/crachá Bracell/g,'crachá'),pr:prs[i]}))});
+// Nos checklists Multibio - Lacan (Gers) não existe crachá Bracell: o trecho sai do item de documentos
+const semCracha=t=>t.replace(/,?\s*(?:e\s+)?crachá Bracell válidos/g,' válidos').replace(/\s*e?\s*crachá Bracell/g,'');
+const trocaPR=(sec,prs)=>({t:sec.t,itens:sec.itens.map((it,i)=>({t:semCracha(it.t),pr:prs[i]}))});
 
 const onibusSec=S('Itens inspecionados',[
 'Documentos (CRLV, DER, ARTESP, CNH categoria mínima D) e crachá Bracell válidos|IM','Treinamento de transporte coletivo|IM','Tacógrafo e certificado de cronotacógrafo: disco diagrama ou impressão|IM','Limpeza interna|1','Limpador de para-brisa (injetor de água e palhetas)|5','Para-brisa em boas condições|5','Sistema elétrico (luz alta e baixa, luz da placa, luz de freio, luz vigia baú, setas, pisca-alerta)|2','Extintor de incêndio (válido, lacrado, pressurizado e no suporte)|5','Sistema de freio e freio estacionário|IM','Painel sem alertas de manutenção|IM','Sinalização sonora (buzina, sirene e sensor de ré)|IM','Cinto de segurança de passageiros e motorista|IM','Bancos de passageiros e motorista (condições, funcionamento, regulagem e amortecimento)|IM','Pneus e estepe (desgaste excessivo, avarias e calibragem)|IM','Rodas (trincas, porcas e parafusos completos com indicador de aperto)|IM','Três pontos de acesso, maçanetas, portas, vidros, limitador da porta, estribos e corrimão|IM','Inspeção eletromecânica|IM','Nível de água do radiador e óleo do motor|IM','Saída de emergência nas laterais (direita/esquerda)|IM','Espelhos retrovisores e quebra-sol|3','Sistema de ar condicionado|3','Proteção dos polos (+) e (−) da bateria|2','Cones de sinalização (4 peças, conservados e refletivos), triângulo, chave de roda, martelinho e 2 calços de apoio|5','Para-choque traseiro e proteção lateral de motos|5','Sinalização traseira: placa de comprimento e faixas refletivas|5','Retrovisores direito/esquerdo|3','Condições do veículo (externo)|3','Objetos soltos|1','Assoalho e pedaleiras (antiderrapante)|7','Vazamentos (água, óleo lubrificante e/ou combustível em tanques, reservatórios, conexões e pistões)|3','Rádio de comunicação|5','Partida (ignição)|3','Barra de direção e terminais|3']);
@@ -535,7 +536,7 @@ async function salvar(){
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.grupo){grupo=b.dataset.grupo;try{localStorage.setItem('grupoCK',grupo)}catch(x){}
-  if(!['painel','relatorios','empresas'].includes(aba))aba=primeiraAba();render();window.scrollTo(0,0);return}
+  aba=primeiraAba();render();window.scrollTo(0,0);return}
  if(b.dataset.aba){aba=b.dataset.aba;render();window.scrollTo(0,0);return}
  if(b.dataset.k){
   marcarInicio();const d=rasc(aba),r=d.resp[b.dataset.k]||(d.resp[b.dataset.k]={});
