@@ -81,6 +81,10 @@ tr.frente-row td b{font-weight:400;color:var(--ink)}
 #panel-frente-nav{margin-bottom:14px}
 .frente-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .frente-head h2{font-size:22px}
+.sf-lista{max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:4px 10px;background:var(--surface-2)}
+.sf-item{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.sf-item:last-child{border-bottom:none}
+.sf-item input{width:20px;height:20px}
 .panel{margin-top:18px}
 [hidden]{display:none!important}
 
@@ -585,8 +589,7 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
   }
   function abasVisiveis(){
     var abas = abasConfiguradas().slice();
-    var temSem = colaboradores.some(function(c){ return abaDoColab(c) === '__sem__'; });
-    if(temSem || !abas.length) abas.push('__sem__');
+    if(!abas.length) abas.push('__sem__');
     return abas;
   }
   function nomeAba(aba){
@@ -816,6 +819,54 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
     });
   }
 
+  // Colaboradores que ainda não têm frente: aparecem dentro de cada aba
+  // para serem colocados nela (não existe mais aba "Sem frente").
+  function semFrenteCardHtml(aba){
+    if(!aba || aba === '__sem__') return '';
+    var sem = colaboradores.filter(function(c){ return abaDoColab(c) === '__sem__'; })
+      .sort(function(a,b){ return String(a.nome||'').localeCompare(String(b.nome||''), 'pt-BR'); });
+    if(!sem.length) return '';
+    return '<div class="card" id="card-sem-frente">' +
+      '<h2>Colocar colaboradores em '+esc(aba)+' <small>'+sem.length+' ainda sem frente</small></h2>' +
+      '<p class="hint">Marque quem trabalha em '+esc(aba)+' e toque no botão. Eles saem desta lista e passam a aparecer nesta aba.</p>' +
+      '<div class="filter-row"><input type="search" id="sf-busca" placeholder="Procurar pelo nome"></div>' +
+      '<div class="sf-lista">' + sem.map(function(c){
+        return '<label class="sf-item" data-nome="'+esc(normTxt(c.nome))+'"><input type="checkbox" class="sf-chk" value="'+c.id+'">' +
+          '<span>'+esc(c.nome)+(c.matricula?' <span class="hint">· '+esc(c.matricula)+'</span>':'')+(frenteDe(c)?' <span class="hint">· '+esc(frenteDe(c))+'</span>':'')+'</span></label>';
+      }).join('') + '</div>' +
+      '<div class="actions-row">' +
+        '<button type="button" class="btn" id="sf-todos">Marcar todos da lista</button>' +
+        '<button type="button" class="btn btn-primary" id="sf-colocar">Colocar em '+esc(aba)+'</button>' +
+      '</div>' +
+    '</div>';
+  }
+  function bindSemFrenteCard(aba){
+    var card = document.getElementById('card-sem-frente');
+    if(!card) return;
+    var busca = document.getElementById('sf-busca');
+    busca.addEventListener('input', function(){
+      var q = normTxt(busca.value);
+      card.querySelectorAll('.sf-item').forEach(function(it){ it.hidden = q && it.getAttribute('data-nome').indexOf(q) < 0; });
+    });
+    document.getElementById('sf-todos').addEventListener('click', function(){
+      var vis = Array.prototype.filter.call(card.querySelectorAll('.sf-item'), function(it){ return !it.hidden; });
+      var marcar = vis.some(function(it){ return !it.querySelector('.sf-chk').checked; });
+      vis.forEach(function(it){ it.querySelector('.sf-chk').checked = marcar; });
+    });
+    document.getElementById('sf-colocar').addEventListener('click', function(){
+      if(!requireDb()) return;
+      var ids = Array.prototype.map.call(card.querySelectorAll('.sf-chk:checked'), function(ch){ return ch.value; });
+      if(!ids.length){ toast('Marque pelo menos um colaborador.'); return; }
+      var btn = this; btn.disabled = true; btn.textContent = 'Salvando…';
+      Promise.all(ids.map(function(id){ return db.collection('colaboradores').doc(id).update({frente: aba}); })).then(function(){
+        toast(ids.length + ' colaborador(es) colocado(s) em ' + aba + '.');
+      }).catch(function(err){
+        toast('Alguns não foram salvos: ' + (err && err.code || 'erro'));
+        btn.disabled = false; btn.textContent = 'Colocar em ' + aba;
+      });
+    });
+  }
+
   // ================= COLABORADORES =================
   function renderColaboradores(){
     var el = document.getElementById('panel-colaboradores');
@@ -844,9 +895,10 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
           '</tr></thead><tbody>' +
           gruposHtml +
           '</tbody></table></div>'
-          : emptyState('Nenhum colaborador nesta frente', 'Cadastre logo abaixo, em "Novo colaborador".')) +
+          : emptyState('Nenhum colaborador nesta frente', colaboradores.some(function(c){ return abaDoColab(c) === '__sem__'; }) ? 'Marque logo abaixo quem trabalha aqui e toque em "Colocar".' : 'Cadastre logo abaixo, em "Novo colaborador".')) +
       '</div>' +
 
+      semFrenteCardHtml(frenteFiltro) +
       '<div class="card">' +
         '<h2>Modelo e relatórios</h2>' +
         '<div class="toolbar-row">' +
@@ -890,6 +942,7 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
       frentesDatalistHtml();
 
     bindPhotoField('colab');
+    bindSemFrenteCard(frenteFiltro);
 
     document.getElementById('btn-tpl-colab').addEventListener('click', downloadTemplateColaboradores);
     document.getElementById('btn-import-colab').addEventListener('click', function(){ startImport('colaboradores'); });
