@@ -106,5 +106,5 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Decisão do Keller (dez/2026): NÃO usar mais o Netlify para este app. Toda publicação é aqui no GitHub (teste em `apps/registro-epi-teste/`, oficial em `apps/registro-epi/`).
 - Endereço antigo (congelado, o Netlify recusa publicar — mesma situação de créditos do checklist antigo): https://registro-epi-foto.netlify.app — mesmo banco, então os dados aparecem nos dois.
 - Teste: https://kellercamilodeoliveira-del.github.io/apps/registro-epi-teste/ (pasta `apps/registro-epi-teste/`, MESMO banco Firebase do oficial — o que registrar no teste vale de verdade).
-- Versão de dez/2026: abas Painel · Materiais · Equipe + uma aba por frente. Frentes da GERS: Lacan / Multibio, Suzano, Bracell (padrão em `ABAS_PADRAO_GERS`; cada empresa pode trocar em Equipe → Frentes, salvo em `empresas/<id>.frentesAbas`).
+- Versão de dez/2026: abas Painel · Materiais · Equipe + uma aba por frente. Frentes da GERS: Multibio / Lacan, Suzano, Bracell (padrão em `ABAS_PADRAO_GERS`; cada empresa pode trocar em Equipe → Frentes, salvo em `empresas/<id>.frentesAbas`).
 - sw.js do teste usa `PREFIXO='epi-foto-teste-'` e só apaga caches com esse prefixo (o site tem outros apps no mesmo domínio).

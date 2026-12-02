@@ -756,8 +756,8 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
       (temSemFrente ? '<option value="__sem__"'+(selecionada==='__sem__'?' selected':'')+'>'+SEM_FRENTE+'</option>' : '');
   }
   // Abas de frente por empresa: configuradas na aba Equipe (empresa.frentesAbas).
-  // Para a GERS já vêm prontas: Lacan / Multibio, Suzano e Bracell.
-  var ABAS_PADRAO_GERS = ['Lacan / Multibio', 'Suzano', 'Bracell'];
+  // Para a GERS já vêm prontas: Multibio / Lacan, Suzano e Bracell.
+  var ABAS_PADRAO_GERS = ['Multibio / Lacan', 'Suzano', 'Bracell'];
   function normTxt(s){
     return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
   }

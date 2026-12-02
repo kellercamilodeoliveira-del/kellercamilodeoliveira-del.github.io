@@ -4,7 +4,7 @@
 // and the library CDNs available without a network connection.
 
 const PREFIXO = 'epi-foto-teste-';
-const CACHE_VERSION = PREFIXO + 'v19';
+const CACHE_VERSION = PREFIXO + 'v20';
 const APP_SHELL = [
   './',
   './index.html',
