@@ -1,0 +1,2340 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D1551B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EPI Foto">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Registro EPI por Foto</title>
+<style>
+/* layout: top bar + horizontal tab rail + single scrolling content panel */
+:root{
+  --bg:#F4F6F5; --surface:#FFFFFF; --surface-2:#ECEFED; --border:#D7DCD9;
+  --ink:#16221D; --ink-dim:#5B6A62; --line:#C7CEC9;
+  --accent:#D1551B; --accent-ink:#FFFFFF;
+  --ok:#2E7D4F; --ok-bg:#E4F3EA;
+  --warn:#9A6B00; --warn-bg:#FBF0D6;
+  --bad:#B3261E; --bad-bg:#FBE4E1;
+  --font-display:'Fjalla One', 'Arial Narrow', sans-serif;
+  --font-body:'Work Sans', system-ui, sans-serif;
+  --font-mono:'JetBrains Mono', ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121714; --surface:#1A211C; --surface-2:#212923; --border:#333D35;
+    --ink:#EDEFEA; --ink-dim:#9AA89E; --line:#3A463D;
+    --accent:#F0793A; --accent-ink:#1A0F08;
+    --ok:#6FCB94; --ok-bg:#1B3327;
+    --warn:#E3B23C; --warn-bg:#3A2E0C;
+    --bad:#F28B85; --bad-bg:#3A1917;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121714; --surface:#1A211C; --surface-2:#212923; --border:#333D35;
+  --ink:#EDEFEA; --ink-dim:#9AA89E; --line:#3A463D;
+  --accent:#F0793A; --accent-ink:#1A0F08;
+  --ok:#6FCB94; --ok-bg:#1B3327;
+  --warn:#E3B23C; --warn-bg:#3A2E0C;
+  --bad:#F28B85; --bad-bg:#3A1917;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body);
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:20;background:var(--ink);}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;letter-spacing:.3px;text-wrap:balance;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding-block:16px 48px}
+
+/* header */
+.topbar{display:flex;align-items:center;gap:12px;padding-block:14px 10px;border-bottom:1px solid var(--line)}
+.brand-mark{width:34px;height:34px;border-radius:7px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:16px;flex:none}
+.brand-text h1{font-size:19px;color:var(--ink)}
+.brand-text span{font-size:11px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:1.2px}
+#btn-install{margin-left:auto}
+
+/* tabs */
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;font-family:var(--font-display);font-size:13px;letter-spacing:.4px;text-transform:uppercase;
+  padding:9px 14px;border-radius:8px 8px 0 0;color:var(--ink-dim);background:transparent;border:none;cursor:pointer;
+  border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);background:var(--surface-2)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+tr.frente-row td{background:var(--surface-2);font-family:var(--font-display);font-size:13px;letter-spacing:.3px;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line)}
+tr.frente-row td b{font-weight:400;color:var(--ink)}
+.tab-count{display:inline-block;min-width:20px;padding:1px 6px;margin-left:4px;border-radius:999px;background:var(--surface-2);color:var(--ink-dim);font-family:var(--font-body);font-size:11px;letter-spacing:0;text-align:center}
+.tab[aria-selected="true"] .tab-count{background:var(--accent);color:var(--accent-ink)}
+#panel-frente-nav{margin-bottom:14px}
+.frente-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.frente-head h2{font-size:22px}
+.panel{margin-top:18px}
+[hidden]{display:none!important}
+
+/* generic building blocks */
+.grid{display:grid;gap:12px}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:720px){.stat-row{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;min-width:0}
+.stat b{display:block;font-family:var(--font-display);font-size:28px;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:12px;color:var(--ink-dim)}
+.stat.alert b{color:var(--bad)}
+.stat.warn b{color:var(--warn)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;min-width:0}
+.card + .card{margin-top:12px}
+.card h2{font-size:15px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 small{font-family:var(--font-body);color:var(--ink-dim);font-weight:400;font-size:12px}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.form-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;color:var(--ink-dim)}
+input,select,textarea{
+  font:inherit;font-size:14px;padding:9px 10px;border-radius:7px;border:1px solid var(--border);
+  background:var(--surface-2);color:var(--ink);width:100%;
+}
+textarea{resize:vertical;min-height:56px}
+input[type="checkbox"],input[type="radio"]{width:auto;flex:none;padding:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+button{font:inherit;cursor:pointer}
+.btn{font-family:var(--font-display);font-size:13px;letter-spacing:.3px;text-transform:uppercase;
+  padding:10px 16px;border-radius:7px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-ghost{background:transparent;border-color:transparent;padding:8px 10px}
+.btn-danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn-danger.confirming{background:var(--bad);color:#fff}
+.btn-sm{padding:6px 10px;font-size:11px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.photo-field{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.photo-thumb{width:52px;height:52px;border-radius:7px;object-fit:cover;border:1px solid var(--border);background:var(--surface-2);flex:none}
+.photo-thumb.empty{display:flex;align-items:center;justify-content:center;color:var(--ink-dim);font-size:10px;text-align:center;padding:4px}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--ink-dim);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+tr:last-child td{border-bottom:none}
+.table-wrap{overflow-x:auto}
+td.num{font-variant-numeric:tabular-nums;text-align:right}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.2px}
+.pill-ok{background:var(--ok-bg);color:var(--ok)}
+.pill-warn{background:var(--warn-bg);color:var(--warn)}
+.pill-bad{background:var(--bad-bg);color:var(--bad)}
+.pill-mute{background:var(--surface-2);color:var(--ink-dim)}
+
+.row-photos{display:flex;gap:6px}
+.row-photos img{width:34px;height:34px;border-radius:6px;object-fit:cover;border:1px solid var(--border)}
+
+.empty-state{padding:28px 10px;text-align:center;color:var(--ink-dim);font-size:13px}
+.empty-state b{display:block;color:var(--ink);font-family:var(--font-display);font-size:16px;margin-bottom:4px}
+
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(12px);
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;
+  transition:opacity .2s, transform .2s; z-index:30; pointer-events:none; max-width:90vw; text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filter-row select,.filter-row input{width:auto;min-width:140px}
+
+.hint{font-size:11px;color:var(--ink-dim)}
+.offline-banner{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+
+.mov-warning{border-radius:7px;padding:9px 11px;font-size:12px;margin-bottom:4px}
+.mov-warning-warn{background:var(--warn-bg);color:var(--warn)}
+.mov-warning-bad{background:var(--bad-bg);color:var(--bad)}
+.toolbar-row{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar-row + .hint{margin-top:8px;display:block}
+.charts-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:4px}
+.chart-box{flex:1 1 240px;min-width:0;height:230px;position:relative}
+.chart-box canvas{max-width:100%}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fjalla+One&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+<div id="auth-gate" class="wrap" style="max-width:420px">
+  <header class="topbar" style="border-bottom:none">
+    <div class="brand-mark">EP</div>
+    <div class="brand-text">
+      <h1>Registro EPI</h1>
+      <span>Comprovante por foto · sem papel</span>
+    </div>
+  </header>
+  <div class="card" style="margin-top:18px">
+    <div class="toolbar-row" style="margin-bottom:14px">
+      <button type="button" class="btn btn-primary" id="auth-tab-login">Entrar</button>
+      <button type="button" class="btn" id="auth-tab-signup">Cadastrar empresa</button>
+    </div>
+    <form id="form-login">
+      <div class="form-grid">
+        <div class="field full"><label>E-mail</label><input name="email" type="email" required></div>
+        <div class="field full"><label>Senha</label><input name="senha" type="password" required minlength="6"></div>
+      </div>
+      <div id="login-error" class="hint" style="color:var(--bad)"></div>
+      <div class="actions-row"><button type="submit" class="btn btn-primary">Entrar</button></div>
+    </form>
+    <form id="form-signup" hidden>
+      <div class="form-grid">
+        <div class="field full"><label>Nome da empresa</label><input name="nome" required maxlength="100"></div>
+        <div class="field"><label>CNPJ</label><input name="cnpj" required maxlength="20"></div>
+        <div class="field"><label>Telefone</label><input name="telefone" maxlength="20"></div>
+        <div class="field full"><label>Endereço</label><input name="endereco" maxlength="120"></div>
+        <div class="field"><label>Cidade</label><input name="cidade" maxlength="60"></div>
+        <div class="field"><label>Estado</label><input name="estado" maxlength="2" placeholder="SP"></div>
+        <div class="field full"><label>E-mail de acesso</label><input name="email" type="email" required></div>
+        <div class="field"><label>Senha</label><input name="senha" type="password" required minlength="6"></div>
+        <div class="field"><label>Confirmar senha</label><input name="senha2" type="password" required minlength="6"></div>
+      </div>
+      <div id="signup-error" class="hint" style="color:var(--bad)"></div>
+      <div class="actions-row"><button type="submit" class="btn btn-primary">Criar conta da empresa</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="app-shell" hidden>
+
+<div id="admin-empresas-screen" hidden class="wrap">
+  <header class="topbar">
+    <div class="brand-mark">EP</div>
+    <div class="brand-text">
+      <h1>Registro EPI</h1>
+      <span>Painel do administrador</span>
+    </div>
+    <button type="button" class="btn btn-sm" id="btn-logout-admin">Sair</button>
+  </header>
+  <main class="panel">
+    <div class="card">
+      <h2>Empresas cadastradas <small id="admin-empresas-count"></small></h2>
+      <div id="admin-empresas-list"></div>
+    </div>
+  </main>
+</div>
+
+<div id="admin-banner" hidden class="offline-banner" style="background:var(--surface-2);color:var(--ink);border-color:var(--border);margin:14px max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))">
+  Modo administrador — visualizando: <b id="admin-banner-empresa"></b>
+  <button type="button" class="btn btn-ghost btn-sm" id="btn-admin-voltar" style="margin-left:8px">← Voltar para lista de empresas</button>
+</div>
+
+<div id="main-wrap" class="wrap">
+  <header class="topbar">
+    <div class="brand-mark">EP</div>
+    <div class="brand-text">
+      <h1>Registro EPI</h1>
+      <span id="empresa-label">Comprovante por foto · sem papel</span>
+    </div>
+    <button type="button" class="btn btn-sm" id="btn-install" hidden>Instalar app</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Sair</button>
+  </header>
+
+  <nav class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-tab="dashboard" aria-selected="true">Painel</button>
+    <button class="tab" role="tab" data-tab="materiais" aria-selected="false">Materiais</button>
+    <button class="tab" role="tab" data-tab="equipe" aria-selected="false">Equipe</button>
+    <span id="frente-tabs" style="display:contents"></span>
+  </nav>
+
+  <div id="offline-banner" class="offline-banner" hidden>
+    Sem conexão com a internet agora. Pode continuar cadastrando e registrando normalmente — tudo é salvo neste aparelho e enviado automaticamente quando a conexão voltar.
+  </div>
+
+  <main class="panel">
+    <section id="panel-dashboard"></section>
+    <section id="panel-frente-nav" hidden></section>
+    <section id="panel-colaboradores" hidden></section>
+    <section id="panel-materiais" hidden></section>
+    <section id="panel-movimentacao" hidden></section>
+    <section id="panel-historico" hidden></section>
+    <section id="panel-equipe" hidden></section>
+  </main>
+</div>
+</div>
+
+<input type="file" id="camera-input" accept="image/*" capture="environment" style="position:fixed;top:-9999px;left:-9999px">
+<input type="file" id="xlsx-input" accept=".xlsx,.xls" style="position:fixed;top:-9999px;left:-9999px">
+<div class="toast" id="toast"></div>
+
+<div id="webcam-modal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:12px;padding:16px;max-width:92vw;width:460px;box-shadow:0 10px 40px rgba(0,0,0,.3)">
+    <h3 style="margin:0 0 10px">Câmera do computador</h3>
+    <div style="background:#111;border-radius:8px;overflow:hidden">
+      <video id="webcam-video" autoplay playsinline muted style="width:100%;display:block"></video>
+    </div>
+    <p id="webcam-error" class="hint" style="color:#b23b1e"></p>
+    <div class="actions-row" style="margin-top:12px">
+      <button type="button" class="btn btn-primary" id="webcam-snap">Capturar foto</button>
+      <button type="button" class="btn btn-ghost" id="webcam-cancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Firebase ----------
+  var firebaseConfig = {
+    apiKey: "AIzaSyBeu85IHGbPtBK2fwM9qcfwQDKLukLCHts",
+    authDomain: "registro-epi-foto.firebaseapp.com",
+    projectId: "registro-epi-foto",
+    storageBucket: "registro-epi-foto.firebasestorage.app",
+    messagingSenderId: "999677121492",
+    appId: "1:999677121492:web:bd53da4f92d667594d7c41"
+  };
+
+  // ---------- multi-empresa / login ----------
+  var ADMIN_EMAIL = "kellercamilodeoliveira@gmail.com";
+  var currentUser = null;
+  var isAdmin = false;
+  var viewingEmpresaId = null;   // empresa cujos dados estão sendo exibidos
+  var viewingEmpresaNome = '';
+  var viewingEmpresaDados = null; // objeto completo da empresa (nome, cnpj, endereco...) p/ termo de imagem
+  var empresasList = [];         // só usado pelo admin
+  var equipeList = [];
+  var unsubColab = null, unsubMat = null, unsubMov = null, unsubEmpresas = null, unsubEquipe = null;
+
+  // ---------- state ----------
+  var db = null;
+  var colaboradores = [];
+  var materiais = [];
+  var movimentacoes = [];
+  var activeTab = "dashboard";
+  var pendingPhotoTarget = null; // 'colab' | 'mat' | 'movcolab' | 'movmat' | 'entmat'
+  var pendingImportKind = null; // 'colaboradores' | 'materiais'
+  var chartTipo = null, chartMaterial = null;
+  var prefillColaboradorId = null; // used to jump from "Ficha" to the Movimentação form
+
+  // in-memory draft photo data (base64 data URLs) held before a form submits
+  var draft = {
+    colabFoto: null, colabFotoUrl: null,
+    matFoto: null, matFotoUrl: null,
+    movColabFoto: null, movColabFotoUrl: null,
+    movMatFoto: null, movMatFotoUrl: null,
+    entMatFoto: null, entMatFotoUrl: null
+  };
+
+  function todayIso(){ return new Date().toISOString().slice(0,10); }
+  function fmtDate(iso){
+    if(!iso) return "—";
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('pt-BR');
+  }
+  function fmtDateTime(iso){
+    if(!iso) return "—";
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  }
+  function daysUntil(iso){
+    if(!iso) return null;
+    var d = new Date(iso + 'T00:00:00');
+    if(isNaN(d.getTime())) return null;
+    var now = new Date(); now.setHours(0,0,0,0);
+    return Math.round((d.getTime() - now.getTime()) / 86400000);
+  }
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  // photos are stored as base64 data URLs directly on the document, so this is a passthrough
+  function blobUrl(dataUrl){ return dataUrl || null; }
+
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+  }
+
+  // ---------- Firebase bootstrap ----------
+  function boot(){
+    try{
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      db.enablePersistence({synchronizeTabs:true}).catch(function(err){
+        console.warn('Persistência offline não habilitada:', err && err.code);
+      });
+      firebase.auth().onAuthStateChanged(handleAuthState);
+    }catch(err){
+      console.error('Falha ao iniciar o Firebase', err);
+      toast('Não foi possível conectar ao banco de dados.');
+    }
+  }
+
+  function handleAuthState(user){
+    currentUser = user;
+    if(!user){
+      isAdmin = false; viewingEmpresaId = null; viewingEmpresaNome = '';
+      document.getElementById('auth-gate').hidden = false;
+      document.getElementById('app-shell').hidden = true;
+      return;
+    }
+    document.getElementById('auth-gate').hidden = true;
+    document.getElementById('app-shell').hidden = false;
+    isAdmin = (user.email === ADMIN_EMAIL);
+    if(isAdmin){
+      showAdminEmpresas();
+    }else{
+      db.collection('usuarios').doc(user.uid).get().then(function(usnap){
+        var empresaId = (usnap.exists && usnap.data().empresaId) ? usnap.data().empresaId : user.uid;
+        db.collection('empresas').doc(empresaId).get().then(function(snap){
+          viewingEmpresaDados = snap.exists ? snap.data() : null;
+          renderAll();
+          viewingEmpresaNome = snap.exists ? (snap.data().nome || '') : '';
+          document.getElementById('empresa-label').textContent = viewingEmpresaNome || 'Comprovante por foto · sem papel';
+        });
+        enterCompanyView(false, empresaId, '');
+      });
+    }
+  }
+
+  function showAdminEmpresas(){
+    document.getElementById('admin-empresas-screen').hidden = false;
+    document.getElementById('main-wrap').hidden = true;
+    document.getElementById('admin-banner').hidden = true;
+    viewingEmpresaId = null;
+    if(unsubEmpresas) unsubEmpresas();
+    unsubEmpresas = db.collection('empresas').onSnapshot(function(snap){
+      empresasList = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+      empresasList.sort(function(a,b){ return (a.nome||'').localeCompare(b.nome||''); });
+      renderAdminEmpresas();
+    }, function(e){ console.error('empresas', e); });
+  }
+  function renderAdminEmpresas(){
+    var el = document.getElementById('admin-empresas-list');
+    var countEl = document.getElementById('admin-empresas-count');
+    countEl.textContent = empresasList.length + ' empresa(s)';
+    el.innerHTML = empresasList.length ? '<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>CNPJ</th><th>Cidade/UF</th><th>E-mail</th><th></th></tr></thead><tbody>' +
+      empresasList.map(function(emp){
+        return '<tr><td>'+esc(emp.nome)+'</td><td>'+esc(emp.cnpj||'—')+'</td><td>'+esc([emp.cidade,emp.estado].filter(Boolean).join('/')||'—')+'</td><td>'+esc(emp.email||'—')+'</td>' +
+          '<td><button class="btn btn-sm" data-entrar-empresa="'+emp.id+'">Entrar</button></td></tr>';
+      }).join('') + '</tbody></table></div>'
+      : emptyState('Nenhuma empresa cadastrada', 'Envie o link de cadastro para a primeira empresa.');
+    el.querySelectorAll('[data-entrar-empresa]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var id = btn.getAttribute('data-entrar-empresa');
+        var emp = empresasList.find(function(e){ return e.id === id; });
+        viewingEmpresaDados = emp || null;
+        enterCompanyView(true, id, emp ? emp.nome : '');
+      });
+    });
+  }
+  function enterCompanyView(viaAdmin, empresaId, empresaNome){
+    if(viewingEmpresaId !== empresaId){ frenteAtiva = null; limparEstadoFrente(); if(topTab === 'frente') setTab('dashboard'); }
+    viewingEmpresaId = empresaId;
+    viewingEmpresaNome = empresaNome;
+    if(viaAdmin){
+      document.getElementById('admin-banner').hidden = false;
+      document.getElementById('admin-banner-empresa').textContent = empresaNome;
+      document.getElementById('empresa-label').textContent = empresaNome + ' (modo administrador)';
+    }else{
+      document.getElementById('admin-banner').hidden = true;
+    }
+    document.getElementById('admin-empresas-screen').hidden = true;
+    document.getElementById('main-wrap').hidden = false;
+    subscribeAll();
+  }
+
+  function authErrorMsg(err){
+    var code = err && err.code;
+    if(code === 'auth/email-already-in-use') return 'Esse e-mail já está cadastrado.';
+    if(code === 'auth/invalid-email') return 'E-mail inválido.';
+    if(code === 'auth/weak-password') return 'Senha muito curta (mínimo 6 caracteres).';
+    if(code === 'auth/wrong-password' || code === 'auth/user-not-found' || code === 'auth/invalid-credential') return 'E-mail ou senha incorretos.';
+    return 'Não foi possível concluir: ' + (code || 'erro desconhecido');
+  }
+
+  document.getElementById('auth-tab-login').addEventListener('click', function(){
+    document.getElementById('auth-tab-login').classList.add('btn-primary');
+    document.getElementById('auth-tab-signup').classList.remove('btn-primary');
+    document.getElementById('form-login').hidden = false;
+    document.getElementById('form-signup').hidden = true;
+  });
+  document.getElementById('auth-tab-signup').addEventListener('click', function(){
+    document.getElementById('auth-tab-signup').classList.add('btn-primary');
+    document.getElementById('auth-tab-login').classList.remove('btn-primary');
+    document.getElementById('form-signup').hidden = false;
+    document.getElementById('form-login').hidden = true;
+  });
+  document.getElementById('form-login').addEventListener('submit', function(e){
+    e.preventDefault();
+    var f = e.target;
+    var errEl = document.getElementById('login-error');
+    errEl.textContent = '';
+    firebase.auth().signInWithEmailAndPassword(f.email.value.trim(), f.senha.value)
+      .catch(function(err){ errEl.textContent = authErrorMsg(err); });
+  });
+  document.getElementById('form-signup').addEventListener('submit', function(e){
+    e.preventDefault();
+    var f = e.target;
+    var errEl = document.getElementById('signup-error');
+    errEl.textContent = '';
+    if(f.senha.value !== f.senha2.value){ errEl.textContent = 'As senhas não coincidem.'; return; }
+    var dados = {
+      nome: f.nome.value.trim(), cnpj: f.cnpj.value.trim(), telefone: f.telefone.value.trim(),
+      endereco: f.endereco.value.trim(), cidade: f.cidade.value.trim(), estado: f.estado.value.trim().toUpperCase(),
+      email: f.email.value.trim(), criadoEm: new Date().toISOString(), ativa: true
+    };
+    if(!dados.nome){ errEl.textContent = 'Informe o nome da empresa.'; return; }
+    firebase.auth().createUserWithEmailAndPassword(dados.email, f.senha.value).then(function(cred){
+      return Promise.all([
+        db.collection('empresas').doc(cred.user.uid).set(dados),
+        db.collection('usuarios').doc(cred.user.uid).set({
+          empresaId: cred.user.uid, nome: dados.nome, email: dados.email, papel: 'dono', criadoEm: dados.criadoEm
+        })
+      ]);
+    }).catch(function(err){ errEl.textContent = authErrorMsg(err); });
+  });
+  document.getElementById('btn-logout').addEventListener('click', function(){ firebase.auth().signOut(); });
+  document.getElementById('btn-logout-admin').addEventListener('click', function(){ firebase.auth().signOut(); });
+  document.getElementById('btn-admin-voltar').addEventListener('click', function(){ showAdminEmpresas(); });
+
+  function updateOfflineBanner(){
+    var el = document.getElementById('offline-banner');
+    if(el) el.hidden = navigator.onLine;
+  }
+  window.addEventListener('online', updateOfflineBanner);
+  window.addEventListener('offline', updateOfflineBanner);
+
+  function subscribeAll(){
+    if(unsubColab) unsubColab();
+    if(unsubMat) unsubMat();
+    if(unsubMov) unsubMov();
+    if(!viewingEmpresaId) return;
+
+    unsubColab = db.collection("colaboradores").where("empresaId","==",viewingEmpresaId).onSnapshot(function(snap){
+      colaboradores = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+      colaboradores.sort(function(a,b){ return (a.nome||'').localeCompare(b.nome||''); });
+      renderAll();
+    }, function(e){ console.error("colaboradores", e); });
+
+    unsubMat = db.collection("materiais").where("empresaId","==",viewingEmpresaId).onSnapshot(function(snap){
+      materiais = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+      materiais.sort(function(a,b){ return (a.nome||'').localeCompare(b.nome||''); });
+      renderAll();
+    }, function(e){ console.error("materiais", e); });
+
+    unsubMov = db.collection("movimentacoes").where("empresaId","==",viewingEmpresaId).onSnapshot(function(snap){
+      movimentacoes = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+      movimentacoes.sort(function(a,b){ return (b.criadoEm||'').localeCompare(a.criadoEm||''); });
+      movimentacoes = movimentacoes.slice(0,300);
+      renderAll();
+    }, function(e){ console.error("movimentacoes", e); });
+
+    if(unsubEquipe) unsubEquipe();
+    unsubEquipe = db.collection("usuarios").where("empresaId","==",viewingEmpresaId).onSnapshot(function(snap){
+      equipeList = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+      equipeList.sort(function(a,b){ return (a.criadoEm||'').localeCompare(b.criadoEm||''); });
+      renderEquipe();
+    }, function(e){ console.error("usuarios", e); });
+  }
+
+  // ---------- tabs ----------
+  // Abas de cima: Painel, Materiais, Equipe + uma aba por frente.
+  // Dentro de cada frente: Colaboradores, Entregar EPI e Histórico (só daquela frente).
+  var topTab = 'dashboard';
+  var frenteAtiva = null;          // nome da aba de frente aberta ('__sem__' = sem frente)
+  var frenteSub = 'colaboradores'; // 'colaboradores' | 'entrega' | 'historico'
+  var SUB_PANEL = {colaboradores:'colaboradores', entrega:'movimentacao', historico:'historico'};
+  document.getElementById('tabs').addEventListener('click', function(e){
+    var btn = e.target.closest('.tab');
+    if(!btn) return;
+    var aba = btn.getAttribute('data-aba');
+    if(aba !== null){
+      if(frenteAtiva !== aba){ frenteSub = 'colaboradores'; limparEstadoFrente(); }
+      frenteAtiva = aba;
+      setTab('frente');
+      return;
+    }
+    setTab(btn.getAttribute('data-tab'));
+  });
+  function limparEstadoFrente(){
+    var pc = document.getElementById('panel-colaboradores'); if(pc) pc._fichaOpenId = null;
+    var ph = document.getElementById('panel-historico'); if(ph) ph._filterState = null;
+  }
+  function abasVisiveis(){
+    var abas = abasConfiguradas().slice();
+    var temSem = colaboradores.some(function(c){ return abaDoColab(c) === '__sem__'; });
+    if(temSem || !abas.length) abas.push('__sem__');
+    return abas;
+  }
+  function nomeAba(aba){
+    if(aba !== '__sem__') return aba;
+    return abasConfiguradas().length ? SEM_FRENTE : 'Colaboradores';
+  }
+  function garantirFrenteAtiva(){
+    var abas = abasVisiveis();
+    if(abas.indexOf(frenteAtiva) < 0) frenteAtiva = abas[0];
+  }
+  function setTab(name){
+    if(name === 'colaboradores' || name === 'movimentacao' || name === 'historico'){
+      if(name === 'movimentacao' && prefillColaboradorId){
+        var cPre = colaboradores.find(function(x){ return x.id === prefillColaboradorId; });
+        if(cPre) frenteAtiva = abaDoColab(cPre);
+      }
+      frenteSub = (name === 'movimentacao') ? 'entrega' : name;
+      topTab = 'frente';
+    }else{
+      topTab = name;
+    }
+    if(topTab === 'frente') garantirFrenteAtiva();
+    activeTab = (topTab === 'frente') ? SUB_PANEL[frenteSub] : topTab;
+    ['dashboard','colaboradores','materiais','movimentacao','historico','equipe'].forEach(function(n){
+      document.getElementById('panel-'+n).hidden = (n !== activeTab);
+    });
+    document.getElementById('panel-frente-nav').hidden = (topTab !== 'frente');
+    renderAll();
+  }
+  function renderFrenteTabs(){
+    var host = document.getElementById('frente-tabs');
+    if(!host) return;
+    if(topTab === 'frente') garantirFrenteAtiva();
+    host.innerHTML = abasVisiveis().map(function(aba){
+      var qtd = colaboradores.filter(function(c){ return c.ativo !== false && abaDoColab(c) === aba; }).length;
+      var sel = (topTab === 'frente' && frenteAtiva === aba);
+      return '<button class="tab tab-frente" role="tab" data-aba="'+esc(aba)+'" aria-selected="'+(sel?'true':'false')+'">'+esc(nomeAba(aba))+' <span class="tab-count">'+qtd+'</span></button>';
+    }).join('');
+    document.querySelectorAll('#tabs .tab[data-tab]').forEach(function(t){
+      t.setAttribute('aria-selected', (topTab !== 'frente' && t.getAttribute('data-tab') === topTab) ? 'true' : 'false');
+    });
+  }
+  function renderFrenteNav(){
+    var el = document.getElementById('panel-frente-nav');
+    if(!el || topTab !== 'frente') return;
+    var subs = [['colaboradores','Colaboradores'],['entrega','Entregar EPI'],['historico','Histórico']];
+    el.innerHTML = '<div class="frente-head"><h2>'+esc(nomeAba(frenteAtiva))+'</h2>' +
+      '<div class="toolbar-row">' + subs.map(function(sb){
+        return '<button type="button" class="btn '+(frenteSub===sb[0]?'btn-primary':'')+'" data-frente-sub="'+sb[0]+'">'+sb[1]+'</button>';
+      }).join('') + '</div></div>';
+    el.querySelectorAll('[data-frente-sub]').forEach(function(b){
+      b.addEventListener('click', function(){ frenteSub = b.getAttribute('data-frente-sub'); setTab('frente'); });
+    });
+  }
+
+  // ---------- render dispatch ----------
+  function renderAll(){
+    renderFrenteTabs();
+    renderFrenteNav();
+    renderDashboard();
+    renderColaboradores();
+    renderMateriais();
+    renderMovimentacao();
+    renderHistorico();
+    renderEquipe();
+  }
+
+  // ================= DASHBOARD =================
+  function renderDashboard(){
+    var el = document.getElementById('panel-dashboard');
+    var ativos = colaboradores.filter(function(c){ return c.ativo !== false; }).length;
+    var hoje = todayIso();
+    var movHoje = movimentacoes.filter(function(m){ return (m.criadoEm||'').slice(0,10) === hoje; }).length;
+
+    var vencendo = materiais.filter(function(m){
+      var d = daysUntil(m.validadeCa);
+      return d !== null && d <= 30;
+    }).sort(function(a,b){ return daysUntil(a.validadeCa) - daysUntil(b.validadeCa); });
+
+    var estoqueBaixo = materiais.filter(function(m){ return typeof m.estoque === 'number' && m.estoque <= 5; })
+      .sort(function(a,b){ return (a.estoque||0) - (b.estoque||0); });
+
+    var perdas = movimentacoes.filter(function(m){ return m.tipo === 'entrega' && m.motivo === 'perda'; });
+
+    el.innerHTML =
+      '<div class="toolbar-row"><button type="button" class="btn" id="btn-export-painel-pdf">Baixar relatório PDF</button></div>' +
+
+      '<div class="stat-row">' +
+        stat(ativos, 'Colaboradores ativos') +
+        stat(materiais.length, 'Materiais cadastrados') +
+        stat(movHoje, 'Movimentações hoje') +
+        stat(vencendo.length, 'CAs vencendo/vencidos', vencendo.length ? 'alert' : '') +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2>Alertas de validade (CA) <small>' + vencendo.length + ' material(is)</small></h2>' +
+        (vencendo.length ? listRows(vencendo.slice(0,8), function(m){
+          var d = daysUntil(m.validadeCa);
+          var pill = d < 0 ? pillHtml('bad','Vencido há '+Math.abs(d)+'d') : pillHtml('warn', 'Vence em '+d+'d');
+          return rowLine(esc(m.nome), 'CA '+esc(m.ca||'—'), pill);
+        }) : emptyState('Nenhum alerta', 'Todos os CAs estão dentro do prazo.')) +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2>Estoque baixo <small>' + estoqueBaixo.length + ' item(ns) ≤ 5 un.</small></h2>' +
+        (estoqueBaixo.length ? listRows(estoqueBaixo.slice(0,8), function(m){
+          return rowLine(esc(m.nome), (m.tamanho ? 'Tam. '+esc(m.tamanho) : ''), pillHtml(m.estoque===0?'bad':'warn', m.estoque + ' un.'));
+        }) : emptyState('Estoque ok', 'Nenhum material com estoque crítico.')) +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2>Perdas registradas <small>'+perdas.length+' no total</small></h2>' +
+        (perdas.length ? listRows(perdas.slice(0,8), function(mv){
+          return rowLine(esc(mv.materialNome)+' · '+esc(mv.colaboradorNome||'—'), esc(mv.motivoPerdaDescricao||''), '<span class="hint">'+fmtDate(mv.criadoEm)+'</span>');
+        }) : emptyState('Nenhuma perda registrada', 'As entregas marcadas como "perda" aparecem aqui.')) +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2>Gráficos <small>atualiza a cada movimentação registrada</small></h2>' +
+        '<div class="charts-row">' +
+          '<div class="chart-box"><canvas id="chart-tipo"></canvas></div>' +
+          '<div class="chart-box"><canvas id="chart-material"></canvas></div>' +
+        '</div>' +
+      '</div>';
+
+    var pdfBtn = document.getElementById('btn-export-painel-pdf');
+    if(pdfBtn) pdfBtn.addEventListener('click', function(){ exportPainelPdf(ativos, movHoje, vencendo, estoqueBaixo, perdas); });
+
+    if(activeTab === 'dashboard') initCharts();
+  }
+  function stat(n, label, cls){
+    return '<div class="stat '+(cls||'')+'"><b>'+n+'</b><span>'+esc(label)+'</span></div>';
+  }
+  function pillHtml(kind, text){ return '<span class="pill pill-'+kind+'">'+esc(text)+'</span>'; }
+  function rowLine(title, sub, right){
+    return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)">' +
+      '<div style="min-width:0"><div style="font-weight:600;font-size:13px">'+title+'</div>'+(sub?'<div class="hint">'+sub+'</div>':'')+'</div>' +
+      '<div style="flex:none">'+right+'</div></div>';
+  }
+  function listRows(items, renderFn){
+    var html = items.map(renderFn).join('');
+    return '<div>'+html+'</div>';
+  }
+  function emptyState(title, sub){
+    return '<div class="empty-state"><b>'+esc(title)+'</b>'+esc(sub)+'</div>';
+  }
+
+  // ---------- frentes de serviço ----------
+  var SEM_FRENTE = 'Sem frente';
+  function frenteDe(c){ return (c && String(c.frente||'').trim()) || ''; }
+  function frenteLabel(c){ return frenteDe(c) || SEM_FRENTE; }
+  function listaFrentes(){
+    var set = {};
+    colaboradores.forEach(function(c){ var f = frenteDe(c); if(f) set[f] = true; });
+    return Object.keys(set).sort(function(a,b){ return a.localeCompare(b, 'pt-BR', {numeric:true}); });
+  }
+  function frentesDatalistHtml(){
+    return '<datalist id="dl-frentes">' + listaFrentes().map(function(f){ return '<option value="'+esc(f)+'">'; }).join('') + '</datalist>';
+  }
+  function frenteOptionsHtml(selecionada, rotuloTodas){
+    var temSemFrente = colaboradores.some(function(c){ return !frenteDe(c); });
+    return '<option value="">'+esc(rotuloTodas || 'Todas as frentes')+'</option>' +
+      listaFrentes().map(function(f){ return '<option value="'+esc(f)+'"'+(selecionada===f?' selected':'')+'>'+esc(f)+'</option>'; }).join('') +
+      (temSemFrente ? '<option value="__sem__"'+(selecionada==='__sem__'?' selected':'')+'>'+SEM_FRENTE+'</option>' : '');
+  }
+  // Abas de frente por empresa: configuradas na aba Equipe (empresa.frentesAbas).
+  // Para a GERS já vêm prontas: Lacan / Multibio, Suzano e Bracell.
+  var ABAS_PADRAO_GERS = ['Lacan / Multibio', 'Suzano', 'Bracell'];
+  function normTxt(s){
+    return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  }
+  function ehGers(){
+    var d = viewingEmpresaDados || {};
+    var n = normTxt(d.nome || viewingEmpresaNome || '').replace(/[^a-z]/g,'');
+    return n.indexOf('gers') === 0;
+  }
+  function abasConfiguradas(){
+    var d = viewingEmpresaDados || {};
+    if(Array.isArray(d.frentesAbas)){
+      var cfg = d.frentesAbas.map(function(x){ return String(x||'').trim(); }).filter(Boolean);
+      if(cfg.length) return cfg;
+    }
+    if(ehGers()) return ABAS_PADRAO_GERS.slice();
+    return listaFrentes();
+  }
+  function abaDeFrente(fr){
+    var f = normTxt(fr);
+    if(!f) return '__sem__';
+    var abas = abasConfiguradas();
+    for(var i=0;i<abas.length;i++){ if(normTxt(abas[i]) === f) return abas[i]; }
+    for(var j=0;j<abas.length;j++){
+      var partes = normTxt(abas[j]).split('/').map(function(t){ return t.trim(); }).filter(function(t){ return t.length >= 3; });
+      if(partes.some(function(t){ return f.indexOf(t) >= 0; })) return abas[j];
+    }
+    return '__sem__';
+  }
+  function abaDoColab(c){ return abaDeFrente(frenteDe(c)); }
+  function frenteSelectHtml(attrs, selecionada){
+    var abas = abasConfiguradas();
+    if(!abas.length){
+      return '<input '+attrs+' maxlength="60" list="dl-frentes" value="'+esc(selecionada||'')+'" placeholder="Ex: Frente 1 — escolha uma existente ou digite uma nova">';
+    }
+    var sel = (selecionada && selecionada !== '__sem__') ? abaDeFrente(selecionada) : '';
+    if(sel === '__sem__') sel = '';
+    return '<select '+attrs+'><option value="">'+SEM_FRENTE+'</option>' +
+      abas.map(function(a){ return '<option value="'+esc(a)+'"'+(sel===a?' selected':'')+'>'+esc(a)+'</option>'; }).join('') + '</select>';
+  }
+  function colabNaFrente(c, filtro){
+    if(!filtro) return true;
+    return abaDoColab(c) === filtro;
+  }
+  function frenteDaMov(mv){
+    if(mv.colaboradorFrente) return mv.colaboradorFrente;
+    if(!mv.colaboradorId) return '';
+    var c = colaboradores.find(function(x){ return x.id === mv.colaboradorId; });
+    return frenteDe(c);
+  }
+  function ordenarPorFrente(lista){
+    return lista.slice().sort(function(a,b){
+      var fa = frenteDe(a), fb = frenteDe(b);
+      if(fa !== fb){
+        if(!fa) return 1;
+        if(!fb) return -1;
+        return fa.localeCompare(fb, 'pt-BR', {numeric:true});
+      }
+      return String(a.nome||'').localeCompare(String(b.nome||''), 'pt-BR');
+    });
+  }
+
+  // ================= COLABORADORES =================
+  function renderColaboradores(){
+    var el = document.getElementById('panel-colaboradores');
+    var fichaOpenId = el._fichaOpenId || null;
+    if(topTab === 'frente') garantirFrenteAtiva();
+    var frenteFiltro = frenteAtiva || '';
+    var colabFiltrados = colaboradores.filter(function(c){ return colabNaFrente(c, frenteFiltro); });
+    var porNome = function(a,b){ return String(a.nome||'').localeCompare(String(b.nome||''), 'pt-BR'); };
+    colabFiltrados = (frenteFiltro === '__sem__') ? ordenarPorFrente(colabFiltrados) : colabFiltrados.slice().sort(porNome);
+    var gruposHtml = '', frenteAtual = null;
+    var variosGrupos = frenteFiltro === '__sem__' && colabFiltrados.some(function(c){ return frenteLabel(c) !== frenteLabel(colabFiltrados[0]); });
+    colabFiltrados.forEach(function(c){
+      var fl = frenteLabel(c);
+      if(fl !== frenteAtual && variosGrupos){
+        frenteAtual = fl;
+        var qtd = colabFiltrados.filter(function(x){ return frenteLabel(x) === fl; }).length;
+        gruposHtml += '<tr class="frente-row"><td colspan="6"><b>'+esc(fl)+'</b> <span class="hint">· '+qtd+' colaborador(es)</span></td></tr>';
+      }
+      gruposHtml += colaboradorRow(c, fichaOpenId === c.id);
+    });
+    el.innerHTML =
+      '<div class="card">' +
+        '<h2>Colaboradores <small>'+colabFiltrados.length+' nesta frente</small></h2>' +
+        (colabFiltrados.length ? '<div class="table-wrap"><table><thead><tr>' +
+          '<th></th><th>Nome</th><th>Matrícula</th><th>Cargo / Setor</th><th>Status</th><th></th>' +
+          '</tr></thead><tbody>' +
+          gruposHtml +
+          '</tbody></table></div>'
+          : emptyState('Nenhum colaborador nesta frente', 'Cadastre logo abaixo, em "Novo colaborador".')) +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2>Modelo e relatórios</h2>' +
+        '<div class="toolbar-row">' +
+          '<button type="button" class="btn" id="btn-tpl-colab">Baixar modelo Excel</button>' +
+          '<button type="button" class="btn" id="btn-import-colab">Importar planilha preenchida</button>' +
+          '<button type="button" class="btn" id="btn-export-colab-xlsx">Exportar lista (Excel)</button>' +
+          '<button type="button" class="btn" id="btn-export-colab-pdf">Baixar PDF</button>' +
+        '</div>' +
+        '<p class="hint">Baixe o modelo, envie para as pessoas preencherem e devolverem, e depois importe a planilha — sem digitar um por um.</p>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2>Autorização de uso de imagem</h2>' +
+        '<p class="hint">A autorização fica registrada no próprio sistema: ao cadastrar o colaborador (ou na primeira entrega de EPI), você confirma que explicou o termo e ele(a) está de acordo — sem precisar de papel nem assinatura. O PDF abaixo é só um modelo/registro de apoio, se quiser imprimir ou arquivar.</p>' +
+        '<div class="toolbar-row"><button type="button" class="btn" id="btn-termo-imagem">Baixar modelo do termo (PDF)</button></div>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2>Novo colaborador</h2>' +
+        '<form id="form-colaborador">' +
+          '<div class="form-grid">' +
+            '<div class="field"><label>Nome completo</label><input name="nome" required maxlength="80"></div>' +
+            '<div class="field"><label>Matrícula</label><input name="matricula" maxlength="30"></div>' +
+            '<div class="field"><label>Cargo</label><input name="cargo" maxlength="60"></div>' +
+            '<div class="field"><label>Setor</label><input name="setor" maxlength="60"></div>' +
+            '<div class="field full"><label>Frente de serviço</label>'+frenteSelectHtml('name="frente"', frenteAtiva && frenteAtiva !== '__sem__' ? frenteAtiva : '')+'</div>' +
+            '<div class="field full"><label>Foto do colaborador (opcional)</label>' +
+              photoFieldHtml('colab', draft.colabFotoUrl) +
+            '</div>' +
+          '</div>' +
+          '<div class="field full" style="margin-top:4px">' +
+            '<label style="display:flex;align-items:flex-start;gap:8px;font-weight:normal">' +
+              '<input type="checkbox" name="autorizacaoImagem" required style="margin-top:3px">' +
+              '<span>Declaro que expliquei ao colaborador o Termo de Autorização de Uso de Imagem (comprovação de entrega/troca/devolução de EPI por foto, LGPD) e que ele(a) está de acordo. Isso fica registrado no sistema — nenhuma foto pessoal além do comprovante de entrega é usada, e não é necessária assinatura em papel.</span>' +
+            '</label>' +
+          '</div>' +
+          '<div class="actions-row"><button type="submit" class="btn btn-primary">Cadastrar colaborador</button></div>' +
+        '</form>' +
+      '</div>' +
+
+      frentesDatalistHtml();
+
+    bindPhotoField('colab');
+
+    document.getElementById('btn-tpl-colab').addEventListener('click', downloadTemplateColaboradores);
+    document.getElementById('btn-import-colab').addEventListener('click', function(){ startImport('colaboradores'); });
+    document.getElementById('btn-export-colab-xlsx').addEventListener('click', exportColaboradoresExcel);
+    document.getElementById('btn-export-colab-pdf').addEventListener('click', exportColaboradoresPdf);
+    document.getElementById('btn-termo-imagem').addEventListener('click', exportTermoAutorizacaoPdf);
+
+    document.getElementById('form-colaborador').addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!requireDb()) return;
+      var f = e.target;
+      var autorizou = !!f.autorizacaoImagem.checked;
+      var agora = new Date().toISOString();
+      var data = {
+        empresaId: viewingEmpresaId,
+        nome: f.nome.value.trim(),
+        matricula: f.matricula.value.trim(),
+        cargo: f.cargo.value.trim(),
+        setor: f.setor.value.trim(),
+        frente: f.frente.value.trim(),
+        foto: draft.colabFoto || null,
+        ativo: true,
+        criadoEm: agora,
+        termoAssinado: autorizou,
+        termoAssinadoEm: autorizou ? agora : null
+      };
+      if(!data.nome){ toast('Informe o nome do colaborador.'); return; }
+      if(!autorizou){ toast('Marque a autorização de uso de imagem para cadastrar.'); return; }
+      disableForm(f, true);
+      db.collection("colaboradores").add(data).then(function(){
+        toast('Colaborador cadastrado.');
+        f.reset();
+        draft.colabFoto = null; draft.colabFotoUrl = null;
+        renderColaboradores();
+      }).catch(function(err){ toast('Não foi possível salvar: '+(err&&err.code||'erro')); disableForm(f,false); });
+    });
+  }
+  function colaboradorRow(c, fichaOpen){
+    var thumb = c.foto ? '<img class="photo-thumb" src="'+blobUrl(c.foto)+'" alt="">' : '<div class="photo-thumb empty">s/ foto</div>';
+    var statusPill = c.ativo !== false ? pillHtml('ok','Ativo') : pillHtml('mute','Inativo');
+    var termoPill = c.termoAssinado ? ' ' + pillHtml('ok','Autorizado') : ' ' + pillHtml('mute','Sem autorização');
+    var linha = '<tr>' +
+      '<td>'+thumb+'</td>' +
+      '<td>'+esc(c.nome)+'</td>' +
+      '<td>'+esc(c.matricula||'—')+'</td>' +
+      '<td>'+esc([c.cargo,c.setor].filter(Boolean).join(' · ')||'—')+'</td>' +
+      '<td>'+statusPill+termoPill+'</td>' +
+      '<td style="white-space:nowrap">' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-ficha="'+c.id+'">'+(fichaOpen?'Fechar ficha':'Ficha / Entregar EPI')+'</button> ' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-toggle-colab="'+c.id+'" data-ativo="'+(c.ativo!==false)+'">'+(c.ativo!==false?'Inativar':'Ativar')+'</button>' +
+      '</td>' +
+    '</tr>';
+    if(fichaOpen){ linha += '<tr><td colspan="6" style="background:var(--bg-2,#f4f6f5)">'+fichaColaboradorHtml(c)+'</td></tr>'; }
+    return linha;
+  }
+  function fichaColaboradorHtml(c){
+    var porMaterial = {};
+    movimentacoes.forEach(function(mv){
+      if(mv.colaboradorId !== c.id) return;
+      var cur = porMaterial[mv.materialId] || {nome: mv.materialNome, qtd: 0};
+      if(mv.tipo === 'entrega') cur.qtd += (mv.quantidade||0);
+      else if(mv.tipo === 'devolucao') cur.qtd -= (mv.quantidade||0);
+      porMaterial[mv.materialId] = cur;
+    });
+    var linhas = Object.keys(porMaterial).map(function(mid){ return porMaterial[mid]; }).filter(function(x){ return x.qtd > 0; });
+    var corpo = linhas.length
+      ? '<table><thead><tr><th>EPI em posse</th><th class="num">Qtd.</th></tr></thead><tbody>' +
+          linhas.map(function(x){ return '<tr><td>'+esc(x.nome)+'</td><td class="num">'+x.qtd+'</td></tr>'; }).join('') +
+        '</tbody></table>'
+      : '<p class="hint">Nenhum EPI em posse no momento (ou ainda não há movimentações registradas para esta pessoa).</p>';
+    var termoAssinado = !!c.termoAssinado;
+    var via = c.termoAssinadoVia || (termoAssinado ? 'sistema' : null);
+    var anexoUrl = c.termoAnexo || null;
+    return '<div style="padding:10px 0">' +
+      '<h3 style="margin:0 0 8px">Ficha de '+esc(c.nome)+'</h3>' +
+      '<div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+        '<div class="field" style="flex:1 1 220px"><label>Frente de serviço</label>' +
+          frenteSelectHtml('data-frente-input="'+c.id+'"', frenteDe(c)) + '</div>' +
+        '<button type="button" class="btn btn-sm" data-salvar-frente="'+c.id+'">Mudar de frente</button>' +
+      '</div>' +
+      corpo +
+      '<div class="actions-row" style="margin-top:10px">' +
+        '<button type="button" class="btn btn-primary" data-ficha-trocar="'+c.id+'">Entregar / trocar EPI para '+esc(c.nome)+'</button>' +
+      '</div>' +
+      '<div style="margin-top:16px;padding-top:12px;border-top:1px solid #d8d8d8">' +
+        '<h4 style="margin:0 0 6px">Autorização de uso de imagem</h4>' +
+        '<div class="actions-row" style="align-items:center;gap:10px">' +
+          '<button type="button" class="btn btn-sm" data-termo-pdf="'+c.id+'">Baixar registro deste colaborador (PDF)</button>' +
+          '<label style="display:flex;align-items:center;gap:6px;font-size:.9em">' +
+            '<input type="checkbox" data-termo-assinado="'+c.id+'" '+(termoAssinado?'checked':'')+'> Autorização registrada no sistema' +
+          '</label>' +
+        '</div>' +
+        (termoAssinado && c.termoAssinadoEm
+          ? '<p class="hint">'+(via==='anexo' ? 'Comprovante assinado anexado' : 'Registrada no sistema')+' em '+fmtDate(c.termoAssinadoEm)+'.</p>'
+          : '<p class="hint">Ainda não registrada — marque aqui, na próxima entrega de EPI, ou anexe abaixo o termo já assinado em papel.</p>') +
+        '<div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+          (anexoUrl ? '<img src="'+anexoUrl+'" alt="Comprovante assinado" style="width:52px;height:52px;object-fit:cover;border-radius:7px;border:1px solid var(--border,#ccc)">' : '') +
+          '<button type="button" class="btn btn-sm" data-upload-termo-btn="'+c.id+'">'+(anexoUrl ? 'Substituir comprovante assinado' : 'Já tenho assinado em papel — anexar comprovante')+'</button>' +
+          (anexoUrl ? '<button type="button" class="btn btn-ghost btn-sm" data-remover-anexo="'+c.id+'">Remover anexo</button>' : '') +
+          '<input type="file" accept="image/*" hidden data-upload-termo-input="'+c.id+'">' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  document.getElementById('panel-colaboradores').addEventListener('click', function(e){
+    var fichaBtn = e.target.closest('[data-ficha]');
+    if(fichaBtn){
+      var fid = fichaBtn.getAttribute('data-ficha');
+      var el = document.getElementById('panel-colaboradores');
+      el._fichaOpenId = (el._fichaOpenId === fid) ? null : fid;
+      renderColaboradores();
+      return;
+    }
+    var salvarFrenteBtn = e.target.closest('[data-salvar-frente]');
+    if(salvarFrenteBtn){
+      if(!requireDb()) return;
+      var sfid = salvarFrenteBtn.getAttribute('data-salvar-frente');
+      var sfInput = document.querySelector('[data-frente-input="'+sfid+'"]');
+      var novaFrente = sfInput ? sfInput.value.trim() : '';
+      db.collection("colaboradores").doc(sfid).update({frente: novaFrente}).then(function(){
+        document.getElementById('panel-colaboradores')._fichaOpenId = null;
+        toast(novaFrente ? 'Colaborador movido para ' + novaFrente + '.' : 'Colaborador ficou sem frente.');
+      }).catch(function(err){ toast('Falha ao salvar a frente: '+(err&&err.code||'erro')); });
+      return;
+    }
+    var trocarBtn = e.target.closest('[data-ficha-trocar]');
+    if(trocarBtn){
+      prefillColaboradorId = trocarBtn.getAttribute('data-ficha-trocar');
+      setTab('movimentacao');
+      return;
+    }
+    var termoBtn = e.target.closest('[data-termo-pdf]');
+    if(termoBtn){
+      var tid = termoBtn.getAttribute('data-termo-pdf');
+      var cPdf = colaboradores.find(function(x){ return x.id === tid; });
+      if(cPdf) exportTermoAutorizacaoPdf(cPdf);
+      return;
+    }
+    var uploadTermoBtn = e.target.closest('[data-upload-termo-btn]');
+    if(uploadTermoBtn){
+      var uid = uploadTermoBtn.getAttribute('data-upload-termo-btn');
+      var input = document.querySelector('[data-upload-termo-input="'+uid+'"]');
+      if(input) input.click();
+      return;
+    }
+    var removerAnexoBtn = e.target.closest('[data-remover-anexo]');
+    if(removerAnexoBtn){
+      if(!requireDb()) return;
+      var raid = removerAnexoBtn.getAttribute('data-remover-anexo');
+      var cRem = colaboradores.find(function(x){ return x.id === raid; });
+      var eraAnexo = cRem && cRem.termoAssinadoVia === 'anexo';
+      var upd = { termoAnexo: null };
+      if(eraAnexo){ upd.termoAssinado = false; upd.termoAssinadoEm = null; upd.termoAssinadoVia = null; }
+      db.collection("colaboradores").doc(raid).update(upd).then(function(){
+        toast('Anexo removido.');
+      }).catch(function(err){ toast('Falha ao remover: '+(err&&err.code||'erro')); });
+      return;
+    }
+    var btn = e.target.closest('[data-toggle-colab]');
+    if(!btn || !requireDb()) return;
+    var id = btn.getAttribute('data-toggle-colab');
+    var isAtivo = btn.getAttribute('data-ativo') === 'true';
+    db.collection("colaboradores").doc(id).update({ativo: !isAtivo}).then(function(){
+      toast(isAtivo ? 'Colaborador inativado.' : 'Colaborador reativado.');
+    }).catch(function(err){ toast('Falha ao atualizar: '+(err&&err.code||'erro')); });
+  });
+  document.getElementById('panel-colaboradores').addEventListener('change', function(e){
+    var fileInput = e.target.closest('[data-upload-termo-input]');
+    if(fileInput){
+      if(!requireDb()) return;
+      var uid = fileInput.getAttribute('data-upload-termo-input');
+      var file = fileInput.files && fileInput.files[0];
+      if(!file) return;
+      toast('Processando comprovante…');
+      compressImageToDataUrl(file, 1000, 0.6).then(function(dataUrl){
+        return db.collection("colaboradores").doc(uid).update({
+          termoAnexo: dataUrl,
+          termoAssinado: true,
+          termoAssinadoEm: new Date().toISOString(),
+          termoAssinadoVia: 'anexo'
+        });
+      }).then(function(){
+        toast('Comprovante assinado anexado.');
+      }).catch(function(){
+        toast('Não foi possível anexar o comprovante.');
+      });
+      return;
+    }
+    var chk = e.target.closest('[data-termo-assinado]');
+    if(!chk || !requireDb()) return;
+    var id = chk.getAttribute('data-termo-assinado');
+    var marcado = chk.checked;
+    db.collection("colaboradores").doc(id).update({
+      termoAssinado: marcado,
+      termoAssinadoEm: marcado ? new Date().toISOString() : null,
+      termoAssinadoVia: marcado ? 'sistema' : null
+    }).then(function(){
+      toast(marcado ? 'Termo marcado como assinado.' : 'Marcação removida.');
+    }).catch(function(err){ toast('Falha ao atualizar: '+(err&&err.code||'erro')); });
+  });
+
+  // ================= MATERIAIS =================
+  function renderMateriais(){
+    var el = document.getElementById('panel-materiais');
+    var matOptionsEntrada = materiais.map(function(m){ return '<option value="'+m.id+'">'+esc(m.nome)+' (estoque: '+(m.estoque||0)+')</option>'; }).join('');
+    el.innerHTML = renderEntradaMaterialForm(matOptionsEntrada) +
+      '<div class="card">' +
+        '<h2>Modelo e relatórios</h2>' +
+        '<div class="toolbar-row">' +
+          '<button type="button" class="btn" id="btn-tpl-mat">Baixar modelo Excel</button>' +
+          '<button type="button" class="btn" id="btn-import-mat">Importar planilha preenchida</button>' +
+          '<button type="button" class="btn" id="btn-export-mat-xlsx">Exportar lista (Excel)</button>' +
+          '<button type="button" class="btn" id="btn-export-mat-pdf">Baixar PDF</button>' +
+        '</div>' +
+        '<p class="hint">Baixe o modelo, preencha com os materiais/EPIs e importe de volta — sem digitar um por um.</p>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2>Novo material / EPI</h2>' +
+        '<form id="form-material">' +
+          '<div class="form-grid">' +
+            '<div class="field"><label>Nome do item</label><input name="nome" required maxlength="80" placeholder="Ex: Luva de raspa"></div>' +
+            '<div class="field"><label>Categoria</label><input name="categoria" maxlength="60" placeholder="Ex: Proteção das mãos"></div>' +
+            '<div class="field"><label>Número do CA</label><input name="ca" maxlength="20"></div>' +
+            '<div class="field"><label>Validade do CA</label><input name="validadeCa" type="date"></div>' +
+            '<div class="field"><label>Tamanho</label><input name="tamanho" maxlength="20"></div>' +
+            '<div class="field"><label>Estoque inicial</label><input name="estoque" type="number" min="0" step="1" value="0"></div>' +
+            '<div class="field full"><label>Foto do material (opcional)</label>' +
+              photoFieldHtml('mat', draft.matFotoUrl) +
+            '</div>' +
+          '</div>' +
+          '<div class="actions-row"><button type="submit" class="btn btn-primary">Cadastrar material</button></div>' +
+        '</form>' +
+      '</div>' +
+
+      '<div class="card">' +
+        '<h2>Materiais <small>'+materiais.length+' cadastrado(s)</small></h2>' +
+        (materiais.length ? '<div class="table-wrap"><table><thead><tr>' +
+          '<th></th><th>Material</th><th>CA</th><th>Validade</th><th class="num">Estoque</th><th></th>' +
+          '</tr></thead><tbody>' +
+          materiais.map(materialRow).join('') +
+          '</tbody></table></div>'
+          : emptyState('Nenhum material', 'Cadastre o primeiro item acima.')) +
+      '</div>';
+
+    bindPhotoField('mat');
+    bindEntradaMaterialForm();
+
+    document.getElementById('btn-tpl-mat').addEventListener('click', downloadTemplateMateriais);
+    document.getElementById('btn-import-mat').addEventListener('click', function(){ startImport('materiais'); });
+    document.getElementById('btn-export-mat-xlsx').addEventListener('click', exportMateriaisExcel);
+    document.getElementById('btn-export-mat-pdf').addEventListener('click', exportMateriaisPdf);
+
+    document.getElementById('form-material').addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!requireDb()) return;
+      var f = e.target;
+      var data = {
+        empresaId: viewingEmpresaId,
+        nome: f.nome.value.trim(),
+        categoria: f.categoria.value.trim(),
+        ca: f.ca.value.trim(),
+        validadeCa: f.validadeCa.value || null,
+        tamanho: f.tamanho.value.trim(),
+        estoque: Math.max(0, parseInt(f.estoque.value,10) || 0),
+        fotoProduto: draft.matFoto || null,
+        criadoEm: new Date().toISOString()
+      };
+      if(!data.nome){ toast('Informe o nome do material.'); return; }
+      disableForm(f, true);
+      db.collection("materiais").add(data).then(function(){
+        toast('Material cadastrado.');
+        f.reset();
+        draft.matFoto = null; draft.matFotoUrl = null;
+        renderMateriais();
+      }).catch(function(err){ toast('Não foi possível salvar: '+(err&&err.code||'erro')); disableForm(f,false); });
+    });
+  }
+  function materialRow(m){
+    var thumb = m.fotoProduto ? '<img class="photo-thumb" src="'+blobUrl(m.fotoProduto)+'" alt="">' : '<div class="photo-thumb empty">s/ foto</div>';
+    var d = daysUntil(m.validadeCa);
+    var valPill = d===null ? '<span class="hint">—</span>' : (d<0 ? pillHtml('bad', fmtDate(m.validadeCa)) : (d<=30 ? pillHtml('warn', fmtDate(m.validadeCa)) : esc(fmtDate(m.validadeCa))));
+    var estoqueCls = m.estoque===0?'pill-bad':(m.estoque<=5?'pill-warn':'pill-ok');
+    return '<tr>' +
+      '<td>'+thumb+'</td>' +
+      '<td>'+esc(m.nome)+(m.categoria?'<div class="hint">'+esc(m.categoria)+'</div>':'')+'</td>' +
+      '<td>'+esc(m.ca||'—')+'</td>' +
+      '<td>'+valPill+'</td>' +
+      '<td class="num"><span class="pill '+estoqueCls+'">'+(m.estoque||0)+'</span></td>' +
+      '<td><button class="btn btn-ghost btn-sm" data-del-mat="'+m.id+'">Excluir</button></td>' +
+    '</tr>';
+  }
+  document.getElementById('panel-materiais').addEventListener('click', function(e){
+    handleConfirmDelete(e, '[data-del-mat]', 'data-del-mat', function(id){
+      return db.collection("materiais").doc(id).delete();
+    }, 'Material removido.');
+  });
+
+  // ================= MOVIMENTAÇÃO =================
+  function materialWarningHtml(m){
+    if(!m) return '';
+    var d = daysUntil(m.validadeCa);
+    if(d === null) return '';
+    if(d < 0) return '<div class="mov-warning mov-warning-bad">⚠ Atenção: o CA deste material está <b>vencido há '+Math.abs(d)+' dia(s)</b>.</div>';
+    if(d <= 30) return '<div class="mov-warning mov-warning-warn">⚠ Atenção: o CA deste material <b>vence em '+d+' dia(s)</b>.</div>';
+    return '';
+  }
+
+  function renderMovimentacao(){
+    var el = document.getElementById('panel-movimentacao');
+    var subTab = 'entrega';
+
+    var matOptions = materiais.map(function(m){ return '<option value="'+m.id+'">'+esc(m.nome)+' (estoque: '+(m.estoque||0)+')</option>'; }).join('');
+    if(topTab === 'frente') garantirFrenteAtiva();
+    var colabOptions = colabOptionsEntregaHtml(frenteAtiva || '', prefillColaboradorId);
+    prefillColaboradorId = null;
+
+    el.innerHTML = renderEntregaEpiForm(matOptions, colabOptions);
+    bindEntregaEpiForm();
+  }
+
+  // ---- sub: entrada de material (compra / reposição de estoque) ----
+  function renderEntradaMaterialForm(matOptions){
+    return '<div class="card">' +
+      '<h2>Entrada de material <small>compra ou reposição de estoque</small></h2>' +
+      (!materiais.length ? '<p class="hint">Cadastre pelo menos um material na aba Materiais antes de registrar uma entrada.</p>' : '') +
+      '<form id="form-entrada-material">' +
+        '<div class="form-grid">' +
+          '<div class="field"><label>Material</label><select name="materialId" id="entmat-material" required><option value="">Selecione…</option>'+matOptions+'</select></div>' +
+          '<div class="field"><label>Quantidade recebida</label><input name="quantidade" type="number" min="1" step="1" value="1"></div>' +
+          '<div class="field"><label>Fornecedor (opcional)</label><input name="fornecedor" maxlength="80"></div>' +
+          '<div class="field"><label>Nota fiscal / referência (opcional)</label><input name="notaFiscal" maxlength="60"></div>' +
+          '<div id="entmat-warning" class="field full"></div>' +
+          '<div class="field full"><label>Foto da nota fiscal / material (opcional)</label>' +
+            photoFieldHtml('entmat', draft.entMatFotoUrl) +
+          '</div>' +
+          '<div class="field full"><label>Observação</label><textarea name="observacao" maxlength="300" placeholder="Opcional"></textarea></div>' +
+        '</div>' +
+        '<div class="actions-row"><button type="submit" class="btn btn-primary">Registrar entrada no estoque</button></div>' +
+      '</form>' +
+    '</div>';
+  }
+  function bindEntradaMaterialForm(){
+    bindPhotoField('entmat');
+    var sel = document.getElementById('entmat-material');
+    var warnBox = document.getElementById('entmat-warning');
+    function updateWarn(){
+      var m = materiais.find(function(x){ return x.id === sel.value; });
+      warnBox.innerHTML = materialWarningHtml(m);
+    }
+    sel.addEventListener('change', updateWarn);
+    updateWarn();
+
+    document.getElementById('form-entrada-material').addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!requireDb()) return;
+      var f = e.target;
+      var materialId = f.materialId.value;
+      var quantidade = Math.max(1, parseInt(f.quantidade.value,10) || 1);
+      if(!materialId){ toast('Selecione o material.'); return; }
+
+      var materialRef = db.collection("materiais").doc(materialId);
+      disableForm(f, true);
+      materialRef.get().then(function(snap){
+        if(!snap.exists){ throw {code:'invalid_argument', message:'material não encontrado'}; }
+        var m = snap.data();
+        var novoEstoque = (typeof m.estoque === 'number' ? m.estoque : 0) + quantidade;
+        return materialRef.update({estoque: novoEstoque}).then(function(){
+          return db.collection("movimentacoes").add({
+            empresaId: viewingEmpresaId,
+            tipo: 'compra',
+            materialId: materialId,
+            materialNome: m.nome,
+            quantidade: quantidade,
+            fornecedor: f.fornecedor.value.trim(),
+            notaFiscal: f.notaFiscal.value.trim(),
+            fotoMaterial: draft.entMatFoto || null,
+            observacao: f.observacao.value.trim(),
+            criadoEm: new Date().toISOString()
+          });
+        });
+      }).then(function(){
+        toast('Entrada de material registrada — estoque atualizado.');
+        f.reset();
+        draft.entMatFoto = null; draft.entMatFotoUrl = null;
+        renderMovimentacao();
+      }).catch(function(err){
+        toast('Não foi possível registrar: '+(err&&err.code||'erro'));
+        disableForm(f, false);
+      });
+    });
+  }
+
+  // ---- sub: entrega de EPI (retirada ou devolução pelo colaborador) ----
+  function colabOptionsEntregaHtml(frenteFiltro, selectedId){
+    var ativos = ordenarPorFrente(colaboradores.filter(function(c){ return c.ativo !== false && colabNaFrente(c, frenteFiltro); }));
+    var opt = function(c){
+      return '<option value="'+c.id+'"'+(selectedId === c.id ? ' selected' : '')+'>'+esc(c.nome)+(c.matricula?' · '+esc(c.matricula):'')+'</option>';
+    };
+    if(frenteFiltro) return ativos.map(opt).join('');
+    // sem filtro: agrupa por frente dentro do select
+    var html = '', atual = null;
+    ativos.forEach(function(c){
+      var fl = frenteLabel(c);
+      if(fl !== atual){ if(atual !== null) html += '</optgroup>'; html += '<optgroup label="'+esc(fl)+'">'; atual = fl; }
+      html += opt(c);
+    });
+    if(atual !== null) html += '</optgroup>';
+    return html;
+  }
+  function materiaisChecklistHtml(){
+    if(!materiais.length) return '<p class="hint">Cadastre pelo menos um material antes de registrar.</p>';
+    return '<div class="mat-checklist">' + materiais.map(function(m){
+      var warn = materialWarningHtml(m);
+      return '<label class="mat-check-row" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #e4e4e4">' +
+        '<input type="checkbox" class="mat-check" value="'+m.id+'" data-nome="'+esc(m.nome)+'">' +
+        '<span style="flex:1">'+esc(m.nome)+' <span class="hint">(estoque: '+(m.estoque||0)+')</span>'+warn+'</span>' +
+        '<input type="number" class="mat-qty" min="1" step="1" value="1" style="width:68px" disabled>' +
+      '</label>';
+    }).join('') + '</div>';
+  }
+  function renderEntregaEpiForm(matOptions, colabOptions){
+    return '<div class="card">' +
+      '<h2>Entrega de EPI <small>retirada ou devolução pelo colaborador</small></h2>' +
+      (!colaboradores.length || !materiais.length ?
+        '<p class="hint">Cadastre pelo menos um colaborador ativo e um material antes de registrar.</p>' : '') +
+      '<form id="form-entrega">' +
+        '<div class="form-grid">' +
+          '<div class="field">' +
+            '<label>O que está acontecendo</label>' +
+            '<select name="tipo" id="entrega-tipo">' +
+              '<option value="entrega">Entrega — colaborador retira o(s) EPI(s)</option>' +
+              '<option value="devolucao">Devolução — colaborador devolve o(s) EPI(s)</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="field full"><label>Colaborador</label><select name="colaboradorId" id="entrega-colab" required><option value="">Selecione…</option>'+colabOptions+'</select></div>' +
+          '<div class="field full" id="autorizacao-wrap" hidden>' +
+            '<div class="mov-warning mov-warning-warn">⚠ Este(a) colaborador(a) ainda não tem a autorização de uso de imagem registrada no sistema.</div>' +
+            '<label style="display:flex;align-items:flex-start;gap:8px;font-weight:normal;margin-top:6px">' +
+              '<input type="checkbox" name="autorizacaoImagemAgora" style="margin-top:3px">' +
+              '<span>Expliquei ao colaborador o Termo de Autorização de Uso de Imagem e ele(a) está de acordo — registrar agora (obrigatório para continuar).</span>' +
+            '</label>' +
+          '</div>' +
+          '<div class="field full"><label>Materiais <span class="hint">(marque um ou mais, e ajuste a quantidade de cada)</span></label>' +
+            materiaisChecklistHtml() +
+          '</div>' +
+          '<div class="field full" id="motivo-wrap">' +
+            '<label>Motivo da entrega</label>' +
+            '<select name="motivo" id="entrega-motivo">' +
+              '<option value="uso">Troca por uso / desgaste normal</option>' +
+              '<option value="perda">Troca por perda</option>' +
+              '<option value="vencido">Troca por vencimento (CA/validade)</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="field full" id="perda-wrap" hidden>' +
+            '<label id="perda-wrap-label">Descreva o que aconteceu (obrigatório)</label>' +
+            '<textarea name="motivoPerdaDescricao" maxlength="300" placeholder="Ex: perdeu a luva durante o transporte de material no setor X"></textarea>' +
+          '</div>' +
+          '<div class="field full" id="primeira-entrega-wrap">' +
+            '<label style="display:flex;align-items:flex-start;gap:8px;font-weight:normal">' +
+              '<input type="checkbox" name="primeiraEntrega" id="primeira-entrega-chk" style="margin-top:3px">' +
+              '<span>Esta é a <b>primeira entrega</b> de EPI para este colaborador (cadastro inicial) — não precisa de foto agora. Nas próximas trocas, devoluções ou perdas, a foto passa a ser obrigatória.</span>' +
+            '</label>' +
+          '</div>' +
+          '<div class="field full"><label id="foto-colab-label">Foto do colaborador (comprovante) — obrigatória</label>' +
+            photoFieldHtml('movcolab', draft.movColabFotoUrl) +
+          '</div>' +
+          '<div class="field full"><label>Foto do material (opcional)</label>' +
+            photoFieldHtml('movmat', draft.movMatFotoUrl) +
+          '</div>' +
+          '<div class="field full"><label>Observação</label><textarea name="observacao" maxlength="300" placeholder="Opcional"></textarea></div>' +
+        '</div>' +
+        '<div class="actions-row"><button type="submit" class="btn btn-primary">Registrar</button></div>' +
+      '</form>' +
+    '</div>';
+  }
+  function bindEntregaEpiForm(){
+    bindPhotoField('movcolab');
+    bindPhotoField('movmat');
+
+    var tipoSel = document.getElementById('entrega-tipo');
+    var motivoWrap = document.getElementById('motivo-wrap');
+    var motivoSel = document.getElementById('entrega-motivo');
+    var perdaWrap = document.getElementById('perda-wrap');
+
+    function updateTipoUI(){
+      motivoWrap.hidden = (tipoSel.value !== 'entrega');
+    }
+    function updateMotivoUI(){
+      var precisaDescricao = (tipoSel.value === 'entrega' && (motivoSel.value === 'perda' || motivoSel.value === 'vencido'));
+      perdaWrap.hidden = !precisaDescricao;
+      if(precisaDescricao){
+        var lbl = document.getElementById('perda-wrap-label');
+        if(lbl) lbl.textContent = motivoSel.value === 'perda'
+          ? 'Descreva o que aconteceu (obrigatório)'
+          : 'Qual EPI venceu e desde quando (obrigatório)';
+      }
+    }
+    tipoSel.addEventListener('change', function(){ updateTipoUI(); updateMotivoUI(); });
+    motivoSel.addEventListener('change', updateMotivoUI);
+    updateTipoUI(); updateMotivoUI();
+
+    var colabSel = document.getElementById('entrega-colab');
+    var autorizacaoWrap = document.getElementById('autorizacao-wrap');
+    function updateAutorizacaoUI(){
+      var c = colaboradores.find(function(x){ return x.id === colabSel.value; });
+      autorizacaoWrap.hidden = !c || !!c.termoAssinado;
+    }
+    colabSel.addEventListener('change', updateAutorizacaoUI);
+    updateAutorizacaoUI();
+
+    var frenteSel = document.getElementById('entrega-frente');
+    if(frenteSel) frenteSel.addEventListener('change', function(){
+      var painelMov = document.getElementById('panel-movimentacao');
+      painelMov._movFrente = frenteSel.value;
+      var atual = colabSel.value;
+      colabSel.innerHTML = '<option value="">Selecione…</option>' + colabOptionsEntregaHtml(frenteSel.value, atual);
+      if(colabSel.value !== atual) colabSel.value = '';
+      colabSel.dispatchEvent(new Event('change'));
+    });
+
+    var fotoColabLabel = document.getElementById('foto-colab-label');
+    var primeiraEntregaWrap = document.getElementById('primeira-entrega-wrap');
+    var primeiraEntregaChk = document.getElementById('primeira-entrega-chk');
+    function possuiHistorico(colaboradorId){
+      if(!colaboradorId) return false;
+      return movimentacoes.some(function(mv){ return mv.colaboradorId === colaboradorId; });
+    }
+    function updateFotoRequisitoUI(){
+      primeiraEntregaWrap.hidden = (tipoSel.value !== 'entrega');
+      if(tipoSel.value === 'entrega' && !possuiHistorico(colabSel.value) && colabSel.value){
+        primeiraEntregaChk.checked = true;
+      } else if(possuiHistorico(colabSel.value)){
+        primeiraEntregaChk.checked = false;
+      }
+      var marcouPrimeira = tipoSel.value === 'entrega' && primeiraEntregaChk.checked;
+      fotoColabLabel.textContent = 'Foto do colaborador (comprovante) — ' + (marcouPrimeira ? 'opcional (primeira entrega marcada)' : 'obrigatória');
+    }
+    colabSel.addEventListener('change', updateFotoRequisitoUI);
+    tipoSel.addEventListener('change', updateFotoRequisitoUI);
+    primeiraEntregaChk.addEventListener('change', updateFotoRequisitoUI);
+    updateFotoRequisitoUI();
+
+    document.querySelectorAll('.mat-check').forEach(function(chk){
+      chk.addEventListener('change', function(){
+        var qty = chk.closest('.mat-check-row').querySelector('.mat-qty');
+        qty.disabled = !chk.checked;
+        if(chk.checked) qty.focus();
+      });
+    });
+
+    document.getElementById('form-entrega').addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!requireDb()) return;
+      var f = e.target;
+      var colaboradorId = f.colaboradorId.value;
+      var tipo = f.tipo.value; // 'entrega' | 'devolucao'
+      var motivo = tipo === 'entrega' ? f.motivo.value : null;
+      var motivoPerdaDescricao = (motivo === 'perda' || motivo === 'vencido') ? f.motivoPerdaDescricao.value.trim() : '';
+
+      var selecionados = Array.prototype.slice.call(f.querySelectorAll('.mat-check:checked')).map(function(chk){
+        var row = chk.closest('.mat-check-row');
+        return {
+          materialId: chk.value,
+          materialNome: chk.getAttribute('data-nome'),
+          quantidade: Math.max(1, parseInt(row.querySelector('.mat-qty').value, 10) || 1)
+        };
+      });
+
+      if(!colaboradorId){ toast('Selecione o colaborador.'); return; }
+      if(!selecionados.length){ toast('Marque ao menos um material.'); return; }
+      var primeiraEntrega = tipo === 'entrega' && !!(f.primeiraEntrega && f.primeiraEntrega.checked);
+      if(!draft.movColabFoto && !primeiraEntrega){ toast('A foto do colaborador é obrigatória para confirmar.'); return; }
+      if(motivo === 'perda' && !motivoPerdaDescricao){ toast('Descreva o que aconteceu com a perda.'); return; }
+      if(motivo === 'vencido' && !motivoPerdaDescricao){ toast('Descreva qual EPI venceu.'); return; }
+
+      var colaborador = colaboradores.find(function(c){ return c.id === colaboradorId; });
+      var precisaAutorizar = colaborador && !colaborador.termoAssinado;
+      var autorizouAgora = !!(f.autorizacaoImagemAgora && f.autorizacaoImagemAgora.checked);
+      if(precisaAutorizar && !autorizouAgora){
+        toast('Marque a autorização de uso de imagem deste colaborador para continuar.');
+        return;
+      }
+      var observacao = f.observacao.value.trim();
+
+      disableForm(f, true);
+      var registrarAutorizacao = (precisaAutorizar && autorizouAgora)
+        ? db.collection("colaboradores").doc(colaboradorId).update({ termoAssinado: true, termoAssinadoEm: new Date().toISOString() })
+        : Promise.resolve();
+      var ok = 0, falhas = [];
+      var chain = registrarAutorizacao.catch(function(){ /* segue mesmo se falhar; a entrega não deve travar por isso */ });
+      selecionados.forEach(function(item){
+        chain = chain.then(function(){
+          var materialRef = db.collection("materiais").doc(item.materialId);
+          return materialRef.get().then(function(snap){
+            if(!snap.exists){ throw {code:'invalid_argument'}; }
+            var m = snap.data();
+            var estoqueAtual = typeof m.estoque === 'number' ? m.estoque : 0;
+            if(tipo === 'entrega' && estoqueAtual < item.quantidade){
+              throw {code:'estoque_insuficiente', nome: m.nome, disponivel: estoqueAtual};
+            }
+            var novoEstoque = tipo === 'entrega' ? (estoqueAtual - item.quantidade) : (estoqueAtual + item.quantidade);
+            return materialRef.update({estoque: Math.max(0, novoEstoque)}).then(function(){
+              return db.collection("movimentacoes").add({
+                empresaId: viewingEmpresaId,
+                tipo: tipo,
+                motivo: motivo,
+                motivoPerdaDescricao: motivoPerdaDescricao,
+                colaboradorId: colaboradorId,
+                colaboradorNome: colaborador ? colaborador.nome : '—',
+                colaboradorFrente: frenteDe(colaborador),
+                materialId: item.materialId,
+                materialNome: m.nome,
+                quantidade: item.quantidade,
+                fotoColaborador: draft.movColabFoto || null,
+                fotoMaterial: draft.movMatFoto || null,
+                observacao: observacao,
+                criadoEm: new Date().toISOString()
+              });
+            });
+          }).then(function(){ ok++; }).catch(function(err){
+            falhas.push((item.materialNome||'material') + (err && err.code === 'estoque_insuficiente' ? ' (estoque insuficiente: '+err.disponivel+' disponível)' : ''));
+          });
+        });
+      });
+
+      chain.then(function(){
+        if(ok > 0){
+          toast(ok + ' EPI(s) ' + (tipo==='entrega'?'entregue(s)':'devolvido(s)') + ' com sucesso' + (falhas.length ? ', ' + falhas.length + ' com erro.' : '.'));
+          f.reset();
+          draft.movColabFoto = null; draft.movColabFotoUrl = null;
+          draft.movMatFoto = null; draft.movMatFotoUrl = null;
+          renderMovimentacao();
+        } else {
+          toast('Não foi possível registrar: ' + falhas.join('; '));
+          disableForm(f, false);
+        }
+        if(falhas.length && ok > 0){ toast('Falharam: ' + falhas.join('; ')); }
+      });
+    });
+  }
+
+  // ================= HISTÓRICO =================
+  function renderHistorico(){
+    var el = document.getElementById('panel-historico');
+    var state = el._filterState || {frente:'', colab:'', mat:'', tipo:''};
+    if(topTab === 'frente') garantirFrenteAtiva();
+    state.frente = frenteAtiva || '';
+    el._filterState = state;
+
+    var colabOptions = ordenarPorFrente(colaboradores.filter(function(c){ return colabNaFrente(c, state.frente); }))
+      .map(function(c){ return '<option value="'+c.id+'"'+(state.colab===c.id?' selected':'')+'>'+esc(c.nome)+'</option>'; }).join('');
+    var matOptions = materiais.map(function(m){ return '<option value="'+m.id+'"'+(state.mat===m.id?' selected':'')+'>'+esc(m.nome)+'</option>'; }).join('');
+
+    var filtered = filterMovimentacoes(state);
+
+    el.innerHTML =
+      '<div class="card">' +
+        '<h2>Histórico de movimentações <small>'+filtered.length+' de '+movimentacoes.length+'</small></h2>' +
+        '<div class="toolbar-row" style="margin-bottom:10px">' +
+          '<button type="button" class="btn" id="btn-export-hist-pdf">Baixar PDF (com filtro atual)</button>' +
+        '</div>' +
+        '<div class="filter-row">' +
+          '<select id="f-colab"><option value="">Todos os colaboradores</option>'+colabOptions+'</select>' +
+          '<select id="f-mat"><option value="">Todos os materiais</option>'+matOptions+'</select>' +
+          '<select id="f-tipo">' +
+            '<option value=""'+(state.tipo===''?' selected':'')+'>Todos os tipos</option>' +
+            '<option value="compra"'+(state.tipo==='compra'?' selected':'')+'>Entrada de material (compra)</option>' +
+            '<option value="entrega"'+(state.tipo==='entrega'?' selected':'')+'>Entrega de EPI</option>' +
+            '<option value="devolucao"'+(state.tipo==='devolucao'?' selected':'')+'>Devolução</option>' +
+          '</select>' +
+        '</div>' +
+        (filtered.length ? '<div class="table-wrap"><table><thead><tr>' +
+          '<th>Data</th><th>Tipo</th><th>Colaborador / Fornecedor</th><th>Material</th><th class="num">Qtd.</th><th>Fotos</th>' +
+          '</tr></thead><tbody>' +
+          filtered.slice(0,150).map(movRow).join('') +
+          '</tbody></table></div>'
+          : emptyState('Nenhuma movimentação', 'Nada por aqui ainda com esse filtro.')) +
+      '</div>';
+
+    document.getElementById('f-colab').value = state.colab;
+    document.getElementById('f-mat').value = state.mat;
+    document.getElementById('f-tipo').value = state.tipo;
+    document.getElementById('f-colab').addEventListener('change', function(e){ state.colab = e.target.value; renderHistorico(); });
+    document.getElementById('f-mat').addEventListener('change', function(e){ state.mat = e.target.value; renderHistorico(); });
+    document.getElementById('f-tipo').addEventListener('change', function(e){ state.tipo = e.target.value; renderHistorico(); });
+    document.getElementById('btn-export-hist-pdf').addEventListener('click', function(){ exportHistoricoPdf(filtered, state); });
+  }
+  function filterMovimentacoes(state){
+    return movimentacoes.filter(function(mv){
+      if(state.frente){
+        if(mv.tipo === 'compra') return false;
+        if(abaDeFrente(frenteDaMov(mv)) !== state.frente) return false;
+      }
+      if(state.colab && mv.colaboradorId !== state.colab) return false;
+      if(state.mat && mv.materialId !== state.mat) return false;
+      if(state.tipo && mv.tipo !== state.tipo) return false;
+      return true;
+    });
+  }
+  function movTipoPill(mv){
+    if(mv.tipo === 'compra') return pillHtml('ok','Entrada (compra)');
+    if(mv.tipo === 'devolucao') return pillHtml('ok','Devolução');
+    if(mv.tipo === 'entrega') return mv.motivo === 'perda' ? pillHtml('bad','Entrega (perda)') : pillHtml('warn','Entrega (uso)');
+    // legacy docs from before this update
+    if(mv.tipo === 'entrada') return pillHtml('ok','Devolução');
+    if(mv.tipo === 'saida') return pillHtml('warn','Entrega');
+    return pillHtml('mute', mv.tipo || '—');
+  }
+  function movRow(mv){
+    var photos = '';
+    if(mv.fotoColaborador) photos += '<img src="'+blobUrl(mv.fotoColaborador)+'" alt="foto colaborador" title="Colaborador">';
+    if(mv.fotoMaterial) photos += '<img src="'+blobUrl(mv.fotoMaterial)+'" alt="foto material" title="Material">';
+    var quem = mv.colaboradorNome || (mv.tipo === 'compra' ? (mv.fornecedor ? 'Fornecedor: '+esc(mv.fornecedor) : '—') : '—');
+    return '<tr>' +
+      '<td>'+fmtDateTime(mv.criadoEm)+'</td>' +
+      '<td>'+movTipoPill(mv)+'</td>' +
+      '<td>'+esc(quem)+(mv.colaboradorId ? '<div class="hint">'+esc(frenteDaMov(mv) || SEM_FRENTE)+'</div>' : '')+(mv.motivo==='perda' && mv.motivoPerdaDescricao ? '<div class="hint">'+esc(mv.motivoPerdaDescricao)+'</div>' : '')+'</td>' +
+      '<td>'+esc(mv.materialNome)+'</td>' +
+      '<td class="num">'+(mv.quantidade||1)+'</td>' +
+      '<td><div class="row-photos">'+(photos||'<span class="hint">—</span>')+'</div></td>' +
+    '</tr>';
+  }
+
+  // ================= EQUIPE =================
+  function renderEquipe(){
+    var el = document.getElementById('panel-equipe');
+    if(!el) return;
+    var abasAtuais = abasConfiguradas();
+    el.innerHTML =
+      '<div class="card" id="card-frentes">' +
+        '<h2>Frentes (abas do sistema)</h2>' +
+        '<p class="hint">Cada frente vira uma aba lá em cima, com os colaboradores dela. Escreva uma frente por linha.</p>' +
+        '<textarea id="frentes-abas-txt" rows="4" placeholder="Ex:\nFrente 1\nFrente 2">'+esc(abasAtuais.join('\n'))+'</textarea>' +
+        '<div class="actions-row"><button type="button" class="btn btn-primary" id="btn-salvar-frentes">Salvar frentes</button></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>Adicionar pessoa da equipe</h2>' +
+        '<p class="hint">Cadastre quem mais precisa usar o sistema por essa empresa (técnico de segurança, encarregado, etc). A pessoa recebe login próprio e acessa os mesmos dados desta empresa.</p>' +
+        '<form id="form-equipe">' +
+          '<div class="form-grid">' +
+            '<div class="field full"><label>Nome</label><input name="nome" required maxlength="80"></div>' +
+            '<div class="field"><label>E-mail de acesso</label><input name="email" type="email" required></div>' +
+            '<div class="field"><label>Senha</label><input name="senha" type="password" required minlength="6"></div>' +
+          '</div>' +
+          '<div id="equipe-error" class="hint" style="color:var(--bad)"></div>' +
+          '<div class="actions-row"><button type="submit" class="btn btn-primary">Cadastrar acesso</button></div>' +
+        '</form>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>Pessoas com acesso <small>'+equipeList.length+'</small></h2>' +
+        (equipeList.length ? '<div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Função</th><th></th></tr></thead><tbody>' +
+          equipeList.map(function(u){
+            var nomeExibido = (u.papel === 'dono') ? 'Conta principal da empresa' : esc(u.nome);
+            return '<tr><td>'+nomeExibido+'</td><td>'+esc(u.email)+'</td><td>'+(u.papel==='dono'?pillHtml('ok','Responsável'):pillHtml('mute','Equipe'))+'</td>' +
+              '<td style="white-space:nowrap"><button type="button" class="btn btn-ghost btn-sm" data-reset-senha="'+esc(u.email)+'">Redefinir senha</button></td></tr>';
+          }).join('') + '</tbody></table></div>'
+          : emptyState('Ninguém cadastrado ainda', 'Use o formulário acima.')) +
+        '<p class="hint">"Redefinir senha" manda um e-mail para a pessoa escolher uma senha nova — ninguém, nem o administrador, vê a senha de ninguém.</p>' +
+      '</div>';
+
+    document.getElementById('btn-salvar-frentes').addEventListener('click', function(){
+      if(!requireDb() || !viewingEmpresaId) return;
+      var novas = document.getElementById('frentes-abas-txt').value.split('\n')
+        .map(function(x){ return x.trim(); }).filter(Boolean)
+        .filter(function(x, i, arr){ return arr.indexOf(x) === i; }).slice(0, 12);
+      var btnF = this; btnF.disabled = true;
+      db.collection('empresas').doc(viewingEmpresaId).set({frentesAbas: novas}, {merge:true}).then(function(){
+        viewingEmpresaDados = Object.assign({}, viewingEmpresaDados || {}, {frentesAbas: novas});
+        toast(novas.length ? 'Frentes salvas: ' + novas.join(', ') + '.' : 'Frentes removidas.');
+        renderAll();
+      }).catch(function(err){
+        toast('Não foi possível salvar as frentes: ' + (err && err.code || 'erro'));
+      }).finally(function(){ btnF.disabled = false; });
+    });
+
+    var listEl = el.querySelector('.card:nth-child(3)') || el;
+    listEl.addEventListener('click', function(e){
+      var btn = e.target.closest('[data-reset-senha]');
+      if(!btn) return;
+      var email = btn.getAttribute('data-reset-senha');
+      btn.disabled = true;
+      firebase.auth().sendPasswordResetEmail(email).then(function(){
+        toast('E-mail de redefinição enviado para ' + email + '.');
+      }).catch(function(err){
+        toast('Não foi possível enviar: ' + authErrorMsg(err));
+      }).finally(function(){ btn.disabled = false; });
+    });
+
+    var form = document.getElementById('form-equipe');
+    if(form) form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var f = e.target;
+      var errEl = document.getElementById('equipe-error');
+      errEl.textContent = '';
+      var nome = f.nome.value.trim(), email = f.email.value.trim(), senha = f.senha.value;
+      if(!nome || !email){ errEl.textContent = 'Preencha nome e e-mail.'; return; }
+      if(!senha || senha.length < 6){ errEl.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+      disableForm(f, true);
+      criarUsuarioDaEquipe(nome, email, senha, viewingEmpresaId).then(function(){
+        toast('Pessoa cadastrada — já pode entrar com esse e-mail e senha.');
+        f.reset();
+        disableForm(f, false);
+      }).catch(function(err){
+        console.error('criarUsuarioDaEquipe falhou:', err);
+        errEl.textContent = authErrorMsg(err);
+        disableForm(f, false);
+      });
+    });
+  }
+  // Cria um novo login sem derrubar a sessão de quem está cadastrando,
+  // usando uma segunda instância do Firebase só para esse passo.
+  function criarUsuarioDaEquipe(nome, email, senha, empresaId){
+    var secondary, secondaryAuth;
+    try{
+      secondary = firebase.apps.find(function(a){ return a.name === 'secondary'; }) ||
+        firebase.initializeApp(firebaseConfig, 'secondary');
+      secondaryAuth = secondary.auth();
+    }catch(err){
+      return Promise.reject(err);
+    }
+    return secondaryAuth.createUserWithEmailAndPassword(email, senha).then(function(cred){
+      var newUid = cred.user.uid;
+      return db.collection('usuarios').doc(newUid).set({
+        empresaId: empresaId, nome: nome, email: email, papel: 'equipe', criadoEm: new Date().toISOString()
+      }).then(function(){ return secondaryAuth.signOut(); });
+    });
+  }
+
+  // ---------- generic file download (plain browser download, no sandbox) ----------
+  function triggerDownload(filename, blob){
+    try{
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      toast('Arquivo salvo.');
+    }catch(err){ toast('Não foi possível salvar o arquivo.'); }
+  }
+
+  // ---------- excel templates, import, export ----------
+  function xlsxBlob(rows2d, sheetName){
+    var ws = XLSX.utils.aoa_to_sheet(rows2d);
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    var out = XLSX.write(wb, {bookType:'xlsx', type:'array'});
+    return new Blob([out], {type:'application/octet-stream'});
+  }
+  function requireLibs(names){
+    var missing = [];
+    if(names.indexOf('xlsx') > -1 && typeof XLSX === 'undefined') missing.push('planilha');
+    if(names.indexOf('pdf') > -1 && (typeof window.jspdf === 'undefined')) missing.push('PDF');
+    if(names.indexOf('chart') > -1 && typeof Chart === 'undefined') missing.push('gráfico');
+    if(missing.length){ toast('Recurso de ' + missing.join('/') + ' ainda não carregou. Tente novamente em alguns segundos.'); return false; }
+    return true;
+  }
+  function downloadTemplateColaboradores(){
+    if(!requireLibs(['xlsx'])) return;
+    var blob = xlsxBlob([
+      ['Nome','Matrícula','Cargo','Setor','Frente'],
+      ['Ex: João da Silva','001','Operador','Produção','Frente 1']
+    ], 'Colaboradores');
+    triggerDownload('modelo-colaboradores.xlsx', blob);
+  }
+  function downloadTemplateMateriais(){
+    if(!requireLibs(['xlsx'])) return;
+    var blob = xlsxBlob([
+      ['Nome','Categoria','CA','Validade CA (AAAA-MM-DD)','Tamanho','Estoque'],
+      ['Ex: Luva de raspa','Proteção das mãos','12345','2026-12-01','M','20']
+    ], 'Materiais');
+    triggerDownload('modelo-materiais.xlsx', blob);
+  }
+  function exportColaboradoresExcel(){
+    if(!requireLibs(['xlsx'])) return;
+    var rows = [['Frente','Nome','Matrícula','Cargo','Setor','Status']].concat(
+      ordenarPorFrente(colaboradores.filter(function(c){ return colabNaFrente(c, frenteAtiva || ''); })).map(function(c){ return [frenteLabel(c), c.nome||'', c.matricula||'', c.cargo||'', c.setor||'', c.ativo!==false?'Ativo':'Inativo']; })
+    );
+    triggerDownload('colaboradores.xlsx', xlsxBlob(rows, 'Colaboradores'));
+  }
+  function exportMateriaisExcel(){
+    if(!requireLibs(['xlsx'])) return;
+    var rows = [['Nome','Categoria','CA','Validade CA','Tamanho','Estoque']].concat(
+      materiais.map(function(m){ return [m.nome||'', m.categoria||'', m.ca||'', m.validadeCa||'', m.tamanho||'', m.estoque||0]; })
+    );
+    triggerDownload('materiais.xlsx', xlsxBlob(rows, 'Materiais'));
+  }
+
+  function startImport(kind){
+    if(!requireLibs(['xlsx'])) return;
+    pendingImportKind = kind;
+    xlsxInput.value = '';
+    xlsxInput.click();
+  }
+  var xlsxInput = document.getElementById('xlsx-input');
+  xlsxInput.addEventListener('change', function(){
+    var file = xlsxInput.files && xlsxInput.files[0];
+    var kind = pendingImportKind;
+    pendingImportKind = null;
+    if(!file || !kind) return;
+    readSheetRows(file, function(err, rows){
+      if(err){ toast('Não foi possível ler essa planilha.'); return; }
+      if(kind === 'colaboradores') importColaboradoresRows(rows);
+      else importMateriaisRows(rows);
+    });
+  });
+  function readSheetRows(file, cb){
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        var data = new Uint8Array(ev.target.result);
+        var wb = XLSX.read(data, {type:'array', cellDates:true});
+        var sheet = wb.Sheets[wb.SheetNames[0]];
+        var rows = XLSX.utils.sheet_to_json(sheet, {defval:''});
+        cb(null, rows);
+      }catch(err){ cb(err); }
+    };
+    reader.onerror = function(){ cb(reader.error || new Error('erro de leitura')); };
+    reader.readAsArrayBuffer(file);
+  }
+  function normKey(k){
+    return String(k==null?'':k).trim().toLowerCase()
+      .replace(/[áàâã]/g,'a').replace(/[éê]/g,'e').replace(/[í]/g,'i')
+      .replace(/[óôõ]/g,'o').replace(/[ú]/g,'u').replace(/[ç]/g,'c')
+      .replace(/[^a-z0-9]/g,'');
+  }
+  function pickField(rowNorm, candidates){
+    for(var i=0;i<candidates.length;i++){ if(rowNorm[candidates[i]] !== undefined) return rowNorm[candidates[i]]; }
+    return '';
+  }
+  function parseDateFlexible(v){
+    if(!v) return '';
+    if(v instanceof Date && !isNaN(v.getTime())) return v.toISOString().slice(0,10);
+    var s = String(v).trim();
+    var iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if(iso) return iso[1] + '-' + ('0'+iso[2]).slice(-2) + '-' + ('0'+iso[3]).slice(-2);
+    var br = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if(br) return br[3] + '-' + ('0'+br[2]).slice(-2) + '-' + ('0'+br[1]).slice(-2);
+    return '';
+  }
+  function importColaboradoresRows(rows){
+    if(!requireDb()) return;
+    var toAdd = [];
+    rows.forEach(function(r){
+      var norm = {}; Object.keys(r).forEach(function(k){ norm[normKey(k)] = r[k]; });
+      var nome = String(pickField(norm, ['nome','nomecompleto']) || '').trim();
+      if(!nome) return;
+      toAdd.push({
+        nome: nome,
+        matricula: String(pickField(norm, ['matricula','registro']) || '').trim(),
+        cargo: String(pickField(norm, ['cargo','funcao']) || '').trim(),
+        setor: String(pickField(norm, ['setor','departamento']) || '').trim(),
+        frente: String(pickField(norm, ['frente','frentedeservico','frentedetrabalho','equipe','turma']) || '').trim() || (frenteAtiva && frenteAtiva !== '__sem__' ? frenteAtiva : ''),
+        foto: null, ativo: true, criadoEm: new Date().toISOString(),
+        empresaId: viewingEmpresaId
+      });
+    });
+    runImport('colaboradores', toAdd, 'colaborador(es)');
+  }
+  function importMateriaisRows(rows){
+    if(!requireDb()) return;
+    var toAdd = [];
+    rows.forEach(function(r){
+      var norm = {}; Object.keys(r).forEach(function(k){ norm[normKey(k)] = r[k]; });
+      var nome = String(pickField(norm, ['nome']) || '').trim();
+      if(!nome) return;
+      toAdd.push({
+        nome: nome,
+        categoria: String(pickField(norm, ['categoria']) || '').trim(),
+        ca: String(pickField(norm, ['ca','numerodoca']) || '').trim(),
+        validadeCa: parseDateFlexible(pickField(norm, ['validadeca','validadecaaaaammdd','validade'])) || null,
+        tamanho: String(pickField(norm, ['tamanho']) || '').trim(),
+        estoque: Math.max(0, parseInt(pickField(norm, ['estoque','qtd','quantidade']), 10) || 0),
+        fotoProduto: null, criadoEm: new Date().toISOString(),
+        empresaId: viewingEmpresaId
+      });
+    });
+    runImport('materiais', toAdd, 'material(is)');
+  }
+  function runImport(collectionName, toAdd, label){
+    if(!toAdd.length){ toast('Nenhuma linha válida encontrada (confira a coluna Nome).'); return; }
+    toast('Importando ' + toAdd.length + ' ' + label + '…');
+    var ok = 0, fail = 0;
+    var chain = Promise.resolve();
+    toAdd.forEach(function(d){
+      chain = chain.then(function(){
+        return db.collection(collectionName).add(d).then(function(){ ok++; }).catch(function(){ fail++; });
+      });
+    });
+    chain.then(function(){
+      toast('Importação concluída: ' + ok + ' importado(s)' + (fail ? ', ' + fail + ' com erro' : '') + '.');
+    });
+  }
+
+  // ---------- PDF reports ----------
+  function pdfHeader(doc, title){
+    doc.setFontSize(15); doc.setTextColor(209,85,27);
+    doc.text(title, 14, 18);
+    doc.setFontSize(9); doc.setTextColor(90,90,90);
+    doc.text('Registro EPI por Foto · gerado em ' + fmtDateTime(new Date().toISOString()), 14, 24);
+    doc.setTextColor(20,20,20);
+  }
+  function savePdf(doc, filenameBase){
+    var blob = doc.output('blob');
+    triggerDownload(filenameBase + '.pdf', blob);
+  }
+  function exportTermoAutorizacaoPdf(colaborador){
+    if(!requireLibs(['pdf'])) return;
+    var emp = viewingEmpresaDados || {};
+    var c = colaborador || null;
+    var doc = new window.jspdf.jsPDF();
+    var pageW = doc.internal.pageSize.getWidth();
+    var margin = 14, maxW = pageW - margin*2, y = 20;
+
+    function centered(text, size, bold){
+      doc.setFontSize(size); doc.setFont(undefined, bold ? 'bold' : 'normal');
+      doc.text(text, pageW/2, y, {align:'center'});
+      y += size * 0.55;
+    }
+    function heading(text){
+      y += 4; doc.setFontSize(11); doc.setFont(undefined,'bold'); doc.setTextColor(209,85,27);
+      doc.text(text, margin, y); doc.setTextColor(20,20,20); y += 6;
+    }
+    function paragraph(text){
+      doc.setFontSize(10); doc.setFont(undefined,'normal');
+      var lines = doc.splitTextToSize(text, maxW);
+      doc.text(lines, margin, y, {align:'justify', maxWidth:maxW});
+      y += lines.length * 4.6 + 4;
+    }
+    function labelLine(label, value){
+      doc.setFontSize(10); doc.setFont(undefined,'bold');
+      doc.text(label + ':', margin, y);
+      doc.setFont(undefined,'normal');
+      var labelW = doc.getTextWidth(label + ': ');
+      var line = value ? String(value) : '';
+      doc.text(line, margin + labelW, y);
+      doc.setDrawColor(150,150,150);
+      doc.line(margin + labelW + (line?doc.getTextWidth(line)+2:0), y+0.8, pageW - margin, y+0.8);
+      y += 8;
+    }
+
+    centered('TERMO DE AUTORIZAÇÃO DE USO DE IMAGEM', 14, true);
+    y += 1;
+    centered('Comprovação fotográfica de entrega, troca e devolução de EPI', 10, false);
+    y += 4;
+
+    paragraph('Pelo presente termo, a empresa abaixo identificada, na qualidade de empregadora e responsável pelo fornecimento de Equipamentos de Proteção Individual (EPI), e o(a) colaborador(a) abaixo identificado(a), de comum acordo, firmam o presente Termo de Autorização de Uso de Imagem, nos termos a seguir.');
+
+    heading('IDENTIFICAÇÃO DA EMPRESA');
+    labelLine('Razão social', emp.nome);
+    labelLine('CNPJ', emp.cnpj);
+    labelLine('Endereço', [emp.endereco, emp.cidade, emp.estado].filter(Boolean).join(' - '));
+
+    heading('IDENTIFICAÇÃO DO(A) COLABORADOR(A)');
+    labelLine('Nome completo', c ? c.nome : '');
+    labelLine('CPF', '');
+    labelLine('Matrícula / Cargo', c ? [c.matricula, c.cargo].filter(Boolean).join(' / ') : '');
+    labelLine('Setor', c ? c.setor : '');
+
+    heading('1. OBJETO E FINALIDADE');
+    paragraph('O(A) colaborador(a) autoriza, de forma livre, informada e inequívoca, o registro de sua imagem por meio de fotografia, exclusivamente no momento da entrega, troca ou devolução de EPI, com a finalidade única de comprovar que o equipamento foi efetivamente entregue, trocado ou devolvido, servindo como registro documental da empresa para fins de segurança do trabalho, auditoria interna e cumprimento de obrigações legais relacionadas às Normas Regulamentadoras (NRs) do Ministério do Trabalho e Emprego.');
+
+    heading('2. LIMITES DO USO DA IMAGEM');
+    paragraph('As fotografias autorizadas por este termo serão utilizadas unicamente como comprovante interno de entrega/troca/devolução de EPI, não sendo utilizadas para fins publicitários, promocionais, comerciais ou de divulgação externa, salvo autorização específica e por escrito do(a) colaborador(a) para essa outra finalidade.');
+
+    heading('3. ARMAZENAMENTO E PROTEÇÃO DE DADOS (LGPD)');
+    paragraph('As imagens serão armazenadas em ambiente digital protegido, de acesso restrito aos responsáveis pela gestão de EPI da empresa, pelo prazo necessário ao cumprimento da finalidade descrita neste termo e das obrigações legais aplicáveis, em conformidade com a Lei nº 13.709/2018 (LGPD). O(A) colaborador(a) poderá, a qualquer momento, solicitar informações sobre o tratamento de sua imagem ou requerer a exclusão dos registros, observadas as obrigações legais de guarda de documentos.');
+
+    heading('4. VOLUNTARIEDADE');
+    paragraph('O(A) colaborador(a) declara estar ciente de que este registro fotográfico é parte do processo de controle de entrega de EPI da empresa, servindo como comprovante em substituição à assinatura física ou digital, e concorda com os termos aqui descritos.');
+
+    if(y > 230){ doc.addPage(); y = 20; }
+    heading('REGISTRO DA AUTORIZAÇÃO');
+    if(c && c.termoAssinado){
+      paragraph('Autorização confirmada e registrada eletronicamente no sistema "Registro EPI por Foto" em ' + fmtDateTime(c.termoAssinadoEm) + ', dispensando assinatura física ou digital, nos termos descritos acima.');
+    } else {
+      paragraph('Autorização ainda não registrada no sistema para este(a) colaborador(a). Para registrar, marque a opção correspondente no cadastro do colaborador ou na tela de entrega de EPI.');
+    }
+    y += 6;
+    doc.setFontSize(8); doc.setTextColor(120,120,120);
+    doc.text('Documento gerado automaticamente a partir dos dados cadastrados no sistema — não requer assinatura.', margin, y);
+    doc.setTextColor(20,20,20);
+
+    var fname = c ? ('termo-autorizacao-' + String(c.nome||'colaborador').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')) : 'termo-autorizacao-uso-imagem';
+    savePdf(doc, fname);
+  }
+  function exportColaboradoresPdf(){
+    if(!requireLibs(['pdf'])) return;
+    var doc = new window.jspdf.jsPDF();
+    pdfHeader(doc, 'Relatório de Colaboradores');
+    doc.autoTable({ startY:30,
+      head:[['Frente','Nome','Matrícula','Cargo','Setor','Status']],
+      body: ordenarPorFrente(colaboradores.filter(function(c){ return colabNaFrente(c, frenteAtiva || ''); }))
+        .map(function(c){ return [frenteLabel(c), c.nome||'—', c.matricula||'—', c.cargo||'—', c.setor||'—', c.ativo!==false?'Ativo':'Inativo']; }),
+      styles:{fontSize:9}, headStyles:{fillColor:[209,85,27], textColor:255} });
+    savePdf(doc, 'relatorio-colaboradores');
+  }
+  function exportMateriaisPdf(){
+    if(!requireLibs(['pdf'])) return;
+    var doc = new window.jspdf.jsPDF();
+    pdfHeader(doc, 'Relatório de Materiais');
+    doc.autoTable({ startY:30,
+      head:[['Nome','Categoria','CA','Validade','Tamanho','Estoque']],
+      body: materiais.map(function(m){ return [m.nome||'—', m.categoria||'—', m.ca||'—', m.validadeCa?fmtDate(m.validadeCa):'—', m.tamanho||'—', m.estoque||0]; }),
+      styles:{fontSize:9}, headStyles:{fillColor:[209,85,27], textColor:255} });
+    savePdf(doc, 'relatorio-materiais');
+  }
+  function pdfTipoLabel(mv){
+    if(mv.tipo === 'compra') return 'Entrada (compra)';
+    if(mv.tipo === 'devolucao') return 'Devolução';
+    if(mv.tipo === 'entrega') return mv.motivo === 'perda' ? 'Entrega (perda)' : 'Entrega (uso)';
+    if(mv.tipo === 'entrada') return 'Devolução';
+    if(mv.tipo === 'saida') return 'Entrega';
+    return mv.tipo || '—';
+  }
+  function exportHistoricoPdf(filtered, state){
+    if(!requireLibs(['pdf'])) return;
+    var doc = new window.jspdf.jsPDF();
+    pdfHeader(doc, 'Relatório de Movimentações');
+    doc.autoTable({ startY:30,
+      head:[['Data','Tipo','Frente','Colaborador / Fornecedor','Material','Qtd.']],
+      body: filtered.map(function(mv){ return [fmtDateTime(mv.criadoEm), pdfTipoLabel(mv), mv.colaboradorId ? (frenteDaMov(mv) || SEM_FRENTE) : '—', mv.colaboradorNome || mv.fornecedor || '—', mv.materialNome||'—', mv.quantidade||1]; }),
+      styles:{fontSize:8}, headStyles:{fillColor:[209,85,27], textColor:255} });
+    savePdf(doc, 'relatorio-movimentacoes');
+  }
+  function exportPainelPdf(ativos, movHoje, vencendo, estoqueBaixo, perdas){
+    if(!requireLibs(['pdf'])) return;
+    var doc = new window.jspdf.jsPDF();
+    pdfHeader(doc, 'Relatório Geral — Painel');
+    doc.setFontSize(10); doc.setTextColor(20,20,20);
+    doc.text('Colaboradores ativos: ' + ativos, 14, 34);
+    doc.text('Materiais cadastrados: ' + materiais.length, 14, 40);
+    doc.text('Movimentações hoje: ' + movHoje, 14, 46);
+    var y = 56;
+    doc.setFontSize(11); doc.text('Alertas de validade (CA)', 14, y);
+    doc.autoTable({ startY:y+4,
+      head:[['Material','CA','Validade']],
+      body: vencendo.length ? vencendo.map(function(m){ return [m.nome, m.ca||'—', fmtDate(m.validadeCa)]; }) : [['—','—','—']],
+      styles:{fontSize:9}, headStyles:{fillColor:[209,85,27], textColor:255} });
+    var y2 = doc.lastAutoTable.finalY + 10;
+    doc.setFontSize(11); doc.text('Estoque baixo (≤ 5 un.)', 14, y2);
+    doc.autoTable({ startY:y2+4,
+      head:[['Material','Tamanho','Estoque']],
+      body: estoqueBaixo.length ? estoqueBaixo.map(function(m){ return [m.nome, m.tamanho||'—', m.estoque||0]; }) : [['—','—','—']],
+      styles:{fontSize:9}, headStyles:{fillColor:[209,85,27], textColor:255} });
+    var y3 = doc.lastAutoTable.finalY + 10;
+    doc.setFontSize(11); doc.text('Perdas registradas', 14, y3);
+    doc.autoTable({ startY:y3+4,
+      head:[['Data','Colaborador','Material','Descrição']],
+      body: (perdas&&perdas.length) ? perdas.map(function(mv){ return [fmtDate(mv.criadoEm), mv.colaboradorNome||'—', mv.materialNome||'—', mv.motivoPerdaDescricao||'—']; }) : [['—','—','—','—']],
+      styles:{fontSize:9}, headStyles:{fillColor:[209,85,27], textColor:255} });
+    savePdf(doc, 'relatorio-painel');
+  }
+
+  // ---------- dashboard charts ----------
+  function initCharts(){
+    if(typeof Chart === 'undefined') return;
+    if(typeof ChartDataLabels !== 'undefined' && Chart.registry && !Chart.registry.plugins.get('datalabels')){
+      Chart.register(ChartDataLabels);
+    }
+    var canvasTipo = document.getElementById('chart-tipo');
+    var canvasMaterial = document.getElementById('chart-material');
+    if(!canvasTipo || !canvasMaterial) return;
+
+    var countSaida = movimentacoes.filter(function(m){ return m.tipo === 'entrega' || m.tipo === 'saida'; }).length;
+    var countEntrada = movimentacoes.filter(function(m){ return m.tipo === 'compra' || m.tipo === 'devolucao' || m.tipo === 'entrada'; }).length;
+
+    var byMaterial = {};
+    movimentacoes.forEach(function(m){
+      var k = m.materialNome || '—';
+      byMaterial[k] = (byMaterial[k] || 0) + 1;
+    });
+    var entries = Object.keys(byMaterial).map(function(k){ return [k, byMaterial[k]]; })
+      .sort(function(a,b){ return b[1] - a[1]; });
+    var top = entries.slice(0,5);
+    var outros = entries.slice(5).reduce(function(s,e){ return s + e[1]; }, 0);
+    var matLabels = top.map(function(e){ return e[0]; });
+    var matData = top.map(function(e){ return e[1]; });
+    if(outros > 0){ matLabels.push('Outros'); matData.push(outros); }
+
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+      (document.documentElement.getAttribute('data-theme') !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var textColor = isDark ? '#EDEFEA' : '#16221D';
+
+    if(chartTipo){ chartTipo.destroy(); chartTipo = null; }
+    if(chartMaterial){ chartMaterial.destroy(); chartMaterial = null; }
+
+    if(countSaida === 0 && countEntrada === 0 && !top.length){
+      canvasTipo.parentNode.innerHTML = '<p class="hint" style="padding:12px 0">Sem movimentações ainda.</p>';
+      return;
+    }
+
+    chartTipo = new Chart(canvasTipo.getContext('2d'), {
+      type: 'pie',
+      data: { labels:['Saídas','Entradas'], datasets:[{ data:[countSaida, countEntrada], backgroundColor:['#D1551B','#2E7D4F'] }] },
+      options: { maintainAspectRatio:false,
+        plugins:{
+          legend:{ labels:{ color:textColor } },
+          title:{ display:true, text:'Entradas x Saídas', color:textColor },
+          datalabels:{
+            color:'#fff',
+            font:{ weight:'bold', size:13 },
+            formatter: function(value){ return value > 0 ? value : ''; }
+          }
+        } }
+    });
+    chartMaterial = new Chart(canvasMaterial.getContext('2d'), {
+      type: 'bar',
+      data: { labels:matLabels, datasets:[{ label:'Movimentações', data:matData, backgroundColor:'#D1551B' }] },
+      options: { maintainAspectRatio:false,
+        plugins:{
+          legend:{ display:false },
+          title:{ display:true, text:'Mais movimentados', color:textColor },
+          datalabels:{
+            color:textColor,
+            anchor:'end',
+            align:'top',
+            font:{ weight:'bold', size:13 },
+            formatter: function(value){ return value > 0 ? value : ''; }
+          }
+        },
+        scales:{ x:{ ticks:{ color:textColor } }, y:{ ticks:{ color:textColor }, beginAtZero:true } } }
+    });
+  }
+
+  // ---------- photo capture (shared by all photo fields) ----------
+  // Photos are compressed in the browser and stored as base64 JPEG data URLs
+  // directly on the Firestore document (no separate file storage needed).
+  function compressImageToDataUrl(file, maxDim, quality){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(ev){
+        var img = new Image();
+        img.onload = function(){
+          var w = img.width, h = img.height;
+          var scale = Math.min(1, maxDim / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = cw; canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, cw, ch);
+          try{
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          }catch(err){ reject(err); }
+        };
+        img.onerror = function(){ reject(new Error('imagem inválida')); };
+        img.src = ev.target.result;
+      };
+      reader.onerror = function(){ reject(reader.error || new Error('erro de leitura')); };
+      reader.readAsDataURL(file);
+    });
+  }
+  function photoFieldHtml(key, url){
+    var thumb = url ? '<img class="photo-thumb" id="thumb-'+key+'" src="'+url+'" alt="">' : '<div class="photo-thumb empty" id="thumb-'+key+'">sem foto</div>';
+    return '<div class="photo-field" data-photo-key="'+key+'">' + thumb +
+      '<button type="button" class="btn btn-sm" data-shoot="'+key+'">Tirar foto (celular)</button>' +
+      '<button type="button" class="btn btn-sm" data-webcam="'+key+'">Usar câmera do computador</button>' +
+      (url ? '<button type="button" class="btn btn-ghost btn-sm" data-clear-photo="'+key+'">Remover</button>' : '') +
+    '</div>';
+  }
+  function draftKeys(key){
+    var map = {
+      colab: ['colabFoto','colabFotoUrl'],
+      mat: ['matFoto','matFotoUrl'],
+      movcolab: ['movColabFoto','movColabFotoUrl'],
+      movmat: ['movMatFoto','movMatFotoUrl'],
+      entmat: ['entMatFoto','entMatFotoUrl']
+    };
+    return map[key];
+  }
+  function bindPhotoField(key){
+    var scope = document.querySelector('[data-photo-key="'+key+'"]');
+    if(!scope) return;
+    scope.querySelector('[data-shoot]').addEventListener('click', function(){ startCapture(key); });
+    var webcamBtn = scope.querySelector('[data-webcam]');
+    if(webcamBtn) webcamBtn.addEventListener('click', function(){ openWebcam(key); });
+    var clearBtn = scope.querySelector('[data-clear-photo]');
+    if(clearBtn) clearBtn.addEventListener('click', function(){
+      var k = draftKeys(key);
+      draft[k[0]] = null; draft[k[1]] = null;
+      rerenderCurrentTab();
+    });
+  }
+  function savePhotoFromBlob(key, blob){
+    var k = draftKeys(key);
+    var localUrl = URL.createObjectURL(blob);
+    draft[k[1]] = localUrl; // optimistic preview while compressing
+    rerenderCurrentTab();
+    toast('Processando foto…');
+    compressImageToDataUrl(blob, 1000, 0.6).then(function(dataUrl){
+      draft[k[0]] = dataUrl;
+      draft[k[1]] = dataUrl;
+      rerenderCurrentTab();
+      toast('Foto anexada.');
+    }).catch(function(){
+      toast('Não foi possível processar a foto.');
+    });
+  }
+  // ---------- webcam do computador ----------
+  var webcamModal = document.getElementById('webcam-modal');
+  var webcamVideo = document.getElementById('webcam-video');
+  var webcamError = document.getElementById('webcam-error');
+  var webcamStream = null;
+  var webcamTargetKey = null;
+  function openWebcam(key){
+    webcamTargetKey = key;
+    webcamError.textContent = '';
+    webcamModal.hidden = false;
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      webcamError.textContent = 'Este navegador/computador não permite acessar a câmera por aqui. Use o botão "Tirar foto (celular)" ou anexe um arquivo de imagem.';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false}).then(function(stream){
+      webcamStream = stream;
+      webcamVideo.srcObject = stream;
+    }).catch(function(err){
+      webcamError.textContent = 'Não foi possível abrir a câmera (' + (err && err.name || 'erro') + '). Verifique a permissão de câmera do navegador.';
+    });
+  }
+  function closeWebcam(){
+    if(webcamStream){
+      webcamStream.getTracks().forEach(function(t){ t.stop(); });
+      webcamStream = null;
+    }
+    webcamVideo.srcObject = null;
+    webcamModal.hidden = true;
+    webcamTargetKey = null;
+  }
+  document.getElementById('webcam-cancel').addEventListener('click', closeWebcam);
+  document.getElementById('webcam-snap').addEventListener('click', function(){
+    if(!webcamStream || !webcamVideo.videoWidth){
+      webcamError.textContent = 'A câmera ainda não está pronta. Aguarde um instante e tente de novo.';
+      return;
+    }
+    var canvas = document.createElement('canvas');
+    canvas.width = webcamVideo.videoWidth;
+    canvas.height = webcamVideo.videoHeight;
+    canvas.getContext('2d').drawImage(webcamVideo, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(function(blob){
+      var key = webcamTargetKey;
+      closeWebcam();
+      if(blob && key) savePhotoFromBlob(key, blob);
+    }, 'image/jpeg', 0.85);
+  });
+  var cameraInput = document.getElementById('camera-input');
+  function startCapture(key){
+    pendingPhotoTarget = key;
+    cameraInput.value = '';
+    cameraInput.click();
+  }
+  cameraInput.addEventListener('change', function(){
+    var file = cameraInput.files && cameraInput.files[0];
+    var key = pendingPhotoTarget;
+    pendingPhotoTarget = null;
+    if(!file || !key) return;
+    var k = draftKeys(key);
+    var localUrl = URL.createObjectURL(file);
+    draft[k[1]] = localUrl; // optimistic preview while compressing
+    rerenderCurrentTab();
+    toast('Processando foto…');
+    compressImageToDataUrl(file, 1000, 0.6).then(function(dataUrl){
+      draft[k[0]] = dataUrl;
+      draft[k[1]] = dataUrl;
+      rerenderCurrentTab();
+      toast('Foto anexada.');
+    }).catch(function(){
+      draft[k[0]] = null; draft[k[1]] = null;
+      toast('Não foi possível processar a foto.');
+      rerenderCurrentTab();
+    });
+  });
+  function rerenderCurrentTab(){
+    if(activeTab === 'colaboradores') renderColaboradores();
+    else if(activeTab === 'materiais') renderMateriais();
+    else if(activeTab === 'movimentacao') renderMovimentacao();
+  }
+
+  // ---------- delete-with-confirm ----------
+  function handleConfirmDelete(e, selector, attr, actionFn, successMsg){
+    var btn = e.target.closest(selector);
+    if(!btn) return;
+    if(!btn.classList.contains('confirming')){
+      btn.classList.add('confirming');
+      btn.textContent = 'Confirmar exclusão?';
+      setTimeout(function(){
+        if(btn && btn.classList.contains('confirming')){
+          btn.classList.remove('confirming');
+          btn.textContent = 'Excluir';
+        }
+      }, 4000);
+      return;
+    }
+    if(!requireDb()) return;
+    var id = btn.getAttribute(attr);
+    actionFn(id).then(function(){ toast(successMsg); }).catch(function(err){ toast('Falha: '+(err&&err.code||'erro')); });
+  }
+
+  function requireDb(){
+    if(!db){ toast('Não foi possível conectar ao banco de dados ainda. Tente novamente em instantes.'); return false; }
+    return true;
+  }
+  function disableForm(f, state){
+    Array.prototype.forEach.call(f.querySelectorAll('button[type="submit"]'), function(b){ b.disabled = state; });
+  }
+
+  // ---------- install as app ----------
+  var deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    var btn = document.getElementById('btn-install');
+    if(btn) btn.hidden = false;
+  });
+  var installBtn = document.getElementById('btn-install');
+  if(installBtn){
+    installBtn.addEventListener('click', function(){
+      installBtn.hidden = true;
+      if(deferredInstallPrompt){
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function(){ deferredInstallPrompt = null; });
+      }
+    });
+  }
+  window.addEventListener('appinstalled', function(){
+    var btn = document.getElementById('btn-install');
+    if(btn) btn.hidden = true;
+  });
+
+  boot();
+  updateOfflineBanner();
+})();
+</script>
+
+<script>
+  // register service worker for offline app-shell caching
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(err){
+        console.warn('Falha ao registrar service worker', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>
