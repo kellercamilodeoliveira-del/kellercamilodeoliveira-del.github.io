@@ -110,3 +110,11 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Teste: https://kellercamilodeoliveira-del.github.io/apps/registro-epi-teste/ (pasta `apps/registro-epi-teste/`, MESMO banco Firebase do oficial — o que registrar no teste vale de verdade).
 - Versão de dez/2026: abas Painel · Materiais · Equipe + uma aba por frente. Frentes da GERS: Multibio / Lacan, Suzano, Bracell (padrão em `ABAS_PADRAO_GERS`; cada empresa pode trocar em Equipe → Frentes, salvo em `empresas/<id>.frentesAbas`).
 - sw.js do teste usa `PREFIXO='epi-foto-teste-'` e só apaga caches com esse prefixo (o site tem outros apps no mesmo domínio).
+
+## Quadro de Tarefas (produto Keller IA, multiequipe)
+- App: https://kellercamilodeoliveira-del.github.io/apps/tarefas/ (arquivo único `apps/tarefas/index.html`). Primeira equipe: a do Thiago.
+- Firebase `escritorio-c3acb`, coleções `tq_equipes/{equipe}` (nome, status ativo|teste|bloqueado, fimTeste), `tq_equipes/{equipe}/tarefas/{id}` e `tq_usuarios/{uid}` ({nome, email, wa, equipeId, papel:'membro', ativo}).
+- Administrador = mesma regra `pontoMaster()` do Ponto. Painel do administrador: criar equipe, Liberar / Teste 7 dias / Bloquear a equipe, liberar o login de cada pessoa (nome, e-mail, senha), bloquear/liberar uma pessoa, mandar troca de senha, abrir o quadro de qualquer equipe.
+- Tarefa: título, responsável (pessoa da equipe), prazo, status (A fazer / Em andamento / Concluído), progresso, Andamento (registro com data, hora e quem fez), Lembretes (data e hora; vencidos aparecem no topo) e Comentários.
+- Regras: `apps/tarefas/firestore.rules` (colar no Firebase depois do bloco "fim Fichas de Serviço"; só o Keller publica).
+- Publicar: subir `APP_VERSAO` (index.html), `VERSAO` (sw.js) e `version.json` com o mesmo valor (t1, t2…). O app aberto se atualiza sozinho.
