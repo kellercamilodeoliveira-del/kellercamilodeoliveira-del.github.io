@@ -113,8 +113,11 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 
 ## Quadro de Tarefas (produto Keller IA, multiequipe)
 - App: https://kellercamilodeoliveira-del.github.io/apps/tarefas/ (arquivo único `apps/tarefas/index.html`). Primeira equipe: a do Thiago.
-- Firebase `escritorio-c3acb`, coleções `tq_equipes/{equipe}` (nome, status ativo|teste|bloqueado, fimTeste), `tq_equipes/{equipe}/tarefas/{id}` e `tq_usuarios/{uid}` ({nome, email, wa, equipeId, papel:'membro', ativo}).
-- Administrador = mesma regra `pontoMaster()` do Ponto. Painel do administrador: criar equipe, Liberar / Teste 7 dias / Bloquear a equipe, liberar o login de cada pessoa (nome, e-mail, senha), bloquear/liberar uma pessoa, mandar troca de senha, abrir o quadro de qualquer equipe.
-- Tarefa: título, responsável (pessoa da equipe), prazo, status (A fazer / Em andamento / Concluído), progresso, Andamento (registro com data, hora e quem fez), Lembretes (data e hora; vencidos aparecem no topo) e Comentários.
-- Regras: `apps/tarefas/firestore.rules` (colar no Firebase depois do bloco "fim Fichas de Serviço"; só o Keller publica).
-- Publicar: subir `APP_VERSAO` (index.html), `VERSAO` (sw.js) e `version.json` com o mesmo valor (t1, t2…). O app aberto se atualiza sozinho.
+- NÃO tem regras próprias no Firebase: usa as coleções e regras das Fichas do MR Truck (`escritorio-c3acb`).
+  - Equipe = documento em `os_oficinas` com `tipo:'quadro'` e `membros:[{uid,nome,ativo}]`; status ativo|teste|bloqueado e fimTeste como as oficinas.
+  - Tarefas em `os_oficinas/{equipe}/tarefas/{id}`.
+  - Pessoa = `os_usuarios/{uid}` com `papel:'tarefas'`, `oficinaId` e `equipeId` = equipe. Pessoa bloqueada: `ativo:false` e `oficinaId:''` (as regras do MR Truck cortam o acesso).
+  - Os painéis do MR Truck (Fichas e Estoque) escondem os documentos com `tipo:'quadro'` da lista de oficinas.
+- Administrador = regra `pontoMaster()` (keller_camilo@hotmail.com ou kellercamilodeoliveira@gmail.com). Painel: criar equipe, Liberar / Teste 7 dias / Bloquear, liberar o login de cada pessoa, bloquear/liberar pessoa, mandar troca de senha, abrir o quadro de qualquer equipe.
+- Tarefa: título, responsável, prazo, status, progresso, Andamento (com data, hora e quem fez), Lembretes (vencidos no topo) e Comentários.
+- Publicar: subir `APP_VERSAO` (index.html), `VERSAO` (sw.js) e `version.json` com o mesmo valor (t2, t3…). O app aberto se atualiza sozinho.

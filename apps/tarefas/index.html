@@ -166,15 +166,18 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-top:12px}
 <script type="module">
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,inMemoryPersistence,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,memoryLocalCache,collection,doc,getDoc,setDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp,Timestamp,arrayUnion,query,where} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,memoryLocalCache,collection,doc,getDoc,setDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp,Timestamp,arrayUnion} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 /* ====== Firebase (mesmo projeto do Ponto e do MR Truck) ======
-   Administrador = mesma regra pontoMaster() das regras do Firebase:
-   se a conta consegue listar todas as equipes, ela é o administrador. */
+   Usa as MESMAS coleções e regras das Fichas do MR Truck (nenhuma regra nova no Firebase):
+   - equipe = documento em os_oficinas com tipo:'quadro' (lista de pessoas em membros:[{uid,nome,ativo}])
+   - tarefas = os_oficinas/{equipe}/tarefas/{id}
+   - pessoa  = os_usuarios/{uid} com papel:'tarefas', oficinaId = equipe (bloqueada: oficinaId '' e ativo:false)
+   Administrador = regra pontoMaster(): se a conta consegue listar os_oficinas, ela é o administrador. */
 const firebaseConfig={apiKey:'AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE',authDomain:'escritorio-c3acb.firebaseapp.com',projectId:'escritorio-c3acb',storageBucket:'escritorio-c3acb.firebasestorage.app',messagingSenderId:'752996396852',appId:'1:752996396852:web:13569631f01d301d5a3f61'};
 const DIAS_TESTE=7;
 const WA_SUPORTE='5514988324456';
-const APP_VERSAO='t1';
+const APP_VERSAO='t2';
 const BANCO_LOCAL_OK=await new Promise(res=>{let feito=false;const fim=v=>{if(!feito){feito=true;res(v);}};
   setTimeout(()=>fim(false),1500);
   try{const r=indexedDB.open('kia-teste-banco');r.onsuccess=()=>{try{r.result.close();}catch(_){}fim(true);};r.onerror=()=>fim(false);}catch(e){fim(false);}});
@@ -221,7 +224,7 @@ const pend={};
 
 const nomeEu=()=>MODO==='admin'?'Keller (Keller IA)':(PERFIL&&PERFIL.nome)||(USER&&USER.email)||'';
 const tar=id=>TAREFAS.find(t=>t.id===id);
-const refT=id=>doc(fs,'tq_equipes',EQ,'tarefas',id);
+const refT=id=>doc(fs,'os_oficinas',EQ,'tarefas',id);
 const nomeResp=t=>{const m=MEMBROS.find(x=>x.id===t.resp);return m?m.nome:(t.respNome||'');};
 const atras=t=>t.prazo&&t.col!=='done'&&t.prazo<hoje();
 function resumo(ts){const now=agora(),r={todo:0,doing:0,done:0,late:0,lemv:0};
@@ -235,23 +238,24 @@ onAuthStateChanged(auth,async u=>{
   if(!u){tela='login';render();return;}
   tela='carregando';render();
   try{
-    const p=await getDoc(doc(fs,'tq_usuarios',u.uid));
+    const p=await getDoc(doc(fs,'os_usuarios',u.uid));
     if(p.exists()){PERFIL={id:p.id,...p.data()};MODO='membro';
-      if(PERFIL.ativo===false){tela='bloqueado';render();return;}
-      abrirQuadro(PERFIL.equipeId);return;}
+      if(PERFIL.papel!=='tarefas'){tela='semCadastro';render();return;}
+      if(PERFIL.ativo===false||!PERFIL.oficinaId){tela='bloqueado';render();return;}
+      abrirQuadro(PERFIL.oficinaId);return;}
   }catch(e){if(!negado(e)){tela='erro';erroMsg=erroTxt(e);render();return;}}
   abrirAdmin();
 });
 function abrirAdmin(){
   pararAdm();
-  unsubAdm.push(onSnapshot(collection(fs,'tq_equipes'),s=>{
+  unsubAdm.push(onSnapshot(collection(fs,'os_oficinas'),s=>{
     MODO='admin';
-    EQUIPES=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
-    EQUIPES.forEach(e=>{if(!subsResumo[e.id])subsResumo[e.id]=onSnapshot(collection(fs,'tq_equipes',e.id,'tarefas'),ss=>{RESUMO[e.id]=resumo(ss.docs.map(d=>d.data()));if(tela==='admin')render();},()=>{});});
+    EQUIPES=s.docs.map(d=>({id:d.id,...d.data()})).filter(e=>e.tipo==='quadro').sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+    EQUIPES.forEach(e=>{if(!subsResumo[e.id])subsResumo[e.id]=onSnapshot(collection(fs,'os_oficinas',e.id,'tarefas'),ss=>{RESUMO[e.id]=resumo(ss.docs.map(d=>d.data()));if(tela==='admin')render();},()=>{});});
     if(tela==='carregando'||tela==='admin'){tela='admin';render();}
   },e=>{MODO=null;if(negado(e))tela='semCadastro';else{tela='erro';erroMsg=erroTxt(e);}render();}));
-  unsubAdm.push(onSnapshot(collection(fs,'tq_usuarios'),s=>{
-    PESSOAS=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+  unsubAdm.push(onSnapshot(collection(fs,'os_usuarios'),s=>{
+    PESSOAS=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.papel==='tarefas').sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
     if(tela==='admin')render();if(ovTipo==='pessoas'&&!novaPessoa)renderPessoas();
   },()=>{}));
 }
@@ -260,23 +264,21 @@ function abrirQuadro(id){
   let okE=false,okT=false;
   const pronto=()=>{if(okE&&okT&&tela==='carregando'){tela=(MODO==='membro'&&!liberada(EQDOC))?'bloqueado':'quadro';render();}};
   const erro=e=>{if(negado(e)&&MODO==='membro')tela='bloqueado';else{tela='erro';erroMsg=erroTxt(e);}render();};
-  unsubs.push(onSnapshot(doc(fs,'tq_equipes',id),s=>{
+  unsubs.push(onSnapshot(doc(fs,'os_oficinas',id),s=>{
     EQDOC=s.exists()?s.data():null;okE=true;
+    MEMBROS=((EQDOC&&EQDOC.membros)||[]).filter(m=>m.ativo!==false).map(m=>({id:m.uid,nome:m.nome})).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+    if(MODO==='membro'&&EQDOC&&EQDOC.tipo!=='quadro'){tela='semCadastro';render();return;}
     if(tela==='carregando')return pronto();
     if(MODO==='membro'){const lib=liberada(EQDOC);if(!lib&&tela==='quadro'){fecharOv(true);tela='bloqueado';render();return;}if(lib&&tela==='bloqueado'){tela='quadro';render();return;}}
     if(tela==='quadro')render();
   },erro));
-  unsubs.push(onSnapshot(collection(fs,'tq_equipes',id,'tarefas'),s=>{
+  unsubs.push(onSnapshot(collection(fs,'os_oficinas',id,'tarefas'),s=>{
     TAREFAS=s.docs.map(d=>({id:d.id,...d.data()}));
     // o que está sendo digitado agora vale mais que o que veio da nuvem
     Object.values(pend).forEach(p=>{const t=tar(p.id);if(t)Object.assign(t,p.d);});
     okT=true;if(tela==='carregando')return pronto();
     if(tela==='quadro'){parteQuadro();atualizaModal();}
   },erro));
-  unsubs.push(onSnapshot(query(collection(fs,'tq_usuarios'),where('equipeId','==',id)),s=>{
-    MEMBROS=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m.ativo!==false).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
-    if(tela==='quadro')parteQuadro();
-  },()=>{}));
 }
 
 /* ====== telas ====== */
@@ -461,7 +463,7 @@ async function criarEquipe(f){
   const nome=String(new FormData(f).get('nome')||'').trim(),status=String(new FormData(f).get('status'));
   if(!nome)return;const b=$('#fBtn');b.disabled=true;b.textContent='Criando…';
   const id=(nomeKey(nome).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'equipe')+'-'+Math.random().toString(36).slice(2,6);
-  try{await setDoc(doc(fs,'tq_equipes',id),{nome,status,fimTeste:Timestamp.fromDate(new Date(Date.now()+DIAS_TESTE*864e5)),criadoEm:serverTimestamp()});
+  try{await setDoc(doc(fs,'os_oficinas',id),{tipo:'quadro',membros:[],nome,status,fimTeste:Timestamp.fromDate(new Date(Date.now()+DIAS_TESTE*864e5)),criadoEm:serverTimestamp()});
     toast('Equipe criada');abrirPessoas(id);}
   catch(e){$('#fErr').innerHTML=`<div class="err">${esc(erroTxt(e))}</div>`;b.disabled=false;b.textContent='Criar equipe';}
 }
@@ -494,7 +496,8 @@ async function criarPessoa(f){
   try{
     app2=initializeApp(firebaseConfig,'cad'+Date.now());const a2=getAuth(app2);
     const cr=await createUserWithEmailAndPassword(a2,email,senha);const novoUid=cr.user.uid;await signOut(a2);
-    await setDoc(doc(fs,'tq_usuarios',novoUid),{nome,email,wa,equipeId:ovEq,papel:'membro',ativo:true,criadoEm:serverTimestamp()});
+    await setDoc(doc(fs,'os_usuarios',novoUid),{nome,email,wa,oficinaId:ovEq,equipeId:ovEq,papel:'tarefas',ativo:true,criadoEm:serverTimestamp()});
+    await updateDoc(doc(fs,'os_oficinas',ovEq),{membros:arrayUnion({uid:novoUid,nome,ativo:true})});
     novaPessoa={nome,email,senha};renderPessoas();
     if(wa){const a=ov.querySelector('a.wa');if(a)a.href='https://wa.me/'+(wa.length<=11?'55'+wa:wa)+'?text='+encodeURIComponent(ov.firstElementChild.dataset.txt);}
   }catch(e){err(erroTxt(e));b.disabled=false;b.textContent='Liberar acesso';}
@@ -527,9 +530,12 @@ document.addEventListener('click',e=>{
   if(a==='maisPessoa'){novaPessoa=null;return renderPessoas();}
   if(a==='copiarAcesso'){const t=ov.firstElementChild.dataset.txt||'';navigator.clipboard.writeText(t).then(()=>toast('Copiado')).catch(()=>toast('Não deu para copiar; selecione o texto'));return;}
   if(a==='stEq'){const s=b.dataset.s,up={status:s};if(s==='teste')up.fimTeste=Timestamp.fromDate(new Date(Date.now()+DIAS_TESTE*864e5));
-    updateDoc(doc(fs,'tq_equipes',b.dataset.id),up).then(()=>toast(s==='ativo'?'Equipe liberada':s==='teste'?'Teste de '+DIAS_TESTE+' dias':'Equipe bloqueada')).catch(falhou);return;}
+    updateDoc(doc(fs,'os_oficinas',b.dataset.id),up).then(()=>toast(s==='ativo'?'Equipe liberada':s==='teste'?'Teste de '+DIAS_TESTE+' dias':'Equipe bloqueada')).catch(falhou);return;}
   if(a==='pesAtivo'){const p=PESSOAS.find(x=>x.id===b.dataset.uid);if(!p)return;const ativo=p.ativo===false;
-    updateDoc(doc(fs,'tq_usuarios',p.id),{ativo}).then(()=>toast(ativo?p.nome+' liberado':p.nome+' bloqueado')).catch(falhou);return;}
+    const eq=EQUIPES.find(x=>x.id===p.equipeId);
+    const membros=((eq&&eq.membros)||[]).map(m=>m.uid===p.id?{...m,ativo}:m);
+    Promise.all([updateDoc(doc(fs,'os_usuarios',p.id),{ativo,oficinaId:ativo?p.equipeId:''}),eq?updateDoc(doc(fs,'os_oficinas',eq.id),{membros}):null])
+      .then(()=>toast(ativo?p.nome+' liberado':p.nome+' bloqueado')).catch(falhou);return;}
   if(a==='pesSenha'){sendPasswordResetEmail(auth,b.dataset.email).then(()=>toast('E-mail de troca de senha enviado')).catch(falhou);return;}
   if(a==='instalar'){if(promptInstalar){promptInstalar.prompt();promptInstalar=null;b.remove();}return;}
 });
