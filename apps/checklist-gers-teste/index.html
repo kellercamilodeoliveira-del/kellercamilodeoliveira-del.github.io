@@ -923,7 +923,20 @@ document.addEventListener('input',()=>agendarRasc());
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lSenha'){const b=document.querySelector('[data-act=entrar]');b&&b.click()}});
 
 // ---------- APP DE CELULAR: offline, instalação e status da rede ----------
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+// Atualização automática: o app confere se há versão nova ao abrir, ao voltar para a tela e a cada 30 min,
+// e recarrega sozinho sem perder o que está sendo preenchido (o rascunho fica salvo no aparelho).
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ let reg=null,temNova=false,recarregando=false;
+ const salvarJa=()=>{try{clearTimeout(timerRasc);if(usuario)store.set('rascunhos:'+usuario.uid,JSON.parse(JSON.stringify(rascunhos)))}catch(e){}};
+ const recarregar=()=>{if(recarregando)return;recarregando=true;salvarJa();setTimeout(()=>location.reload(),400)};
+ const podeAgora=()=>document.hidden||tela!=='app'||ESPECIAIS.includes(aba);
+ const conferir=()=>{if(reg&&navigator.onLine)reg.update().catch(()=>{})};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!navigator.serviceWorker.controller)return;temNova=true;if(podeAgora())recarregar();else toast('Versão nova do app pronta. Ela entra quando você salvar ou voltar ao início.')});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(temNova)recarregar();else conferir()}else if(temNova)recarregar()});
+ document.addEventListener('click',()=>{if(temNova&&podeAgora())setTimeout(()=>{if(podeAgora())recarregar()},300)});
+ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{reg=r;conferir()}).catch(()=>{}));
+ setInterval(conferir,30*60*1000);
+}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 function rede(){const on=navigator.onLine,el=$('#rede');el.textContent=on?'Online':'Offline';el.classList.toggle('off',!on)}
 addEventListener('online',rede);addEventListener('offline',rede);

@@ -1,6 +1,6 @@
 // Service worker: guarda o app no celular para funcionar sem internet
 const PREFIXO='gers-teste-';
-const VERSAO=PREFIXO+'v9';
+const VERSAO=PREFIXO+'v10';
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 const LOCAIS=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png','./icons/apple-touch-icon.png'];
@@ -24,7 +24,7 @@ self.addEventListener('activate',e=>{
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;
   if(req.mode==='navigate'){
-    e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(VERSAO).then(c=>c.put('./index.html',cp));return r}).catch(()=>caches.match('./index.html')));
+    e.respondWith(fetch(req,{cache:'no-store'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(VERSAO).then(c=>c.put('./index.html',cp))}return r.ok?r:caches.match('./index.html').then(h=>h||r)}).catch(()=>caches.match('./index.html')));
     return;
   }
   if(!guardavel(req.url))return; // conexões do Firebase passam direto
