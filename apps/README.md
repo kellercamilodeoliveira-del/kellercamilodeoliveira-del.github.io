@@ -121,3 +121,9 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Administrador = regra `pontoMaster()` (keller_camilo@hotmail.com ou kellercamilodeoliveira@gmail.com). Painel: criar equipe, Liberar / Teste 7 dias / Bloquear, liberar o login de cada pessoa, bloquear/liberar pessoa, mandar troca de senha, abrir o quadro de qualquer equipe.
 - Tarefa: título, responsável, prazo, status, progresso, Andamento (com data, hora e quem fez), Lembretes (vencidos no topo) e Comentários.
 - Publicar: subir `APP_VERSAO` (index.html), `VERSAO` (sw.js) e `version.json` com o mesmo valor (t2, t3…). O app aberto se atualiza sozinho.
+
+## Votação por Link (produto Keller IA)
+- App: https://kellercamilodeoliveira-del.github.io/apps/votacao/ (arquivo único `apps/votacao/index.html`). Sem login: quem cria recebe o link de votar e o link do painel (`?v=<id>&k=<chave>`); quem vota usa só `?v=<id>`.
+- Dados: Firebase `escritorio-c3acb`, coleção `config` (já liberada para leitura e escrita pública, a mesma que o motor usa), documentos `votacao-<id>`. Campos: `tipo:'votacao'`, `pergunta`, `descricao`, `opcoes` (lista), contadores `v0`, `v1`… e `total` (somados com increment), `aberta`, `resultado` ('sempre' | 'fim'), `adminHash` (sha256 da chave do painel), `criado`. Nenhuma regra nova no Firebase.
+- Um voto por aparelho (localStorage `votou-<id>`). Serve para enquetes e decisões do dia a dia; NÃO é votação oficial/secreta com identificação do eleitor.
+- Painel: resultado ao vivo (atualiza a cada 3 s), copiar link, mandar no WhatsApp, QR Code, encerrar/reabrir, resultado no WhatsApp. "Minhas votações" fica no aparelho de quem criou (localStorage `votacoes-keller-v1`).

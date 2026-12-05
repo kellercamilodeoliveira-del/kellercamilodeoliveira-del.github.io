@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votação por Link · Keller IA</title>
+<meta name="description" content="Crie uma votação, mande o link e acompanhe o resultado ao vivo.">
+<meta name="theme-color" content="#3730A3">
+<link rel="icon" href="../../favicon.png">
+<meta property="og:title" content="Votação por Link">
+<meta property="og:description" content="Toque no link e deixe o seu voto.">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+  :root { --tinta:#1E1B4B; --texto:#475069; --fundo:#F5F5FA; --card:#FFFFFF; --borda:#DCDDEA; --cor:#3730A3; --cor2:#4F46E5; --claro:#EEF0FF; --ok:#047857; --okc:#E7F6EF; --erro:#B42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--fundo); color:var(--texto); font-size:17px; line-height:1.45; }
+  header { background:var(--tinta); color:#fff; padding:16px 20px; display:flex; align-items:center; gap:12px; }
+  header .logo { width:36px; height:36px; border-radius:10px; background:var(--cor2); display:grid; place-items:center; font-weight:800; font-size:20px; }
+  header h1 { font-size:19px; margin:0; font-weight:700; }
+  header a { color:#C7CBFF; margin-left:auto; font-size:15px; text-decoration:none; }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  .card { background:var(--card); border:1px solid var(--borda); border-radius:16px; padding:20px; margin-bottom:16px; }
+  h2 { color:var(--tinta); font-size:24px; margin:0 0 6px; line-height:1.25; }
+  h3 { color:var(--tinta); font-size:18px; margin:0 0 10px; }
+  .sub { margin:0 0 16px; }
+  label { display:block; font-weight:600; color:var(--tinta); margin:14px 0 6px; }
+  input[type=text], textarea { width:100%; padding:13px 14px; font-size:17px; border:1.5px solid var(--borda); border-radius:12px; font-family:inherit; color:var(--tinta); background:#fff; }
+  input[type=text]:focus, textarea:focus { outline:none; border-color:var(--cor2); box-shadow:0 0 0 3px var(--claro); }
+  textarea { min-height:70px; resize:vertical; }
+  .opc-linha { display:flex; gap:8px; margin-bottom:8px; }
+  .opc-linha input { flex:1; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:12px; padding:14px 18px; font-size:17px; font-weight:700; cursor:pointer; font-family:inherit; text-decoration:none; }
+  .btn-p { background:var(--cor); color:#fff; width:100%; }
+  .btn-p:disabled { background:#A5A8C8; cursor:default; }
+  .btn-s { background:var(--claro); color:var(--cor); }
+  .btn-w { background:#128C4A; color:#fff; }
+  .btn-x { background:#fff; color:var(--erro); border:1.5px solid var(--borda); padding:10px 14px; }
+  .linha-btn { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .linha-btn .btn { flex:1 1 180px; }
+  .chk { display:flex; gap:10px; align-items:flex-start; margin-top:14px; font-weight:400; color:var(--texto); }
+  .chk input { width:22px; height:22px; margin-top:1px; accent-color:var(--cor); }
+  .voto-opc { display:flex; align-items:center; gap:14px; width:100%; text-align:left; background:#fff; border:2px solid var(--borda); border-radius:14px; padding:16px; margin-bottom:10px; font-size:18px; color:var(--tinta); font-family:inherit; cursor:pointer; }
+  .voto-opc .bola { width:26px; height:26px; border-radius:50%; border:2px solid var(--borda); flex:none; display:grid; place-items:center; }
+  .voto-opc.sel { border-color:var(--cor2); background:var(--claro); }
+  .voto-opc.sel .bola { border-color:var(--cor2); background:var(--cor2); }
+  .voto-opc.sel .bola::after { content:""; width:10px; height:10px; border-radius:50%; background:#fff; }
+  .res { margin-bottom:14px; }
+  .res-top { display:flex; justify-content:space-between; gap:12px; color:var(--tinta); font-weight:600; margin-bottom:6px; }
+  .res-top span:last-child { white-space:nowrap; }
+  .barra { height:14px; background:#ECEDF5; border-radius:8px; overflow:hidden; }
+  .barra div { height:100%; background:var(--cor2); border-radius:8px; transition:width .5s; }
+  .res.lider .barra div { background:var(--ok); }
+  .selo { display:inline-block; font-size:13px; font-weight:700; padding:3px 9px; border-radius:20px; background:var(--okc); color:var(--ok); margin-left:6px; vertical-align:middle; }
+  .selo.fechada { background:#FDECEC; color:var(--erro); }
+  .total { font-size:15px; margin-top:4px; }
+  .aviso { background:var(--okc); color:var(--ok); border-radius:12px; padding:14px 16px; font-weight:600; margin-bottom:16px; }
+  .aviso.erro { background:#FDECEC; color:var(--erro); }
+  .link-box { display:flex; gap:8px; align-items:center; background:var(--claro); border-radius:12px; padding:10px 12px; word-break:break-all; font-size:15px; color:var(--tinta); }
+  #qr { text-align:center; margin-top:12px; }
+  #qr svg { width:220px; height:220px; }
+  .minha { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-top:1px solid var(--borda); }
+  .minha:first-of-type { border-top:none; }
+  .minha a { color:var(--tinta); font-weight:600; text-decoration:none; }
+  .minha small { display:block; color:var(--texto); font-weight:400; }
+  .vazio { color:var(--texto); font-size:15px; }
+  footer { text-align:center; font-size:14px; padding:8px 16px 28px; }
+  footer a { color:var(--cor); }
+  .carregando { text-align:center; padding:40px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✓</div>
+  <h1>Votação por Link</h1>
+  <a href="./" id="lnkNova">+ Nova votação</a>
+</header>
+<main id="app"><div class="carregando">Carregando…</div></main>
+<footer>Feito pela <a href="https://kellercamilodeoliveira-del.github.io/" target="_blank" rel="noopener">Keller IA</a> · sistemas e apps com IA</footer>
+
+<script>
+// Votação por Link — Keller IA
+// Dados no Firestore (projeto escritorio-c3acb), coleção "config", documentos "votacao-<id>".
+// Cada opção tem um contador (v0, v1, …) somado de forma atômica (increment), então votos ao mesmo tempo não se perdem.
+// Um voto por aparelho (localStorage). Não é votação oficial/secreta com identificação de eleitor.
+const PROJETO = 'escritorio-c3acb';
+const CHAVE_API = 'AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE';
+const RAIZ = 'projects/' + PROJETO + '/databases/(default)/documents';
+const BASE = 'https://firestore.googleapis.com/v1/' + RAIZ;
+const LOCAL_MINHAS = 'votacoes-keller-v1';
+const MAX_OPCOES = 12;
+
+const app = document.getElementById('app');
+const params = new URLSearchParams(location.search);
+const ID = (params.get('v') || '').replace(/[^a-z0-9]/g, '');
+const CHAVE = params.get('k') || '';
+let atualizador = null;
+
+// ---------- utilidades ----------
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function aleatorio(n) { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; const b = crypto.getRandomValues(new Uint8Array(n)); return Array.from(b, x => a[x % a.length]).join(''); }
+async function sha256(t) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join(''); }
+function linkVoto(id) { return location.origin + location.pathname + '?v=' + id; }
+function linkAdmin(id, k) { return linkVoto(id) + '&k=' + k; }
+function lerMinhas() { try { return JSON.parse(localStorage.getItem(LOCAL_MINHAS)) || []; } catch (e) { return []; } }
+function salvarMinhas(l) { try { localStorage.setItem(LOCAL_MINHAS, JSON.stringify(l)); } catch (e) {} }
+function jaVotou(id) { try { return localStorage.getItem('votou-' + id); } catch (e) { return null; } }
+function marcarVoto(id, i) { try { localStorage.setItem('votou-' + id, String(i)); } catch (e) {} }
+function dataBR(iso) { try { return new Date(iso).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric' }); } catch (e) { return ''; } }
+function pararAtualizacao() { if (atualizador) { clearInterval(atualizador); atualizador = null; } }
+
+// ---------- Firestore (REST) ----------
+function valorJs(v) {
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return parseInt(v.integerValue, 10);
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(valorJs);
+  return null;
+}
+function valorFs(v) {
+  if (typeof v === 'string') return { stringValue: v };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return { integerValue: String(Math.round(v)) };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(valorFs) } };
+  return { nullValue: null };
+}
+async function lerVotacao(id) {
+  const r = await fetch(BASE + '/config/votacao-' + id + '?key=' + CHAVE_API, { cache: 'no-store' });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('falha ' + r.status);
+  const d = await r.json(); const o = {};
+  for (const k in (d.fields || {})) o[k] = valorJs(d.fields[k]);
+  if (o.tipo !== 'votacao') return null;
+  return o;
+}
+async function commit(writes) {
+  const r = await fetch('https://firestore.googleapis.com/v1/' + RAIZ + ':commit?key=' + CHAVE_API, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes })
+  });
+  if (!r.ok) throw new Error('falha ' + r.status);
+  return r.json();
+}
+function nomeDoc(id) { return RAIZ + '/config/votacao-' + id; }
+
+// ---------- criar ----------
+function telaCriar() {
+  pararAtualizacao();
+  document.title = 'Nova votação · Votação por Link';
+  const minhas = lerMinhas();
+  app.innerHTML = `
+    <div class="card">
+      <h2>Criar uma votação</h2>
+      <p class="sub">Escreva a pergunta e as opções. Depois é só mandar o link: a pessoa toca, escolhe e vota, sem cadastro e sem senha.</p>
+      <label for="perg">Pergunta</label>
+      <input type="text" id="perg" maxlength="200" placeholder="Ex.: Qual o melhor dia para a reunião?">
+      <label for="desc">Explicação (opcional)</label>
+      <textarea id="desc" maxlength="600" placeholder="Algum detalhe para quem vai votar"></textarea>
+      <label>Opções</label>
+      <div id="opcs"></div>
+      <button class="btn btn-s" id="addOpc" type="button">+ Adicionar opção</button>
+      <label class="chk"><input type="checkbox" id="mostrar" checked> Quem votar já vê o resultado parcial. Desmarcado: o resultado só aparece para todos quando você encerrar a votação.</label>
+      <div style="margin-top:20px"><button class="btn btn-p" id="criar" type="button">Criar votação e gerar link</button></div>
+      <div id="msgCriar"></div>
+    </div>
+    <div class="card">
+      <h3>Minhas votações</h3>
+      ${minhas.length ? minhas.slice().reverse().map(m => `
+        <div class="minha"><a href="${esc(linkAdmin(m.id, m.k))}">${esc(m.pergunta)}<small>Criada em ${esc(dataBR(m.criado))}</small></a>
+        <a class="btn btn-s" href="${esc(linkAdmin(m.id, m.k))}" style="padding:10px 14px">Abrir</a></div>`).join('')
+        : '<p class="vazio">As votações que você criar neste aparelho aparecem aqui.</p>'}
+    </div>`;
+  const box = document.getElementById('opcs');
+  function addOpc(v) {
+    if (box.children.length >= MAX_OPCOES) return;
+    const d = document.createElement('div'); d.className = 'opc-linha';
+    d.innerHTML = `<input type="text" maxlength="120" placeholder="Opção ${box.children.length + 1}" value="${esc(v || '')}"><button class="btn btn-x" type="button" aria-label="Tirar opção">Tirar</button>`;
+    d.querySelector('button').onclick = () => { if (box.children.length > 2) d.remove(); };
+    box.appendChild(d);
+  }
+  addOpc(); addOpc(); addOpc();
+  document.getElementById('addOpc').onclick = () => addOpc();
+  document.getElementById('criar').onclick = criar;
+}
+
+async function criar() {
+  const msg = document.getElementById('msgCriar');
+  const pergunta = document.getElementById('perg').value.trim();
+  const descricao = document.getElementById('desc').value.trim();
+  const opcoes = Array.from(document.querySelectorAll('#opcs input')).map(i => i.value.trim()).filter(Boolean);
+  const mostrar = document.getElementById('mostrar').checked;
+  if (!pergunta) { msg.innerHTML = '<div class="aviso erro" style="margin-top:14px">Escreva a pergunta.</div>'; return; }
+  if (opcoes.length < 2) { msg.innerHTML = '<div class="aviso erro" style="margin-top:14px">Coloque pelo menos 2 opções.</div>'; return; }
+  const btn = document.getElementById('criar'); btn.disabled = true; btn.textContent = 'Criando…';
+  const id = aleatorio(10), k = aleatorio(24);
+  const criado = new Date().toISOString();
+  const campos = { tipo: 'votacao', pergunta, descricao, opcoes, aberta: true, resultado: mostrar ? 'sempre' : 'fim', adminHash: await sha256(k), criado, total: 0 };
+  opcoes.forEach((_, i) => campos['v' + i] = 0);
+  const fields = {}; for (const c in campos) fields[c] = valorFs(campos[c]);
+  try {
+    await commit([{ update: { name: nomeDoc(id), fields }, currentDocument: { exists: false } }]);
+    const l = lerMinhas(); l.push({ id, k, pergunta, criado }); salvarMinhas(l);
+    history.pushState(null, '', '?v=' + id + '&k=' + k);
+    telaAdmin(id, k, true);
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Criar votação e gerar link';
+    msg.innerHTML = '<div class="aviso erro" style="margin-top:14px">Não consegui criar agora. Confira a internet e tente de novo.</div>';
+  }
+}
+
+// ---------- resultado ----------
+function htmlResultado(v, destaqueMeu) {
+  const tot = v.total || 0;
+  const votos = v.opcoes.map((_, i) => v['v' + i] || 0);
+  const max = Math.max(...votos);
+  return v.opcoes.map((o, i) => {
+    const n = votos[i]; const p = tot ? Math.round(n * 1000 / tot) / 10 : 0;
+    const lider = tot > 0 && n === max;
+    return `<div class="res${lider ? ' lider' : ''}">
+      <div class="res-top"><span>${esc(o)}${lider ? '<span class="selo">Mais votada</span>' : ''}${destaqueMeu === i ? ' <span class="selo" style="background:var(--claro);color:var(--cor)">Seu voto</span>' : ''}</span><span>${n} · ${String(p).replace('.', ',')}%</span></div>
+      <div class="barra"><div style="width:${p}%"></div></div></div>`;
+  }).join('') + `<p class="total">Total: <b>${tot}</b> ${tot === 1 ? 'voto' : 'votos'}</p>`;
+}
+function textoResultado(v) {
+  const tot = v.total || 0;
+  let t = '*' + v.pergunta + '*\n';
+  v.opcoes.forEach((o, i) => { const n = v['v' + i] || 0; const p = tot ? Math.round(n * 100 / tot) : 0; t += '• ' + o + ': ' + n + ' (' + p + '%)\n'; });
+  return t + 'Total: ' + tot + ' votos' + (v.aberta ? ' (parcial)' : ' (votação encerrada)');
+}
+
+// ---------- votar ----------
+async function telaVotar(id) {
+  pararAtualizacao();
+  let v;
+  try { v = await lerVotacao(id); } catch (e) { app.innerHTML = '<div class="aviso erro">Não consegui abrir a votação. Confira a internet e toque para tentar de novo.</div><button class="btn btn-p" onclick="location.reload()">Tentar de novo</button>'; return; }
+  if (!v) { app.innerHTML = '<div class="card"><h2>Votação não encontrada</h2><p class="sub">O link pode estar incompleto. Peça o link de novo para quem mandou.</p></div>'; return; }
+  document.title = v.pergunta + ' · Votação';
+  const meu = jaVotou(id);
+  const podeVer = v.resultado === 'sempre' || !v.aberta;
+  const topo = `<h2>${esc(v.pergunta)} ${v.aberta ? '' : '<span class="selo fechada">Encerrada</span>'}</h2>${v.descricao ? `<p class="sub">${esc(v.descricao).replace(/\n/g, '<br>')}</p>` : ''}`;
+
+  if (meu !== null || !v.aberta) {
+    const quadro = () => `<div class="card">${topo}
+      ${meu !== null ? '<div class="aviso">✓ Seu voto foi registrado. Obrigado!</div>' : '<div class="aviso erro">Esta votação já foi encerrada.</div>'}
+      ${podeVer ? '<h3>Resultado' + (v.aberta ? ' parcial (atualiza sozinho)' : ' final') + '</h3>' + htmlResultado(v, meu !== null ? parseInt(meu, 10) : null)
+        : '<p class="sub">O resultado aparece aqui quando a votação for encerrada.</p>'}</div>`;
+    app.innerHTML = quadro();
+    atualizador = setInterval(async () => {
+      try { const n = await lerVotacao(id); if (n) { const mudouStatus = n.aberta !== v.aberta; v = n; if (mudouStatus) return telaVotar(id); app.innerHTML = quadro(); } } catch (e) {}
+    }, 5000);
+    return;
+  }
+
+  let escolha = null;
+  app.innerHTML = `<div class="card">${topo}
+    <p class="sub">Toque na sua opção e confirme.</p>
+    <div id="lista">${v.opcoes.map((o, i) => `<button class="voto-opc" type="button" data-i="${i}"><span class="bola"></span><span>${esc(o)}</span></button>`).join('')}</div>
+    <div style="margin-top:8px"><button class="btn btn-p" id="votar" disabled type="button">Confirmar voto</button></div>
+    <div id="msgVoto"></div></div>`;
+  document.querySelectorAll('.voto-opc').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.voto-opc').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel'); escolha = parseInt(b.dataset.i, 10);
+    document.getElementById('votar').disabled = false;
+  });
+  document.getElementById('votar').onclick = async () => {
+    if (escolha === null) return;
+    const btn = document.getElementById('votar'); btn.disabled = true; btn.textContent = 'Enviando voto…';
+    try {
+      const atual = await lerVotacao(id);
+      if (!atual || !atual.aberta) return telaVotar(id);
+      await commit([{ transform: { document: nomeDoc(id), fieldTransforms: [
+        { fieldPath: 'v' + escolha, increment: { integerValue: '1' } },
+        { fieldPath: 'total', increment: { integerValue: '1' } } ] }, currentDocument: { exists: true } }]);
+      marcarVoto(id, escolha);
+      telaVotar(id);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Confirmar voto';
+      document.getElementById('msgVoto').innerHTML = '<div class="aviso erro" style="margin-top:14px">O voto não foi enviado. Confira a internet e toque em Confirmar de novo.</div>';
+    }
+  };
+}
+
+// ---------- painel de quem criou ----------
+async function telaAdmin(id, k, recemCriada) {
+  pararAtualizacao();
+  let v;
+  try { v = await lerVotacao(id); } catch (e) { app.innerHTML = '<div class="aviso erro">Não consegui abrir. Confira a internet.</div><button class="btn btn-p" onclick="location.reload()">Tentar de novo</button>'; return; }
+  if (!v) { app.innerHTML = '<div class="card"><h2>Votação não encontrada</h2></div>'; return; }
+  if (await sha256(k) !== v.adminHash) return telaVotar(id);
+  const l = lerMinhas(); if (!l.some(m => m.id === id)) { l.push({ id, k, pergunta: v.pergunta, criado: v.criado }); salvarMinhas(l); }
+  document.title = 'Painel · ' + v.pergunta;
+  const lv = linkVoto(id);
+  const msgWhats = 'Vote aqui: *' + v.pergunta + '*\n' + lv;
+
+  app.innerHTML = `
+    ${recemCriada ? '<div class="aviso">✓ Votação criada! Agora mande o link para as pessoas.</div>' : ''}
+    <div class="card">
+      <h3>Link para votar</h3>
+      <div class="link-box"><span id="lv">${esc(lv)}</span></div>
+      <div class="linha-btn">
+        <button class="btn btn-s" id="copiar" type="button">Copiar link</button>
+        <a class="btn btn-w" href="https://wa.me/?text=${encodeURIComponent(msgWhats)}" target="_blank" rel="noopener">Mandar no WhatsApp</a>
+      </div>
+      <div class="linha-btn"><button class="btn btn-s" id="verQr" type="button">Mostrar QR Code</button></div>
+      <div id="qr"></div>
+    </div>
+    <div class="card">
+      <h2 id="tit"></h2>
+      <div id="res"></div>
+      <div class="linha-btn">
+        <button class="btn btn-s" id="status" type="button"></button>
+        <a class="btn btn-w" id="zapRes" target="_blank" rel="noopener">Resultado no WhatsApp</a>
+      </div>
+      <p class="total" style="margin-top:14px">Este painel atualiza sozinho. Guarde este endereço: só quem tem ele consegue encerrar a votação.</p>
+    </div>`;
+
+  function pintar() {
+    document.getElementById('tit').innerHTML = esc(v.pergunta) + (v.aberta ? ' <span class="selo">Aberta</span>' : ' <span class="selo fechada">Encerrada</span>');
+    document.getElementById('res').innerHTML = htmlResultado(v, null);
+    document.getElementById('status').textContent = v.aberta ? 'Encerrar votação' : 'Reabrir votação';
+    document.getElementById('zapRes').href = 'https://wa.me/?text=' + encodeURIComponent(textoResultado(v));
+  }
+  pintar();
+
+  document.getElementById('copiar').onclick = async () => {
+    const b = document.getElementById('copiar');
+    try { await navigator.clipboard.writeText(lv); } catch (e) { const r = document.createRange(); r.selectNode(document.getElementById('lv')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
+    b.textContent = '✓ Link copiado'; setTimeout(() => b.textContent = 'Copiar link', 2000);
+  };
+  document.getElementById('verQr').onclick = () => {
+    const box = document.getElementById('qr');
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    if (typeof qrcode !== 'function') { box.innerHTML = '<p class="vazio">Não consegui gerar o QR Code agora.</p>'; return; }
+    const q = qrcode(0, 'M'); q.addData(lv); q.make();
+    box.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }) + '<p class="vazio">Mostre na tela ou imprima: a pessoa aponta a câmera e vota.</p>';
+  };
+  document.getElementById('status').onclick = async () => {
+    const b = document.getElementById('status'); b.disabled = true;
+    const novo = !v.aberta;
+    if (!novo || confirm('Reabrir a votação? As pessoas poderão votar de novo.')) {
+      if (novo || confirm('Encerrar a votação? Ninguém mais consegue votar e o resultado final aparece para todos.')) {
+        try {
+          await commit([{ update: { name: nomeDoc(id), fields: { aberta: { booleanValue: novo } } }, updateMask: { fieldPaths: ['aberta'] }, currentDocument: { exists: true } }]);
+          v.aberta = novo; pintar();
+        } catch (e) { alert('Não consegui mudar agora. Confira a internet.'); }
+      }
+    }
+    b.disabled = false;
+  };
+  atualizador = setInterval(async () => { try { const n = await lerVotacao(id); if (n) { v = n; pintar(); } } catch (e) {} }, 3000);
+}
+
+// ---------- início ----------
+window.addEventListener('popstate', () => location.reload());
+if (!ID) telaCriar();
+else if (CHAVE) telaAdmin(ID, CHAVE, false);
+else { document.getElementById('lnkNova').style.display = 'none'; telaVotar(ID); }
+</script>
+</body>
+</html>
