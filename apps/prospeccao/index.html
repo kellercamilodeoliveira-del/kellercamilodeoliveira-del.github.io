@@ -138,6 +138,12 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <button class="k hot" data-v="novos" aria-pressed="false"><div class="top"><span>Novas da busca</span><span class="ic" style="background:var(--y)">!</span></div><b id="kNovo">–</b><small style="background:#3a2f17;color:var(--y)">últimos 7 dias</small></button>
   </section>
 
+  <section class="card" id="melhores">
+    <h2>🔥 Melhores chances de fechar agora</h2>
+    <p class="addr" style="margin:0 0 4px">As 5 empresas da lista com mais sinais de negócio: nota, WhatsApp do dono, Instagram ativo, prioridade e se entrou agora. Comece por elas. O botão <b>Mandar questionário</b> abre o WhatsApp com 5 perguntas prontas sobre a maior dor da empresa: você só confere e envia.</p>
+    <div class="list" id="top" style="margin-top:8px"></div>
+  </section>
+
   <section class="card" id="painel">
     <h2>Painel da busca automática</h2>
     <div class="pills" style="margin-bottom:12px"><div class="pill"><i></i> Ligada · seg a sáb às 7h41</div><div class="pill">Próxima: <b id="pNext">–</b></div><div class="pill">Última: <b id="pLast">–</b></div></div>
@@ -284,6 +290,20 @@ function renderTop(){
   $("#title").textContent=F.v==="feitos"?"Empresas já contatadas":F.f?FR[F.f][0]+" · para contatar":"Empresas para contatar";
   $("#state").textContent=leads.filter(l=>!done(l)).length+" para contatar · "+(USER?USER.email:"");
 }
+/* Quanto mais sinais de negócio, mais alto: nota, WhatsApp de celular, Instagram, prioridade, nova, grande com telefone */
+function score(l){const wk=weekAgo();return ({A:40,B:20,C:0})[nota(l)]+(waNum(l)?15:0)+(igH(l)?10:0)+(l.p===1?6:0)+(l.ad&&l.ad>=wk?4:0)+(porte(l)==="grande"&&dig(l.t)?3:0)+(dig(l.t)||waNum(l)?2:0)}
+/* Questionário de diagnóstico: 5 perguntas sobre a maior dor, por frente e porte */
+const QZ={
+  oficina:["Hoje como vocês registram o serviço de cada caminhão (a OS)? Papel, planilha ou sistema?","Quando o caminhão volta, vocês conseguem ver rápido o que já foi feito nele (histórico pela placa)?","Já faltou peça na hora do serviço, ou compraram uma peça que já tinha no estoque?","Mais ou menos quantos caminhões passam pela oficina por mês?","Se você pudesse resolver UMA coisa amanhã na oficina, qual seria?"],
+  logistica:["Quantos caminhões ou veículos tem na frota hoje?","O checklist do caminhão antes de sair é feito como? Papel, WhatsApp ou não é feito?","Vocês sabem quanto cada placa gasta de diesel por mês (km por litro)?","Já teve caminhão parado por manutenção que dava para prever (pneu, óleo, revisão)?","Se você pudesse resolver UMA coisa amanhã na frota, qual seria?"],
+  estoque:["Hoje como vocês sabem o que tem no estoque? Caderno, planilha, sistema ou de cabeça?","Já faltou produto bem na hora que o cliente pediu?","Já compraram algo que ainda tinha guardado no estoque?","Mais ou menos quantos itens diferentes vocês têm em estoque?","Se você pudesse resolver UMA coisa amanhã no estoque, qual seria?"],
+  grande:["No último inventário, qual foi a diferença entre o sistema e o físico?","O que ainda roda em papel ou planilha no almoxarifado ou na frota (checklist, EPI, ferramental, requisição)?","Quantos itens (ou veículos) vocês controlam?","Quem cobra esse número de vocês: diretoria, auditoria ou cliente?","Topariam um piloto de 30 dias em uma área, sem trocar o sistema da empresa, medindo antes e depois?"]};
+function questionario(l){
+  const g=porte(l)==="grande",ps=g?QZ.grande:(QZ[l.f]||QZ.estoque);
+  const ola=g?`Olá! Aqui é o Keller, de Areiópolis. Trabalhei 15 anos na logística e no almoxarifado da Embraer e hoje monto sistemas simples de almoxarifado e frota para empresas da região. Gostaria de falar com o supervisor de almoxarifado, logística ou manutenção da ${l.n}. Se for você, posso fazer 5 perguntas rápidas?`
+    :`Olá! Aqui é o Keller, de Areiópolis. Trabalhei 15 anos na logística e no almoxarifado da Embraer e hoje monto sistemas simples para empresas da região. Posso fazer 5 perguntas rápidas para entender o que mais dá dor de cabeça aí na ${l.n}? Pode responder curtinho, só com o número 🙂`;
+  return ola+"\n\n"+ps.map((p,i)=>(i+1)+". "+p).join("\n")+"\n\n"+(g?"Com as respostas eu mostro em 15 minutos como ficaria o piloto, sem compromisso.":"Com as respostas eu te mostro em 15 minutos, no seu celular, como ficaria. Sem compromisso.");
+}
 function card(l){
   const w=waNum(l),t=dig(l.t),fr=FR[l.f]||FR.logistica,wk=weekAgo(),s=STATUS[l.id]||{},ig=igH(l),nt=NT[nota(l)];
   const igBtn=ig?`<a class="btn ig" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">@${esc(ig)}</a><button class="btn ghost" data-dm>Chamei no direct</button>`
@@ -293,7 +313,7 @@ function card(l){
   const quando=s.ct?new Date(s.ct).toLocaleDateString("pt-BR"):"";
   const acts=done(l)
     ?`<span class="addr">${s.st==="descartado"?"Descartada":"Contatada"} em ${esc(quando)}${s.por?" por "+esc(s.por):""}</span><button class="btn ghost" data-undo>Voltar para a lista</button>`
-    :`${w?`<a class="btn wa" data-go href="https://wa.me/55${w}" target="_blank" rel="noopener">WhatsApp</a>`:""}${t?`<a class="btn call" data-go href="tel:+55${t}">Ligar</a>`:""}${igBtn}<a class="btn" href="${maps}" target="_blank" rel="noopener">Mapa</a><button class="btn ghost" data-drop>Descartar</button>`;
+    :`${w?`<a class="btn wa" data-go href="https://wa.me/55${w}" target="_blank" rel="noopener">WhatsApp</a><a class="btn wa" data-go href="https://wa.me/55${w}?text=${encodeURIComponent(questionario(l))}" target="_blank" rel="noopener">Mandar questionário</a>`:`<button class="btn ghost" data-qz>Copiar questionário</button>`}${t?`<a class="btn call" data-go href="tel:+55${t}">Ligar</a>`:""}${igBtn}<a class="btn" href="${maps}" target="_blank" rel="noopener">Mapa</a><button class="btn ghost" data-drop>Descartar</button>`;
   return `<article class="c ${l.p===1?"p1":""}" data-id="${esc(l.id)}">
    <div class="meta"><span class="tag ${nt[1]}">${nt[0]}</span><span class="tag ${fr[1]}">${fr[0]}</span><span class="tag">${esc(l.c)}</span>${l.ad&&l.ad>=wk?'<span class="tag nv">Nova</span>':""}${porte(l)==="grande"?'<span class="tag gr">Empresa grande</span>':""}${l.p===1?'<span class="tag hi">Prioridade alta</span>':""}</div>
    <h3>${esc(l.n)}</h3>
@@ -325,7 +345,11 @@ function renderPainel(){
   const ul=BUSCAS.length?BUSCAS[BUSCAS.length-1]:null,ud=ul?ul.data:([...CAT.map(l=>l.ad).filter(Boolean)].sort().pop()||"");
   $("#pLast").textContent=ud?(ud===iso(new Date())?"hoje":dm(ud))+(ul&&ul.hora?" "+ul.hora:"")+" · "+(ul?(+ul.novas||0):CAT.filter(l=>l.ad===ud).length)+" nova(s)":"–";
 }
-function render(){if(!OF)return;renderTop();renderPainel();const v=view();$("#list").innerHTML=v.map(card).join("");$("#empty").hidden=v.length>0}
+function renderMelhores(){
+  const t=F.v==="feitos"?[]:base().filter(l=>!done(l)).map(l=>[score(l),l]).sort((a,b)=>b[0]-a[0]||(b[1].ad||"").localeCompare(a[1].ad||"")).slice(0,5).map(x=>x[1]);
+  $("#melhores").hidden=!t.length;$("#top").innerHTML=t.map(card).join("");
+}
+function render(){if(!OF)return;renderTop();renderMelhores();renderPainel();const v=view();$("#list").innerHTML=v.map(card).join("");$("#empty").hidden=v.length>0}
 setInterval(()=>{if(!last)return;const s=Math.round((Date.now()-last)/1000);$("#ago").textContent=s<60?s+"s":Math.round(s/60)+"min"},1000);
 
 async function marca(id,st){
@@ -384,12 +408,14 @@ $("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-go]
 $("#nota").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;F.nt=b.dataset.nt;F.c="";for(const x of $("#nota").children)x.setAttribute("aria-pressed",x===b);render()});
 $("#cid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;F.c=b.dataset.c;render()});
 $("#q").addEventListener("input",e=>{F.q=e.target.value;render()});
-$("#list").addEventListener("click",e=>{
+const cliqueCard=async e=>{
   const c=e.target.closest(".c");if(!c)return;const id=c.dataset.id;
+  if(e.target.closest("[data-qz]")){const l=leads.find(x=>x.id===id);if(!l)return;try{await navigator.clipboard.writeText(questionario(l));toast("Questionário copiado")}catch(_){toast("Não consegui copiar")}return}
   if(e.target.closest("[data-go]")||e.target.closest("[data-dm]"))marca(id,"contatado");
   else if(e.target.closest("[data-drop]"))marca(id,"descartado");
   else if(e.target.closest("[data-undo]"))marca(id,"novo");
-});
+};
+$("#list").addEventListener("click",cliqueCard);$("#top").addEventListener("click",cliqueCard);
 $("#csv").addEventListener("click",async()=>{
   const rows=[["Empresa","Nota","Por que","Tipo","Cidade","Endereço","Telefone","WhatsApp","Instagram"]].concat(view().map(l=>[l.n,NT[nota(l)][0].replace("🔥 ",""),l.qm,(FR[l.f]||FR.logistica)[0],l.c,l.e,l.t,waNum(l),igH(l)?"@"+igH(l):""]));
   try{await navigator.clipboard.writeText(rows.map(r=>r.map(v=>String(v??"").replace(/[\t\n]/g," ")).join("\t")).join("\n"));toast("Lista copiada")}catch(err){toast("Não consegui copiar")}
