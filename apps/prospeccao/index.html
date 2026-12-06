@@ -145,7 +145,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 
   <section class="card" id="melhores">
     <h2>🔥 Melhores chances de fechar agora</h2>
-    <p class="addr" style="margin:0 0 4px">As 5 empresas da lista com mais sinais de negócio: nota, WhatsApp do dono, Instagram ativo, prioridade e se entrou agora. Comece por elas. O botão <b>Mandar questionário</b> abre o WhatsApp com 5 perguntas prontas sobre a maior dor da empresa: você só confere e envia. Para ligar, abra o <b>Roteiro SPIN</b> no cartão: perguntas de Situação, Problema, Implicação e Necessidade, terminando em marcar a reunião.</p>
+    <p class="addr" style="margin:0 0 4px">As 5 empresas da lista com mais sinais de negócio: nota, WhatsApp do dono, Instagram ativo, prioridade e se entrou agora. Comece por elas. Cada uma tem o <b>Roteiro SPIN feito para ela</b>, pelo perfil da empresa. O botão <b>Mandar questionário</b> abre o WhatsApp com 5 perguntas prontas sobre a maior dor da empresa: você só confere e envia. Para ligar, abra o <b>Roteiro SPIN</b> no cartão: perguntas de Situação, Problema, Implicação e Necessidade, terminando em marcar a reunião.</p>
     <div class="list" id="top" style="margin-top:8px"></div>
   </section>
 
@@ -316,9 +316,9 @@ const SPIN={
   estoque:{area:"o estoque",S:["Quantos itens diferentes vocês têm, mais ou menos?","Como sabem o que tem hoje: caderno, planilha, sistema ou de cabeça?","Quem faz as compras e como decide quanto comprar?"],P:["Já faltou produto na hora que o cliente pediu?","Já compraram algo que ainda tinha guardado?","O saldo da planilha ou do sistema bate com a prateleira?"],I:["Quantas vendas por mês vocês perdem por falta de produto?","Quanto dinheiro está parado em item que não gira?","Se o responsável sai de férias, alguém consegue tocar o estoque?"],N:["Ajudaria o celular avisar quando o item chegar no mínimo?","Que diferença faria ver o estoque de qualquer lugar, na hora?","Se eu deixar funcionando em poucos dias e você testar de graça, vale 15 minutos?"]},
   gEstoque:{area:"o almoxarifado",S:["Quantos itens e endereços tem o almoxarifado, e quantas pessoas operam?","Qual sistema vocês usam e o que ainda fica fora dele: papel ou planilha?","Como é feito o inventário: anual ou rotativo?"],P:["No último inventário, qual foi a diferença entre o sistema e o físico?","Já parou manutenção ou produção por item que o sistema dizia ter?","Ferramental, EPI e requisição ainda rodam no papel?"],I:["Quanto custou a última parada por falta de item?","Quanto a diretoria ou a auditoria cobra de acuracidade, e quanto vocês têm hoje?","Quanto tempo a equipe gasta procurando item ou recontando?"],N:["Ajudaria fazer inventário rotativo no celular, com endereço e foto, sem trocar o sistema da empresa?","Que diferença faria mostrar para a diretoria a acuracidade subindo em 30 dias?","Faria sentido um piloto de 30 dias em uma área, medindo antes e depois?"]},
   gLogistica:{area:"a frota",S:["Quantos veículos são próprios e quantos terceiros?","Como o checklist e o abastecimento chegam até vocês: papel, planilha ou sistema?","Quem cuida da manutenção preventiva da frota?"],P:["Checklist de papel se perde ou chega atrasado?","Já encontraram diferença de consumo de diesel que não souberam explicar?","Quanto da manutenção hoje é corretiva, depois que quebra?"],I:["Quanto custa um veículo parado numa operação de usina ou floresta?","Se o cliente ou a auditoria pedir a prova da inspeção de um veículo, vocês têm?","Quanto tempo o time gasta juntando papel para fechar o mês?"],N:["Ajudaria ter checklist com foto e abastecimento por placa no celular, sem trocar o sistema da empresa?","Que diferença faria ver o km por litro e as pendências de cada placa num painel?","Faria sentido um piloto de 30 dias com parte da frota, medindo antes e depois?"]}};
-const SPIN_EPI={S:["Como vocês controlam a entrega e o estoque de EPI hoje: papel, planilha ou sistema?","Como é feito o controle de vencimento do CA?"],P:["Já tiveram dificuldade em comprovar a entrega de um EPI numa fiscalização?","Já entregaram EPI com CA vencido sem perceber?"],I:["Se um fiscal aparecesse hoje, vocês teriam como provar a entrega de cada EPI?","Quanto custaria uma ação trabalhista por falta de comprovação?"],N:["Ajudaria registrar a entrega com foto no celular, com alerta de CA vencido e de estoque baixo?"]};
-function spinDe(l){const g=porte(l)==="grande";return g?(l.f==="logistica"?SPIN.gLogistica:SPIN.gEstoque):(SPIN[l.f]||SPIN.estoque)}
-const comEpi=l=>porte(l)==="grande"||l.f==="logistica";
+/* l.sp = perguntas feitas pela busca para o perfil desta empresa; sem l.sp, usa o roteiro geral da frente */
+const spOk=l=>l.sp&&["S","P","I","N"].every(k=>Array.isArray(l.sp[k])&&l.sp[k].length);
+function spinDe(l){const g=porte(l)==="grande",b=g?(l.f==="logistica"?SPIN.gLogistica:SPIN.gEstoque):(SPIN[l.f]||SPIN.estoque);return spOk(l)?{...b,S:l.sp.S.map(String),P:l.sp.P.map(String),I:l.sp.I.map(String),N:l.sp.N.map(String),proprio:true}:b}
 function spinTexto(l){
   const s=spinDe(l),g=porte(l)==="grande",L=(t,a)=>t+"\n"+a.map(x=>"• "+x).join("\n");
   const ab=g?`Bom dia! Falo com o supervisor de almoxarifado, logística ou manutenção da ${l.n}? Meu nome é Keller, de Areiópolis. Trabalhei 15 anos na logística e no almoxarifado da Embraer e hoje ajudo empresas da região a organizar ${s.area} sem trocar o sistema da empresa. Posso fazer 3 ou 4 perguntas rápidas?`
@@ -326,15 +326,13 @@ function spinTexto(l){
   const fe=g?`Pelo que você me contou, [repita a dor com as palavras dele]. Posso passar aí terça às 9h ou quinta às 14h para mostrar o piloto de 30 dias para você e quem mais decide? Qual fica melhor?`
     :`Pelo que você me contou, [repita a dor com as palavras dele]. Posso passar aí terça às 9h ou quinta às 14h e te mostrar em 15 minutos, no celular, como ficaria? Qual fica melhor?`;
   let t="ABERTURA\n"+ab+"\n\n"+L("S · SITUAÇÃO",s.S)+"\n\n"+L("P · PROBLEMA",s.P)+"\n\n"+L("I · IMPLICAÇÃO",s.I)+"\n\n"+L("N · NECESSIDADE",s.N);
-  if(comEpi(l))t+="\n\n"+L("SE TIVER EQUIPE DE CAMPO · EPI",[...SPIN_EPI.S,...SPIN_EPI.P,...SPIN_EPI.I,...SPIN_EPI.N]);
   return {ab,fe,txt:t+"\n\nFECHAMENTO (marcar reunião)\n"+fe};
 }
 function spinHtml(l){
   const s=spinDe(l),r=spinTexto(l),B=(c,t,a)=>`<div class="sp ${c}"><b>${t}</b>${a.map(esc).join("<br>")}</div>`;
-  return `<details class="spin"><summary>📞 Roteiro SPIN para ligar e marcar reunião</summary>
+  return `<details class="spin"><summary>📞 Roteiro SPIN ${s.proprio?"feito para esta empresa":"para ligar e marcar reunião"}</summary>
    <div class="sp"><b style="color:var(--mute)">Abertura</b>${esc(r.ab)}</div>
    ${B("sS","S · Situação: como é hoje",s.S)}${B("sP","P · Problema: onde dói",s.P)}${B("sI","I · Implicação: quanto custa",s.I)}${B("sN","N · Necessidade: ele diz o que quer",s.N)}
-   ${comEpi(l)?B("sE","Se tiver equipe de campo · EPI",[...SPIN_EPI.S,...SPIN_EPI.P,...SPIN_EPI.I,...SPIN_EPI.N]):""}
    <div class="x" style="margin-top:10px"><b>Fechamento:</b> ${esc(r.fe)}</div>
    <div class="dica">Use 1 ou 2 perguntas de cada letra, na ordem. Deixe a pessoa falar e anote a dor com as palavras dela. Na Necessidade, quem diz o benefício é ela, não você.</div>
    <div class="acts" style="margin-top:8px"><button class="btn ghost" data-spin>Copiar roteiro</button></div>
