@@ -57,7 +57,8 @@ input,select{font:16px Outfit,sans-serif;color:var(--ink);background:#0b0f16;bor
 .c.p1{border-color:#2f5d52}
 .meta{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:12px;padding:3px 9px;border-radius:999px;background:#1a2030;color:var(--mute);white-space:nowrap}
-.tag.of{color:var(--y)}.tag.lo{color:var(--b)}.tag.es{color:var(--p)}.tag.hi{background:#173a31;color:var(--g)}.tag.nv{background:#3a2f17;color:var(--y)}.tag.gr{background:#2a2140;color:var(--p)}.tag.qa{background:#3d1f14;color:#ffa070}.tag.qb{background:#2e2a16;color:var(--y)}.tag.qc{background:#1a2030;color:var(--mute)}
+.tag.of{color:var(--y)}.tag.lo{color:var(--b)}.tag.es{color:var(--p)}.tag.hi{background:#173a31;color:var(--g)}.tag.nv{background:#3a2f17;color:var(--y)}.tag.gr{background:#2a2140;color:var(--p)}.tag.qa{background:#3d1f14;color:#ffa070}.tag.qb{background:#2e2a16;color:var(--y)}.tag.qc{background:#1a2030;color:var(--mute)}.tag.au{background:#13303a;color:var(--b)}
+.auto{font-size:13px;color:var(--b);background:#13232c;border-radius:8px;padding:6px 10px;margin-top:8px}
 .c h3{font-size:20px}
 .phone{font-family:"JetBrains Mono",monospace;font-size:18px;letter-spacing:.3px}
 .addr{font-size:14px;color:var(--mute)}
@@ -151,7 +152,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 
   <section class="card" id="painel">
     <h2>Painel da busca automática</h2>
-    <div class="pills" style="margin-bottom:12px"><div class="pill"><i></i> Ligada · seg a sáb às 7h41</div><div class="pill">Próxima: <b id="pNext">–</b></div><div class="pill">Última: <b id="pLast">–</b></div></div>
+    <div class="pills" style="margin-bottom:12px"><div class="pill"><i></i> Ligada · seg a sáb às 7h41</div><div class="pill">Próxima: <b id="pNext">–</b></div><div class="pill">Última: <b id="pLast">–</b></div><div class="pill" id="pAutoP" hidden>📤 Envio automático: <b id="pAuto">–</b></div></div>
     <div class="pk">
       <div><b id="pSem">–</b><span>encontradas nos últimos 7 dias</span></div>
       <div><b id="pQ" style="color:#ff8a55">–</b><span>quentes nos últimos 7 dias</span></div>
@@ -262,12 +263,20 @@ const erroTxt=e=>{const c=(e&&e.code)||'';
 
 let CAT=[],EXTRA=[],STATUS={},OF=null,MODO=null,USER=null,last=0,unsubs=[],F={f:"",c:"",q:"",v:"fila",pt:"",nt:""};
 let leads=[],BUSCAS=[];
+/* Envio automático pelo motor do WhatsApp (só leitura; sem telefone) */
+const MOTOR="https://motor-whatsapp-keller-ia.onrender.com";
+let ENV={},FILA={},ENVR=null;
+const AUTO_ST=["enviado","respondeu","recusou"];
+const auto=l=>{const e=ENV[l.id];return e&&AUTO_ST.includes(e.status)&&e.enviadoEm?e:null};
+const autoCt=l=>{const e=auto(l);return e?e.enviadoEm:""};
+const dh=s=>{const d=new Date(s);return d.toLocaleDateString("pt-BR")+" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})};
 
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2200)}
 function tela(v,t,p){for(const id of ["vLogin","vMsg","vApp"])$("#"+id).hidden=id!==v;if(v==="vMsg"){$("#msgT").textContent=t||"";$("#msgP").textContent=p||"";$("#sair2").hidden=!USER}}
 function waNum(l){const w=dig(l.w);if(isCel(w))return w;const t=dig(l.t);return isCel(t)?t:""}
 const stOf=l=>(STATUS[l.id]&&STATUS[l.id].st)||"novo";
-const done=l=>stOf(l)!=="novo";
+const done=l=>stOf(l)!=="novo"||!!auto(l);
+const ctOf=l=>String((STATUS[l.id]||{}).ct||autoCt(l)||"");
 function junta(){leads=CAT.concat(EXTRA)}
 const porte=l=>l.pt==="grande"?"grande":"pequena";
 const nota=l=>["A","B","C"].includes(l.q)?l.q:"B";
@@ -279,13 +288,13 @@ function view(){
   return base().filter(l=>{
     if(F.v==="feitos"){if(!done(l))return false}else{if(done(l))return false;if(F.v==="wa"&&!waNum(l))return false;if(F.v==="novos"&&!(l.ad&&l.ad>=wk))return false}
     return (!F.c||l.c===F.c)&&(!q||[l.n,l.e,l.c,l.x,l.qm,l.ig].join(" ").toLowerCase().includes(q));
-  }).sort(F.v==="feitos"?(a,b)=>String((STATUS[b.id]||{}).ct||"").localeCompare(String((STATUS[a.id]||{}).ct||"")):(a,b)=>nota(a).localeCompare(nota(b))||(b.ad||"").localeCompare(a.ad||"")||(a.p||2)-(b.p||2)||a.c.localeCompare(b.c)||a.n.localeCompare(b.n));
+  }).sort(F.v==="feitos"?(a,b)=>ctOf(b).localeCompare(ctOf(a)):(a,b)=>nota(a).localeCompare(nota(b))||(b.ad||"").localeCompare(a.ad||"")||(a.p||2)-(b.p||2)||a.c.localeCompare(b.c)||a.n.localeCompare(b.n));
 }
 function renderTop(){
   const b=base(),fila=b.filter(l=>!done(l)),wk=weekAgo(),hj=iso(new Date());
   $("#kFila").textContent=fila.length;$("#kFilaS").textContent=fila.filter(l=>nota(l)==="A").length+" quentes";
   const wa=fila.filter(waNum).length;$("#kWa").textContent=wa;$("#kWaS").textContent=Math.round(wa/(fila.length||1)*100)+"% da lista";
-  const feitos=b.filter(done);$("#kFeito").textContent=feitos.length;$("#kFeitoS").textContent=feitos.filter(l=>String((STATUS[l.id]||{}).ct||"").startsWith(hj)).length+" hoje";
+  const feitos=b.filter(done);$("#kFeito").textContent=feitos.length;$("#kFeitoS").textContent=feitos.filter(l=>[String((STATUS[l.id]||{}).ct||""),autoCt(l)?iso(new Date(autoCt(l))):""].some(x=>x.startsWith(hj))).length+" hoje";
   $("#kNovo").textContent=fila.filter(l=>l.ad&&l.ad>=wk).length;
   for(const k of document.querySelectorAll(".k"))k.setAttribute("aria-pressed",k.dataset.v===F.v);
   $("#feitoBanner").hidden=F.v!=="feitos";
@@ -344,18 +353,22 @@ function card(l){
     :`<a class="btn ghost" href="https://www.google.com/search?q=${encodeURIComponent(l.n+" "+l.c+" instagram")}" target="_blank" rel="noopener">Achar Instagram</a>`;
   const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([l.n,l.e,l.c,"SP"].filter(Boolean).join(" "));
   const shown=[l.t,l.w].filter(Boolean).map(esc).join(" · ");
-  const quando=s.ct?new Date(s.ct).toLocaleDateString("pt-BR"):"";
-  const acts=done(l)
+  const quando=s.ct?new Date(s.ct).toLocaleDateString("pt-BR"):"",au=auto(l),na=FILA[l.id]&&!done(l),sw=ENV[l.id]&&ENV[l.id].status==="sem_whatsapp";
+  const autoTxt=au?`<div class="auto">📤 Mensagem enviada automaticamente em ${esc(dh(au.enviadoEm))}${au.status==="respondeu"&&au.respondeuEm?` · 📩 respondeu em ${esc(dh(au.respondeuEm))}`:""}${au.status==="recusou"?" · 🚫 pediu para não mandar mais":""}</div>`:"";
+  const acts=au&&stOf(l)==="novo"
+    ?`${w&&au.status!=="recusou"?`<a class="btn wa" href="https://wa.me/55${w}" target="_blank" rel="noopener">Abrir conversa</a>`:""}${t&&au.status!=="recusou"?`<a class="btn call" href="tel:+55${t}">Ligar</a>`:""}`
+    :done(l)
     ?`<span class="addr">${s.st==="descartado"?"Descartada":"Contatada"} em ${esc(quando)}${s.por?" por "+esc(s.por):""}</span><button class="btn ghost" data-undo>Voltar para a lista</button>`
     :`${w?`<a class="btn wa" data-go href="https://wa.me/55${w}" target="_blank" rel="noopener">WhatsApp</a><a class="btn wa" data-go href="https://wa.me/55${w}?text=${encodeURIComponent(questionario(l))}" target="_blank" rel="noopener">Mandar questionário</a>`:`<button class="btn ghost" data-qz>Copiar questionário</button>`}${t?`<a class="btn call" data-go href="tel:+55${t}">Ligar</a>`:""}${igBtn}<a class="btn" href="${maps}" target="_blank" rel="noopener">Mapa</a><button class="btn ghost" data-drop>Descartar</button>`;
   return `<article class="c ${l.p===1?"p1":""}" data-id="${esc(l.id)}">
-   <div class="meta"><span class="tag ${nt[1]}">${nt[0]}</span><span class="tag ${fr[1]}">${fr[0]}</span><span class="tag">${esc(l.c)}</span>${l.ad&&l.ad>=wk?'<span class="tag nv">Nova</span>':""}${porte(l)==="grande"?'<span class="tag gr">Empresa grande</span>':""}${l.p===1?'<span class="tag hi">Prioridade alta</span>':""}</div>
+   <div class="meta"><span class="tag ${nt[1]}">${nt[0]}</span><span class="tag ${fr[1]}">${fr[0]}</span><span class="tag">${esc(l.c)}</span>${l.ad&&l.ad>=wk?'<span class="tag nv">Nova</span>':""}${porte(l)==="grande"?'<span class="tag gr">Empresa grande</span>':""}${l.p===1?'<span class="tag hi">Prioridade alta</span>':""}${na?'<span class="tag au">📤 Na fila do envio automático</span>':""}${sw?'<span class="tag">Celular sem WhatsApp</span>':""}</div>
    <h3>${esc(l.n)}</h3>
    <div class="phone">${shown||'<span class="addr">Telefone: abra a fonte abaixo</span>'}</div>
    ${l.e?`<div class="addr">${esc(l.e)}</div>`:""}
    ${l.qm?`<div class="why"><b>Por que:</b> ${esc(l.qm)}</div>`:""}
    ${l.o?`<div class="of2"><b>Oferecer:</b> ${esc(l.o)}</div>`:""}
    ${l.x?`<div class="x">${esc(l.x)}</div>`:""}
+   ${autoTxt}
    ${done(l)?"":spinHtml(l)}
    <div class="acts">${acts}</div>
    ${typeof l.s==="string"&&l.s.startsWith("https://")?`<div class="src">Fonte: <a href="${esc(l.s)}" target="_blank" rel="noopener">${esc(l.s.split("/")[2].replace("www.",""))}</a></div>`:""}
@@ -364,11 +377,12 @@ function card(l){
 function proxima(){const d=new Date();for(let i=0;i<8;i++){const x=new Date(d);x.setDate(d.getDate()+i);x.setHours(7,41,0,0);if(x.getDay()!==0&&x>d)return x}return null}
 const dm=s=>s?s.slice(8,10)+"/"+s.slice(5,7):"";
 function renderPainel(){
+  if(ENVR){$("#pAutoP").hidden=false;$("#pAuto").textContent=(ENVR.ligado===false?"pausado · ":"")+(+ENVR.enviadosHoje||0)+"/"+(+ENVR.limite||50)+" hoje · "+(+ENVR.naFila||0)+" na fila"}
   const nx=proxima();$("#pNext").textContent=nx?(nx.toDateString()===new Date().toDateString()?"hoje":nx.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))+" 7h41":"–";
   const wk=weekAgo(),nov=CAT.filter(l=>l.ad&&l.ad>=wk);
   $("#pSem").textContent=nov.length;$("#pQ").textContent=nov.filter(l=>nota(l)==="A").length;
   $("#pIg").textContent=leads.filter(l=>igH(l)).length;
-  $("#pCt").textContent=Object.values(STATUS).filter(s=>s.st==="contatado"&&String(s.ct||"").slice(0,10)>=wk).length;
+  $("#pCt").textContent=Object.values(STATUS).filter(s=>s.st==="contatado"&&String(s.ct||"").slice(0,10)>=wk).length+Object.entries(ENV).filter(([id,e])=>AUTO_ST.includes(e.status)&&e.enviadoEm&&iso(new Date(e.enviadoEm))>=wk&&!(STATUS[id]&&STATUS[id].st==="contatado")).length;
   const dias=[];for(let i=13;i>=0;i--)dias.push(iso(new Date(Date.now()-i*864e5)));
   const cont=dias.map(d=>{const a=CAT.filter(l=>l.ad===d);return {d,A:a.filter(l=>nota(l)==="A").length,B:a.filter(l=>nota(l)==="B").length,C:a.filter(l=>nota(l)==="C").length,t:a.length}});
   const mx=Math.max(1,...cont.map(c=>c.t));
@@ -393,7 +407,12 @@ async function marca(id,st){
   STATUS[id]={st,ct:new Date().toISOString(),por:USER.email};render();
   try{await setDoc(ref,STATUS[id]);toast(st==="descartado"?"Descartada":"Saiu da lista: contatada")}catch(e){toast(erroTxt(e))}
 }
+async function carregaEnvios(){
+  try{const r=await fetch(MOTOR+"/prospeccao/enviados",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+    const e={},f={};for(const x of j.enviados||[])e[x.id]=x;for(const x of j.fila||[])f[x.id]=x;ENV=e;FILA=f;ENVR=j;render()}catch(_){}
+}
 async function carregaCatalogo(){
+  carregaEnvios();
   try{const r=await fetch("leads.json?v="+Date.now(),{cache:"no-store"});if(r.ok){CAT=await r.json();junta();last=Date.now();render()}}catch(e){}
   try{const r=await fetch("buscas.json?v="+Date.now(),{cache:"no-store"});if(r.ok){const b=await r.json();if(Array.isArray(b)){BUSCAS=b;render()}}}catch(e){}
 }
@@ -433,6 +452,7 @@ function abrir(id){
   },e=>{}));
 }
 setInterval(()=>{if(OF)carregaCatalogo()},10*60*1000);
+setInterval(()=>{if(OF)carregaEnvios()},2*60*1000);
 window.addEventListener("focus",()=>{if(OF)carregaCatalogo()});
 
 /* ====== lista ====== */
