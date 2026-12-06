@@ -77,6 +77,16 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .users{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .users div{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0b0f16;border-radius:12px;padding:8px 12px;flex-wrap:wrap}
 .ex{font-family:"JetBrains Mono",monospace;font-size:14px;background:#0b0f16;border-radius:12px;padding:12px;user-select:all;white-space:pre-wrap}
+.pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 16px}
+.pk div{background:#0b0f16;border-radius:14px;padding:12px}.pk b{display:block;font-size:28px;line-height:1.1}.pk span{font-size:13px;color:var(--mute)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:18px;border-bottom:1.5px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column-reverse;align-items:stretch;position:relative;height:100%;justify-content:flex-start}
+.bar i{display:block;border-radius:3px;margin-top:1px}.bar .a{background:#ff8a55}.bar .b{background:var(--y)}.bar .cc{background:#4a5468}
+.bar em{position:absolute;left:0;right:0;text-align:center;font-style:normal;font-size:11px;color:var(--mute)}
+.days{display:flex;gap:6px;margin-top:4px}.days span{flex:1;text-align:center;font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.hist{display:flex;flex-direction:column;gap:6px;margin-top:14px}.hist div{background:#0b0f16;border-radius:12px;padding:9px 12px;font-size:14px}
+@media(max-width:820px){.pk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#0b0e14;padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 @media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -106,6 +116,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <button class="ic2" data-f="oficina" aria-pressed="false" title="Oficinas de caminhão" aria-label="Oficinas de caminhão"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></button>
   <button class="ic2" data-f="logistica" aria-pressed="false" title="Transporte e logística" aria-label="Transporte e logística"><svg viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
   <button class="ic2" data-f="estoque" aria-pressed="false" title="Estoque e almoxarifado" aria-label="Estoque e almoxarifado"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
+  <button class="ic2" data-go="painel" aria-pressed="false" title="Painel da busca" aria-label="Painel da busca"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
   <button class="ic2" data-go="roteiro" aria-pressed="false" title="Roteiro de abordagem" aria-label="Roteiro de abordagem"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/></svg></button>
   <div class="navR">
     <button class="btn wa" id="inst" hidden>Instalar no computador</button>
@@ -125,6 +136,21 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <button class="k" data-v="wa" aria-pressed="false"><div class="top"><span>Com WhatsApp</span><span class="ic" style="background:var(--b)">W</span></div><b id="kWa">–</b><small style="background:#16283d;color:var(--b)" id="kWaS">–</small></button>
     <button class="k" data-v="feitos" aria-pressed="false"><div class="top"><span>Já contatadas</span><span class="ic" style="background:var(--p)">✓</span></div><b id="kFeito">–</b><small style="background:#241f3d;color:var(--p)" id="kFeitoS">–</small></button>
     <button class="k hot" data-v="novos" aria-pressed="false"><div class="top"><span>Novas da busca</span><span class="ic" style="background:var(--y)">!</span></div><b id="kNovo">–</b><small style="background:#3a2f17;color:var(--y)">últimos 7 dias</small></button>
+  </section>
+
+  <section class="card" id="painel">
+    <h2>Painel da busca automática</h2>
+    <div class="pills" style="margin-bottom:12px"><div class="pill"><i></i> Ligada · seg a sáb às 7h41</div><div class="pill">Próxima: <b id="pNext">–</b></div><div class="pill">Última: <b id="pLast">–</b></div></div>
+    <div class="pk">
+      <div><b id="pSem">–</b><span>encontradas nos últimos 7 dias</span></div>
+      <div><b id="pQ" style="color:#ff8a55">–</b><span>quentes nos últimos 7 dias</span></div>
+      <div><b id="pIg" style="color:#ffd6ee">–</b><span>com Instagram</span></div>
+      <div><b id="pCt" style="color:var(--p)">–</b><span>você contatou nos últimos 7 dias</span></div>
+    </div>
+    <div class="addr">Empresas que entraram por dia (últimos 14 dias)</div>
+    <div class="bars" id="pBars"></div><div class="days" id="pDays"></div>
+    <div class="leg"><span><i style="background:#ff8a55"></i>Quentes</span><span><i style="background:var(--y)"></i>Mornas</span><span><i style="background:#4a5468"></i>Frias</span></div>
+    <div class="hist" id="pHist"></div>
   </section>
 
   <div class="banner" id="feitoBanner" hidden><span>Empresas que já foram contatadas. Elas não voltam para a lista nem são buscadas de novo.</span><button class="btn" data-v="fila">Voltar para a lista</button></div>
@@ -224,7 +250,7 @@ const erroTxt=e=>{const c=(e&&e.code)||'';
   return 'Não deu certo ('+(c||'erro')+').';};
 
 let CAT=[],EXTRA=[],STATUS={},OF=null,MODO=null,USER=null,last=0,unsubs=[],F={f:"",c:"",q:"",v:"fila",pt:"",nt:""};
-let leads=[];
+let leads=[],BUSCAS=[];
 
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2200)}
 function tela(v,t,p){for(const id of ["vLogin","vMsg","vApp"])$("#"+id).hidden=id!==v;if(v==="vMsg"){$("#msgT").textContent=t||"";$("#msgP").textContent=p||"";$("#sair2").hidden=!USER}}
@@ -280,7 +306,26 @@ function card(l){
    ${typeof l.s==="string"&&l.s.startsWith("https://")?`<div class="src">Fonte: <a href="${esc(l.s)}" target="_blank" rel="noopener">${esc(l.s.split("/")[2].replace("www.",""))}</a></div>`:""}
   </article>`;
 }
-function render(){if(!OF)return;renderTop();const v=view();$("#list").innerHTML=v.map(card).join("");$("#empty").hidden=v.length>0}
+function proxima(){const d=new Date();for(let i=0;i<8;i++){const x=new Date(d);x.setDate(d.getDate()+i);x.setHours(7,41,0,0);if(x.getDay()!==0&&x>d)return x}return null}
+const dm=s=>s?s.slice(8,10)+"/"+s.slice(5,7):"";
+function renderPainel(){
+  const nx=proxima();$("#pNext").textContent=nx?(nx.toDateString()===new Date().toDateString()?"hoje":nx.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))+" 7h41":"–";
+  const wk=weekAgo(),nov=CAT.filter(l=>l.ad&&l.ad>=wk);
+  $("#pSem").textContent=nov.length;$("#pQ").textContent=nov.filter(l=>nota(l)==="A").length;
+  $("#pIg").textContent=leads.filter(l=>igH(l)).length;
+  $("#pCt").textContent=Object.values(STATUS).filter(s=>s.st==="contatado"&&String(s.ct||"").slice(0,10)>=wk).length;
+  const dias=[];for(let i=13;i>=0;i--)dias.push(iso(new Date(Date.now()-i*864e5)));
+  const cont=dias.map(d=>{const a=CAT.filter(l=>l.ad===d);return {d,A:a.filter(l=>nota(l)==="A").length,B:a.filter(l=>nota(l)==="B").length,C:a.filter(l=>nota(l)==="C").length,t:a.length}});
+  const mx=Math.max(1,...cont.map(c=>c.t));
+  $("#pBars").innerHTML=cont.map(c=>`<div class="bar" title="${dm(c.d)}: ${c.t} (${c.A} quentes)">${c.C?`<i class="cc" style="height:${c.C/mx*100}%"></i>`:""}${c.B?`<i class="b" style="height:${c.B/mx*100}%"></i>`:""}${c.A?`<i class="a" style="height:${c.A/mx*100}%"></i>`:""}${c.t?`<em style="bottom:calc(${c.t/mx*100}% + 2px)">${c.t}</em>`:""}</div>`).join("");
+  $("#pDays").innerHTML=dias.map(d=>`<span>${d.slice(8,10)}</span>`).join("");
+  let hist=BUSCAS.slice(-6).reverse().map(b=>`<div>${esc(dm(b.data))} ${esc(b.hora||"")} · <b>${+b.novas||0} nova(s)</b>${+b.novas?` (🔥 ${+b.A||0} · ${+b.B||0} mornas · ${+b.C||0} frias${+b.ig?` · ${+b.ig} com Instagram`:""})`:""}${b.cidades?` · ${esc(b.cidades)}`:""}</div>`);
+  if(!hist.length){const ds=[...new Set(CAT.map(l=>l.ad).filter(Boolean))].sort().reverse().slice(0,6);hist=ds.map(d=>{const a=CAT.filter(l=>l.ad===d);return `<div>${dm(d)} · <b>${a.length} nova(s)</b> (🔥 ${a.filter(l=>nota(l)==="A").length}) · ${esc([...new Set(a.map(l=>l.c))].join(", "))}</div>`})}
+  $("#pHist").innerHTML='<div class="addr" style="background:none;padding:0">Últimas buscas</div>'+hist.join("");
+  const ul=BUSCAS.length?BUSCAS[BUSCAS.length-1]:null,ud=ul?ul.data:([...CAT.map(l=>l.ad).filter(Boolean)].sort().pop()||"");
+  $("#pLast").textContent=ud?(ud===iso(new Date())?"hoje":dm(ud))+(ul&&ul.hora?" "+ul.hora:"")+" · "+(ul?(+ul.novas||0):CAT.filter(l=>l.ad===ud).length)+" nova(s)":"–";
+}
+function render(){if(!OF)return;renderTop();renderPainel();const v=view();$("#list").innerHTML=v.map(card).join("");$("#empty").hidden=v.length>0}
 setInterval(()=>{if(!last)return;const s=Math.round((Date.now()-last)/1000);$("#ago").textContent=s<60?s+"s":Math.round(s/60)+"min"},1000);
 
 async function marca(id,st){
@@ -291,6 +336,7 @@ async function marca(id,st){
 }
 async function carregaCatalogo(){
   try{const r=await fetch("leads.json?v="+Date.now(),{cache:"no-store"});if(r.ok){CAT=await r.json();junta();last=Date.now();render()}}catch(e){}
+  try{const r=await fetch("buscas.json?v="+Date.now(),{cache:"no-store"});if(r.ok){const b=await r.json();if(Array.isArray(b)){BUSCAS=b;render()}}}catch(e){}
 }
 
 /* ====== entrar ====== */
