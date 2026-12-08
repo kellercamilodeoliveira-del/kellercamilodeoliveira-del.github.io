@@ -378,7 +378,7 @@ const fichasDoCaminhao=p=>db.fichas.filter(f=>(f.veiculos||[]).some(v=>v.placa==
 const caminhaoInfo=p=>{for(const c of db.clientes){const v=(c.veiculos||[]).find(x=>x.placa===p);if(v)return{c,v};}const f=fichasDoCaminhao(p)[0];return{c:f?cliById(f.cid)||{nome:f.cliente}:{},v:f?(f.veiculos||[]).find(x=>x.placa===p)||{}:{}};};
 const donoDaPlaca=p=>db.clientes.find(c=>(c.veiculos||[]).some(v=>v.placa===p));
 
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600);}
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms||2600);}
 function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('show');}
 function closeModal(){$('#modal').classList.remove('show');}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
@@ -1050,7 +1050,7 @@ async function gerarPDF(f){
 const FS_REST='https://firestore.googleapis.com/v1/projects/escritorio-c3acb/databases/(default)/documents',FS_KEY='AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE';
 const b64u=b=>{let s='';const a=new Uint8Array(b);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 async function subirDocumento(f,cv){
-  let q=0.82,jpg=cv.toDataURL('image/jpeg',q);while(jpg.length>950000&&q>0.4){q-=0.12;jpg=cv.toDataURL('image/jpeg',q);}
+  let q=0.8,jpg=cv.toDataURL('image/jpeg',q);while(jpg.length>700000&&q>0.35){q-=0.12;jpg=cv.toDataURL('image/jpeg',q);}
   const bytes=await (await fetch(jpg)).arrayBuffer();
   const chave=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12)),id=b64u(crypto.getRandomValues(new Uint8Array(12)));
   const k=await crypto.subtle.importKey('raw',chave,'AES-GCM',false,['encrypt']);
@@ -1080,8 +1080,9 @@ function painelEnvio(f,arq,cv){
     ${ehCelular&&navigator.canShare&&navigator.canShare({files:[arq]})?'<button class="B white" data-act="compartilhaPdf">📎 Mandar o arquivo por outro aplicativo</button>':''}
     <button class="lnk" data-act="fechar">Fechar</button>`);
   setTimeout(()=>{const i=$('#waNum');if(i&&!i.value)i.focus();},80);
-  const libera=()=>{const a=$('#bWa'),b=$('#bEm');if(a){a.disabled=false;a.textContent='📲 ENVIAR NO WHATSAPP';}if(b){b.disabled=false;b.textContent='📧 ENVIAR POR E-MAIL';}};
-  subirDocumento(f,cv).then(l=>{if(ENVIO&&ENVIO.f===f){ENVIO.link=l;libera();}})
+  const libera=()=>{const a=$('#bWa'),b=$('#bEm');if(a){a.disabled=false;a.textContent='📲 ENVIAR NO WHATSAPP';}if(b){b.disabled=false;b.textContent=navigator.canShare&&navigator.canShare({files:[arq]})?'📧 ENVIAR POR E-MAIL (PDF ANEXADO)':'📧 ENVIAR POR E-MAIL';}};
+  subirDocumento(f,cv).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>subirDocumento(f,cv))) // tenta de novo uma vez
+    .then(l=>{if(ENVIO&&ENVIO.f===f){ENVIO.link=l;libera();}})
     .catch(e=>{console.warn(e);if(ENVIO)ENVIO.semLink=true;libera();});
 }
 function enviaWa(){
@@ -1103,11 +1104,11 @@ function guardaContato(){
   if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)&&e.toLowerCase()!==String(c.email||'').toLowerCase()){c.email=e;mudou=true;}
   if(mudou)gravaCli(c);
 }
-function textoEmail(){
+function textoEmail(anexo){
   const {f}=ENVIO,orc=f.tipo==='orc',nome=String(f.cliente||'').trim().split(' ')[0];
   const assunto=orc?'Orçamento — MR Truck Service':`Ordem de Serviço Nº ${pad6(f.num)} — MR Truck Service`;
   const doc=orc?'o seu orçamento':`a sua ordem de serviço Nº ${pad6(f.num)}`;
-  const corpo=`Olá${nome?', '+nome:''}!\n\nSegue ${doc} da MR Truck Service${ENVIO.link?':\n'+ENVIO.link+'\n\n(É só clicar no link para ver e baixar em PDF.)':'.'}\n\nQualquer dúvida, estamos à disposição.\nMR Truck Service — (14) 3841-5980`;
+  const corpo=anexo?`Olá${nome?', '+nome:''}!\n\nSegue em anexo ${doc} da MR Truck Service (arquivo PDF).\n\nQualquer dúvida, estamos à disposição.\nMR Truck Service — (14) 3841-5980`:`Olá${nome?', '+nome:''}!\n\nSegue ${doc} da MR Truck Service${ENVIO.link?':\n'+ENVIO.link+'\n\n(É só clicar no link para ver e baixar em PDF.)':'.'}\n\nQualquer dúvida, estamos à disposição.\nMR Truck Service — (14) 3841-5980`;
   return {assunto,corpo};
 }
 function confereEmail(){
@@ -1115,8 +1116,20 @@ function confereEmail(){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$('#emErro').innerHTML='<div class="err">Digite o e-mail do cliente. Ex.: nome@email.com</div>';$('#emCli').focus();return '';}
   return e;
 }
+function copiaTexto(t){try{const i=document.createElement('textarea');i.value=t;i.setAttribute('readonly','');i.style.position='fixed';i.style.opacity='0';document.body.appendChild(i);i.select();i.setSelectionRange(0,t.length);const ok=document.execCommand('copy');i.remove();return ok;}catch(_){return false;}}
 function enviaEmail(gmail){
   if(!ENVIO)return;const e=confereEmail();if(!e)return;guardaContato();
+  const {assunto,corpo}=textoEmail(true);
+  if(!gmail&&navigator.canShare&&navigator.canShare({files:[ENVIO.arq]})){
+    const copiou=copiaTexto(e); // o e-mail do cliente fica copiado: no "Para" é só colar
+    navigator.share({files:[ENVIO.arq],title:assunto,text:corpo}).then(()=>{closeModal();toast('📧 Pronto!');})
+      .catch(err=>{if(err&&err.name==='AbortError')return;enviaEmailLink(e,false);});
+    toast(copiou?`📋 E-mail do cliente copiado — escolha o Mail e cole no "Para"`:'Escolha o Mail para mandar com o PDF anexado',6000);
+    return;
+  }
+  enviaEmailLink(e,gmail);
+}
+function enviaEmailLink(e,gmail){
   const {assunto,corpo}=textoEmail();
   if(gmail)window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(e)}&su=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`,'_blank','noopener');
   else{const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(e)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;document.body.appendChild(a);a.click();a.remove();}
@@ -1470,7 +1483,7 @@ setTimeout(()=>{if(!pedidoInstalar&&!jaInstalado()&&!ehIOS)mostraBotaoInstalar()
 /* ====== atualização automática ======
    Cada publicação muda APP_VERSAO e o arquivo version.json. O sistema aberto confere de tempos em tempos
    e se recarrega sozinho; se houver uma ficha sendo preenchida, espera ela ser salva. */
-const APP_VERSAO='v37';
+const APP_VERSAO='v38';
 let attPendente=false;
 function temDigitacao(){
   if($('#modal').classList.contains('show'))return true;
