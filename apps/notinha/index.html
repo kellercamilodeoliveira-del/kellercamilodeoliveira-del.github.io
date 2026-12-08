@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Notinha Fácil</title>
+<meta name="description" content="Orçamentos, recibos, vendas e ordens de serviço em poucos toques.">
+<meta name="theme-color" content="#1b3f99">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--azul:#1b3f99;--azul2:#2463d6;--fundo:#eef3fa;--texto:#1d2433;--suave:#5f6b80;--verde:#16a05a;--vermelho:#d9483b;--amarelo:#f2b000;--borda:#dbe3ef}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;color:var(--texto);background:var(--fundo);-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea{font:inherit;width:100%;padding:14px;border:2px solid var(--borda);border-radius:12px;background:#fff;color:var(--texto)}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--azul2);box-shadow:0 0 0 3px #2463d633}
+label{display:block;font-weight:700;margin:12px 0 0;font-size:16px}
+label input,label textarea{margin-top:6px;font-weight:400}
+label em{font-weight:400;color:var(--suave);font-style:normal}
+[hidden]{display:none!important}
+
+/* topo */
+.topo{position:sticky;top:0;z-index:10;background:var(--azul);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));box-shadow:0 2px 8px #0003}
+.topo button{width:50px;height:50px;border-radius:12px;font-size:24px;color:#fff;flex:none}
+.topo button:hover{background:#ffffff1f}
+.marca{flex:1;display:flex;flex-direction:column;align-items:center;line-height:1.15;cursor:pointer;min-width:0}
+.marca b{font-size:20px}
+.marca span{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+main{max-width:980px;margin:0 auto;padding:16px 14px 130px}
+
+/* início */
+.mes{display:flex;align-items:center;justify-content:space-between;background:#d7e6f8;border-radius:14px;padding:6px;margin-bottom:12px}
+.mes b{font-size:19px;color:var(--azul)}
+.mes button{width:54px;height:46px;border-radius:10px;font-size:20px;color:var(--azul);background:#fff}
+.resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.r{background:#fff;border-radius:16px;padding:14px 12px;border-top:5px solid var(--c);box-shadow:0 1px 3px #0001}
+.r span{display:block;font-size:15px;color:var(--suave);font-weight:700}
+.r b{display:block;font-size:22px;margin-top:4px;color:var(--c);white-space:nowrap}
+@media(max-width:520px){.r b{font-size:16px}.r{padding:12px 8px}.r span{font-size:14px}}
+.alerta{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin-top:10px;padding:14px 16px;border-radius:14px;background:#fff;border:2px solid var(--borda);font-weight:700}
+.alerta.amarelo{background:#fff7dc;border-color:#f3d77a}
+.sec{font-size:21px;margin:24px 4px 12px}
+.grade{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:760px){.grade{grid-template-columns:repeat(3,1fr)}}
+.bigbt{background:#fff;border-radius:18px;padding:18px 10px;min-height:138px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border-top:6px solid var(--c);box-shadow:0 2px 6px #0000000f;transition:transform .08s}
+.bigbt:active{transform:scale(.96)}
+.bigbt:hover{box-shadow:0 4px 14px #0000001a}
+.bigbt .ic{font-size:36px;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#f1f5fb;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.bigbt .tx{font-weight:800;font-size:19px;color:var(--c)}
+.bigbt small{color:var(--suave);font-size:14px}
+.largo{width:100%;margin-top:12px;padding:18px;border-radius:16px;background:#fff;font-weight:800;font-size:19px;color:var(--azul);box-shadow:0 2px 6px #0000000f}
+.faixa{background:#fff1c2;border:2px solid #f3d77a;border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:700;font-size:16px}
+.faixa button{background:#fff;border-radius:10px;padding:10px 12px;font-weight:800;color:var(--azul2);flex:none}
+
+/* listas */
+.lista{display:flex;flex-direction:column;gap:8px}
+.linha{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px #0001}
+.linha .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px;flex:none}
+.linha .meio{flex:1;min-width:0}
+.linha .meio b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linha small{color:var(--suave);font-size:14px}
+.linha .fim{text-align:right;flex:none}
+.linha .fim b{display:block}
+.neg{color:var(--vermelho)}
+.selo{display:inline-block;font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;margin-top:4px}
+.selo.ok{background:#dcf5e7;color:#0d7a41}.selo.esp{background:#fff1c2;color:#8a6200}.selo.no{background:#eceff4;color:#5f6b80}
+.mesg{font-size:16px;color:var(--suave);margin:18px 4px 6px}
+.vazio{text-align:center;color:var(--suave);padding:30px 10px;background:#fff;border-radius:14px}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.filtros button{flex:none;padding:10px 14px;border-radius:99px;background:#fff;border:2px solid var(--borda);font-weight:700;font-size:16px}
+.filtros button.on{background:var(--azul2);border-color:var(--azul2);color:#fff}
+.busca{margin-bottom:12px}
+
+/* formulários */
+.titulo{font-size:25px;margin:6px 4px 14px;display:flex;gap:10px;align-items:center}
+.passo{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px #0001}
+.passo h2{font-size:19px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.passo h2 i{font-style:normal;background:var(--azul2);color:#fff;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none}
+.passo p{color:var(--suave);margin:6px 0;font-size:16px}
+.item{border:2px dashed var(--borda);border-radius:14px;padding:10px;margin-bottom:10px}
+.item .iL{display:grid;grid-template-columns:86px 1fr 54px;gap:8px;align-items:end}
+.item label{margin:8px 0 0;font-size:14px}
+.x{height:54px;border-radius:12px;background:#fdecea;font-size:20px}
+.mais{width:100%;padding:14px;border-radius:12px;border:2px dashed var(--azul2);color:var(--azul2);font-weight:800;background:#f3f7fe}
+.totalbox{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:14px 16px;border-radius:14px;background:#e8f0fd;font-weight:800;font-size:20px}
+.totalbox b{font-size:28px;color:var(--azul)}
+.simnao{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.simnao button{padding:16px 8px;border-radius:14px;border:2px solid var(--borda);background:#fff;font-weight:800}
+.simnao button.on{border-color:var(--verde);background:#e3f7ec;color:#0d7a41}
+.simnao button.on.nao{border-color:var(--amarelo);background:#fff6d6;color:#8a6200}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{padding:12px 16px;border-radius:99px;font-size:16px;border:2px solid var(--borda);background:#fff;font-weight:700}
+.chips button.on{border-color:var(--azul2);background:var(--azul2);color:#fff}
+details.maisop{margin:0 0 14px;background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 4px #0001}
+details.maisop summary{font-weight:800;color:var(--azul2);cursor:pointer}
+.grandao{font-size:30px!important;font-weight:800;text-align:center}
+.rodape-acoes{position:fixed;left:0;right:0;bottom:0;background:#fffffff2;backdrop-filter:blur(6px);padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;box-shadow:0 -2px 10px #0001;z-index:9}
+.rodape-acoes .bt{flex:1;max-width:460px}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 16px;border-radius:14px;font-weight:800;font-size:18px;background:#e7edf6;color:var(--texto);min-height:58px;text-align:center}
+.bt.verde{background:var(--verde);color:#fff}.bt.azul{background:var(--azul2);color:#fff}.bt.whats{background:#1fb855;color:#fff}.bt.vermelho{background:var(--vermelho);color:#fff}.bt.amarelo{background:#ffd75e;color:#4a3500}
+.bt:active{filter:brightness(.92)}
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media(max-width:560px){.acoes{grid-template-columns:1fr}}
+.menores{display:flex;gap:10px;grid-column:1/-1}
+.menores button{flex:1;padding:12px;border-radius:12px;background:#fff;border:2px solid var(--borda);font-weight:800}
+.origem{display:block;margin:0 auto 12px;color:var(--azul2);font-weight:700;text-decoration:underline;font-size:16px}
+
+/* papel (orçamento, recibo...) */
+.papel{--c:var(--azul);background:#fff;border-radius:6px;box-shadow:0 2px 12px #0002;padding:28px;max-width:800px;margin:0 auto;font-size:15px;color:#1d2433;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.p-topo{display:flex;gap:14px;align-items:center;border-bottom:3px solid var(--azul);padding-bottom:14px}
+.p-topo img{max-width:96px;max-height:72px;object-fit:contain}
+.p-emp{display:block;font-size:20px;color:var(--azul)}
+.p-topo small{display:block;color:#5f6b80;margin-top:3px}
+.p-num{margin-left:auto;text-align:right;flex:none}
+.p-num span{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--c)}
+.p-num b{display:block;font-size:22px}
+.p-cli{margin:16px 0;padding:12px 14px;background:#f3f6fb;border-radius:8px}
+.p-cli small,.p-os small{display:block;font-size:12px;color:#5f6b80;text-transform:uppercase;letter-spacing:.05em}
+.p-os{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:12px}
+.p-os div{padding:10px 14px;border:1px solid #dbe3ef;border-radius:8px}
+.p-texto{font-size:16px;line-height:1.6;margin:16px 0}
+table.p-tab{width:100%;border-collapse:collapse;margin-top:8px}
+.p-tab th{text-align:left;font-size:12px;text-transform:uppercase;color:#5f6b80;border-bottom:2px solid #dbe3ef;padding:8px 6px}
+.p-tab td{border-bottom:1px solid #edf1f7;padding:10px 6px;vertical-align:top}
+.p-tab .n{text-align:right;white-space:nowrap}
+.p-total{display:flex;justify-content:flex-end;gap:14px;align-items:baseline;margin-top:12px;font-weight:800}
+.p-total b{font-size:24px;color:var(--azul)}
+.p-status{margin-top:14px;padding:10px 14px;border-radius:8px;font-weight:800}
+.p-status.ok{background:#dcf5e7;color:#0d7a41}.p-status.esp{background:#fff1c2;color:#8a6200}
+.p-obs{margin-top:14px;white-space:pre-wrap}
+.p-assin{display:flex;gap:30px;margin-top:56px}
+.p-assin div{flex:1;border-top:1px solid #1d2433;text-align:center;padding-top:6px;font-size:13px}
+.p-rod{margin-top:26px;text-align:center;color:#5f6b80;font-size:13px}
+@media(max-width:560px){.papel{padding:16px}.p-topo{flex-wrap:wrap}.p-num{margin-left:0;text-align:left;width:100%}.p-os{grid-template-columns:1fr}}
+
+/* janelinha e aviso */
+#modal{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+#modal .caixa{background:#fff;border-radius:20px;padding:22px 18px;width:100%;max-width:460px;margin-bottom:env(safe-area-inset-bottom)}
+@media(min-width:600px){#modal{align-items:center}}
+#modal h3{margin:0 0 6px;font-size:22px}
+#modal p{margin:0;color:var(--suave)}
+#modal .mbts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:#1d2433;color:#fff;padding:14px 20px;border-radius:14px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+
+/* boas-vindas */
+.bv{max-width:480px;margin:24px auto;background:#fff;border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 4px 18px #0001}
+.bv .logo-g{font-size:64px}
+.bv h1{margin:6px 0}
+.bv p{color:var(--suave)}
+.bv label{text-align:left}
+.link{color:var(--azul2);font-weight:800;padding:14px;text-decoration:underline}
+.logoPrev img{max-width:160px;max-height:100px;margin-top:10px;border:1px solid var(--borda);border-radius:8px;padding:6px;background:#fff}
+.cliTopo{background:#fff;border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
+.cliTopo h1{margin:0;font-size:24px}
+.cliTopo p{margin:4px 0;color:var(--suave)}
+.versao{text-align:center;color:var(--suave);font-size:14px;margin-top:20px}
+
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  .nao-imprime,.topo,#toast,#modal,.rodape-acoes{display:none!important}
+  main{padding:0;max-width:none}
+  .papel{box-shadow:none;border-radius:0;padding:0;max-width:none}
+  .p-topo{flex-wrap:nowrap}.p-num{margin-left:auto;text-align:right;width:auto}
+  .p-os{grid-template-columns:1fr 2fr}
+}
+</style>
+</head>
+<body>
+<header class="topo nao-imprime">
+  <button id="btVoltar" onclick="voltar()" aria-label="Voltar">←</button>
+  <div class="marca" onclick="ir('#inicio')"><b>🧾 Notinha Fácil</b><span id="nomeEmp"></span></div>
+  <button onclick="ir('#empresa')" aria-label="Minha empresa">⚙️</button>
+</header>
+<main id="app"></main>
+<div id="modal" hidden onclick="if(event.target===this)fechaModal()"></div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   Notinha Fácil — Keller IA
+   Tudo fica guardado só neste aparelho (localStorage CHAVE).
+   A cada publicação: mudar APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor).
+   ========================================================= */
+const APP_VERSAO='n1';
+const CHAVE='notinha-facil-v1';
+
+const TIPOS={
+  orc:{nome:'Orçamento', novo:'Novo orçamento', icone:'📝', cor:'#2463d6', dica:'Passar o preço antes'},
+  ven:{nome:'Venda', novo:'Nova venda', icone:'🛒', cor:'#16a05a', dica:'Vendi alguma coisa'},
+  os: {nome:'Ordem de Serviço', novo:'Nova ordem de serviço', icone:'🔧', cor:'#d9483b', dica:'Serviço pra fazer'},
+  rec:{nome:'Recibo', novo:'Novo recibo', icone:'🧾', cor:'#0e86b8', dica:'Comprovante de pagamento'},
+  gas:{nome:'Gasto', novo:'Anotar gasto', icone:'💸', cor:'#e08a00', dica:'Dinheiro que saiu'}
+};
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const FORMAS=[['Pix','⚡'],['Dinheiro','💵'],['Cartão','💳'],['Outro','🔹']];
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function hoje(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
+const dataBR=s=>s?s.split('-').reverse().join('/'):'';
+const nomeMes=m=>{const [a,n]=m.split('-');return MESES[+n-1]+' '+a;};
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const numero=n=>String(n||0).padStart(3,'0');
+function valorNum(t){t=String(t??'').replace(/[R$\s]/g,'');if(!t)return 0;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');const n=parseFloat(t);return isFinite(n)?Math.round(n*100)/100:0;}
+function foneBonito(f){const n=String(f||'').replace(/\D/g,'');if(n.length===11)return `(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`;if(n.length===10)return `(${n.slice(0,2)}) ${n.slice(2,6)}-${n.slice(6)}`;return String(f||'').trim();}
+const valorTexto=n=>n?Number(n).toFixed(2).replace('.',','):'';
+const total=d=>Math.round((d.itens||[]).reduce((s,i)=>s+(Number(i.q)||1)*(Number(i.v)||0),0)*100)/100;
+const ir=h=>{if(location.hash===h)render();else location.hash=h;};
+function voltar(){if(history.length>1)history.back();else ir('#inicio');}
+function aviso(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>el.classList.remove('on'),2600);}
+function modal(titulo,texto,botoes){
+  const m=$('#modal');m.innerHTML=`<div class="caixa"><h3>${titulo}</h3>${texto?`<p>${texto}</p>`:''}<div class="mbts"></div></div>`;
+  const box=m.querySelector('.mbts');
+  botoes.forEach(b=>{const x=document.createElement('button');x.className='bt '+(b.cls||'');x.innerHTML=b.t;x.onclick=()=>{fechaModal();b.f&&b.f();};box.appendChild(x);});
+  m.hidden=false;
+}
+function fechaModal(){$('#modal').hidden=true;}
+
+/* valor por extenso (para o recibo) */
+function extenso(v){
+  const n=Math.round((Number(v)||0)*100),r=Math.floor(n/100),c=n%100;
+  const U=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+  const D=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+  const C=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  const ate999=x=>{if(!x)return'';if(x===100)return'cem';const p=[],h=Math.floor(x/100),y=x%100;if(h)p.push(C[h]);if(y){if(y<20)p.push(U[y]);else{const t=Math.floor(y/10),o=y%10;p.push(o?D[t]+' e '+U[o]:D[t]);}}return p.join(' e ');};
+  const inteiro=x=>{const mi=Math.floor(x/1e6),mil=Math.floor(x/1000)%1000,re=x%1000,p=[];
+    if(mi)p.push(mi===1?'um milhão':ate999(mi)+' milhões');if(mil)p.push(mil===1?'mil':ate999(mil)+' mil');
+    let s=p.join(' ');if(re)s+=(s?((re<100||re%100===0)?' e ':' '):'')+ate999(re);return s;};
+  const partes=[];
+  if(r)partes.push(inteiro(r)+(r===1?' real':((r%1e6===0)?' de reais':' reais')));
+  if(c)partes.push(ate999(c)+(c===1?' centavo':' centavos'));
+  return partes.join(' e ')||'zero real';
+}
+
+/* ---------- dados ---------- */
+const vazio=()=>({empresa:{},docs:[],clientes:[],seq:{}});
+function carregar(){try{const d=JSON.parse(localStorage.getItem(CHAVE));if(d&&Array.isArray(d.docs))return Object.assign(vazio(),d);}catch(_){}return vazio();}
+function salvarDb(){try{localStorage.setItem(CHAVE,JSON.stringify(db));}catch(e){aviso('Não consegui salvar. A memória do aparelho pode estar cheia.');}}
+let db=carregar();
+const acha=id=>db.docs.find(d=>d.id===id);
+const achaCli=id=>db.clientes.find(c=>c.id===id);
+const proximoNum=t=>{db.seq[t]=(db.seq[t]||0)+1;return db.seq[t];};
+function acharOuCriarCliente(nome,fone){
+  let c=db.clientes.find(x=>norm(x.nome)===norm(nome));
+  if(!c){c={id:novoId(),nome:nome.trim(),fone:fone||'',end:'',obs:''};db.clientes.push(c);}
+  else if(fone)c.fone=fone;
+  return c;
+}
+const ordenados=lst=>[...lst].sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(b.criado||0)-(a.criado||0));
+const contaNoCaixa=d=>!(d.tipo==='rec'&&d.origem); // recibo feito a partir de venda/OS não conta de novo
+
+function resumo(mes){
+  let entrou=0,saiu=0,falta=0,nFalta=0,orcAbertos=0;
+  for(const d of db.docs){
+    const t=total(d);
+    if(d.tipo==='gas'){if((d.data||'').startsWith(mes))saiu+=t;continue;}
+    if(d.tipo==='orc'){if(d.status==='esperando')orcAbertos++;continue;}
+    if(!contaNoCaixa(d))continue;
+    if(d.pago){if((d.pagoEm||d.data||'').startsWith(mes))entrou+=t;}
+    else{falta+=t;nFalta++;}
+  }
+  return {entrou,saiu,sobrou:entrou-saiu,falta,nFalta,orcAbertos};
+}
+function selo(d){
+  if(d.tipo==='orc')return d.status==='aprovado'?'<span class="selo ok">Aprovado</span>':d.status==='recusado'?'<span class="selo no">Não aprovado</span>':'<span class="selo esp">Esperando</span>';
+  if(d.tipo==='ven'||d.tipo==='os')return d.pago?'<span class="selo ok">Recebido</span>':'<span class="selo esp">Falta receber</span>';
+  if(d.tipo==='rec')return '<span class="selo ok">Pago</span>';
+  return '';
+}
+function linhaDoc(d){
+  const T=TIPOS[d.tipo];const nome=d.tipo==='gas'?(d.itens[0]?.d||'Gasto'):d.clienteNome;
+  return `<button class="linha" onclick="ir('#doc/${d.id}')"><span class="ic" style="background:${T.cor}1f">${T.icone}</span>
+    <span class="meio"><b>${esc(nome)}</b><small>${T.nome}${d.tipo==='gas'?'':' Nº '+numero(d.num)} · ${dataBR(d.data)}</small></span>
+    <span class="fim"><b class="${d.tipo==='gas'?'neg':''}">${d.tipo==='gas'?'- ':''}${brl(total(d))}</b>${selo(d)}</span></button>`;
+}
+function listaHTML(docs){
+  if(!docs.length)return '<div class="vazio">Nada por aqui ainda 🙂</div>';
+  let h='',mes='';
+  for(const d of docs){const m=(d.data||'').slice(0,7);if(m!==mes){mes=m;h+=`<h3 class="mesg">${nomeMes(m)}</h3>`;}h+=linhaDoc(d);}
+  return `<div class="lista">${h}</div>`;
+}
+
+/* ---------- telas ---------- */
+function render(){
+  const [rota,a,b]=(location.hash||'#inicio').slice(1).split('/');
+  const semEmpresa=!db.empresa.nome;
+  $('#btVoltar').style.visibility=(semEmpresa||rota==='inicio'||!rota)?'hidden':'visible';
+  $('#nomeEmp').textContent=db.empresa.nome||'';
+  fechaModal();window.scrollTo(0,0);
+  if(semEmpresa)return telaBoasVindas();
+  switch(rota){
+    case 'novo':return TIPOS[a]?telaForm(a,null,b):ir('#inicio');
+    case 'editar':{const d=acha(a);return d?telaForm(d.tipo,d):ir('#inicio');}
+    case 'doc':return telaDoc(a);
+    case 'lista':return telaLista(a||'tudo');
+    case 'clientes':return telaClientes();
+    case 'cliente':return telaCliente(a);
+    case 'novocliente':return telaClienteForm();
+    case 'editarcliente':return telaClienteForm(a);
+    case 'empresa':return telaEmpresa();
+    default:return telaInicio();
+  }
+}
+window.addEventListener('hashchange',render);
+
+/* boas-vindas */
+function telaBoasVindas(){
+  $('#app').innerHTML=`<div class="bv"><div class="logo-g">🧾</div><h1>Olá! 👋</h1>
+    <p>Aqui você faz <b>orçamentos, vendas, recibos e ordens de serviço</b> em poucos toques e manda direto no WhatsApp.</p>
+    <label>Qual o nome da sua empresa?<input id="wNome" placeholder="Ex.: Oficina do João" autocomplete="organization"></label>
+    <button class="bt verde" style="width:100%;margin-top:16px" onclick="comecar()">Começar ➜</button>
+    <button class="link" onclick="exemplo()">Só quero ver um exemplo primeiro</button></div>`;
+  $('#wNome').addEventListener('keydown',e=>{if(e.key==='Enter')comecar();});
+}
+function comecar(){
+  const n=$('#wNome').value.trim();if(!n){aviso('Escreva o nome da empresa 🙂');$('#wNome').focus();return;}
+  db.empresa={nome:n,validade:7,rodape:'Obrigado pela preferência!'};salvarDb();
+  aviso('Pronto! Agora é só usar 🎉');location.replace('#inicio');render();
+}
+function exemplo(){
+  db=vazio();
+  db.empresa={nome:'Empresa Exemplo',doc:'00.000.000/0001-00',fone:'(14) 99999-0000',end:'Rua das Flores, 100 - Centro',pix:'(14) 99999-0000',rodape:'Obrigado pela preferência! 😊',validade:7,exemplo:true};
+  const dia=n=>{const d=new Date();d.setDate(Math.max(1,d.getDate()-n));d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);};
+  const add=(tipo,cli,itens,extra)=>{const c=cli?acharOuCriarCliente(cli[0],cli[1]):null;const d=Object.assign({id:novoId(),tipo,num:proximoNum(tipo),criado:Date.now()+db.docs.length,data:hoje(),itens,obs:''},
+    c?{clienteId:c.id,clienteNome:c.nome,clienteFone:c.fone}:{},extra);db.docs.push(d);return d;};
+  add('orc',['João da Silva','(14) 98888-1111'],[{d:'Instalação de tomada',q:4,v:35},{d:'Material elétrico',q:1,v:100}],{status:'esperando',data:dia(1)});
+  const v=add('ven',['Maria Oliveira','(14) 97777-2222'],[{d:'Kit de limpeza',q:2,v:45}],{pago:true,forma:'Pix',pagoEm:dia(3),data:dia(3)});
+  add('rec',['Maria Oliveira','(14) 97777-2222'],v.itens,{pago:true,forma:'Pix',origem:v.id,data:dia(3)});
+  add('os',['Padaria Pão Quente',''],[{d:'Troca do termostato',q:1,v:180},{d:'Mão de obra',q:1,v:120}],{pago:false,equip:'Freezer horizontal',prob:'Não está gelando',data:dia(2)});
+  add('ven',['João da Silva','(14) 98888-1111'],[{d:'Lâmpada LED',q:10,v:25}],{pago:true,forma:'Dinheiro',pagoEm:dia(5),data:dia(5)});
+  add('gas',null,[{d:'Material',q:1,v:60}],{data:dia(4)});
+  add('gas',null,[{d:'Combustível',q:1,v:80}],{data:dia(2)});
+  salvarDb();location.replace('#inicio');render();
+}
+function sairDoExemplo(){
+  modal('Começar de verdade?','O exemplo vai ser apagado e você começa do zero.',[
+    {t:'✅ Sim, começar',cls:'verde',f:()=>{db=vazio();salvarDb();location.replace('#inicio');render();}},{t:'Agora não'}]);
+}
+
+/* início */
+let mesVisto=hoje().slice(0,7);
+function mudaMes(n){const [a,m]=mesVisto.split('-').map(Number);const d=new Date(a,m-1+n,1);mesVisto=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');telaInicio();}
+function telaInicio(){
+  const r=resumo(mesVisto);
+  const bt=(t,extra)=>{const T=TIPOS[t];return `<button class="bigbt" style="--c:${T.cor}" onclick="ir('#novo/${t}')"><span class="ic">${T.icone}</span><span class="tx">${t==='gas'?'Gasto':T.nome}</span><small>${T.dica}</small></button>`;};
+  const ultimos=ordenados(db.docs).slice(0,5);
+  const diasSemCopia=db.ultimoBackup?Math.floor((Date.parse(hoje())-Date.parse(db.ultimoBackup))/864e5):999;
+  $('#app').innerHTML=`
+    ${db.empresa.exemplo?'<div class="faixa">👀 Isto é só um exemplo.<button onclick="sairDoExemplo()">Começar de verdade</button></div>':''}
+    <div class="mes"><button onclick="mudaMes(-1)" aria-label="Mês anterior">◀</button><b>${nomeMes(mesVisto)}</b><button onclick="mudaMes(1)" aria-label="Próximo mês">▶</button></div>
+    <div class="resumo">
+      <div class="r" style="--c:#16a05a"><span>💚 Entrou</span><b>${brl(r.entrou)}</b></div>
+      <div class="r" style="--c:#d9483b"><span>💸 Gastei</span><b>${brl(r.saiu)}</b></div>
+      <div class="r" style="--c:${r.sobrou<0?'#d9483b':'#1b3f99'}"><span>🟰 Sobrou</span><b>${brl(r.sobrou)}</b></div>
+    </div>
+    ${r.nFalta?`<button class="alerta amarelo" onclick="ir('#lista/receber')"><span>🟡 Falta receber <b>${brl(r.falta)}</b> (${r.nFalta})</span><span>›</span></button>`:''}
+    ${r.orcAbertos?`<button class="alerta" onclick="ir('#lista/esperando')"><span>📝 ${r.orcAbertos} orçamento${r.orcAbertos>1?'s':''} esperando resposta</span><span>›</span></button>`:''}
+    <h2 class="sec">O que você quer fazer?</h2>
+    <div class="grade">
+      ${bt('orc')}${bt('ven')}${bt('os')}${bt('rec')}${bt('gas')}
+      <button class="bigbt" style="--c:#7b4bd6" onclick="ir('#clientes')"><span class="ic">👥</span><span class="tx">Clientes</span><small>Meus clientes</small></button>
+    </div>
+    <button class="largo" onclick="ir('#lista/tudo')">📋 Ver tudo o que eu fiz</button>
+    ${ultimos.length?`<h2 class="sec">Últimos</h2><div class="lista">${ultimos.map(linhaDoc).join('')}</div>`:''}
+    ${db.docs.length>=5&&diasSemCopia>15&&!db.empresa.exemplo?`<button class="alerta" style="margin-top:16px" onclick="ir('#empresa')"><span>💾 Guarde uma cópia dos seus dados</span><span>›</span></button>`:''}
+    ${promptInstalar?'<button class="largo" onclick="instalar()">📲 Instalar no aparelho</button>':''}`;
+}
+
+/* formulário (orçamento, venda, OS, recibo) */
+let F={};
+function itemHTML(i){
+  i=i||{d:'',q:1,v:0};
+  return `<div class="item"><input class="iD" placeholder="O que é? Ex.: Troca de óleo" value="${esc(i.d)}">
+    <div class="iL"><label>Qtd<input class="iQ" inputmode="decimal" value="${esc(String(i.q||1).replace('.',','))}"></label>
+    <label>Preço de cada (R$)<input class="iV" inputmode="decimal" placeholder="0,00" value="${valorTexto(i.v)}"></label>
+    <button type="button" class="x" onclick="tiraItem(this)" aria-label="Tirar item">🗑️</button></div></div>`;
+}
+function addItem(){const box=$('#itens');box.insertAdjacentHTML('beforeend',itemHTML());box.lastElementChild.querySelector('.iD').focus();}
+function tiraItem(b){const box=$('#itens');if(box.children.length<=1){box.innerHTML=itemHTML();}else b.closest('.item').remove();somar();}
+function lerItens(){return [...document.querySelectorAll('#itens .item')].map(r=>({d:r.querySelector('.iD').value.trim(),q:valorNum(r.querySelector('.iQ').value)||1,v:valorNum(r.querySelector('.iV').value)})).filter(i=>i.d||i.v);}
+function somar(){$('#fTotal').textContent=brl(total({itens:lerItens()}));}
+const chipsForma=sel=>FORMAS.map(([f,e])=>`<button type="button" class="${sel===f?'on':''}" onclick="F.forma='${f}';marcaChip(this)">${e} ${f}</button>`).join('');
+function marcaChip(b){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}
+function escolhePago(v){
+  F.pago=v;document.querySelectorAll('.simnao button').forEach(b=>{const on=(b.dataset.v==='1')===v;b.classList.toggle('on',on);b.classList.toggle('nao',on&&!v);});
+  $('#formasBox').hidden=!v;
+}
+
+function telaForm(tipo,doc,cliId){
+  if(tipo==='gas')return telaGasto(doc);
+  const T=TIPOS[tipo];const ed=!!doc;
+  const cli=cliId?achaCli(cliId):null;
+  doc=doc||{itens:[{d:'',q:1,v:0}],data:hoje(),pago:tipo==='rec',forma:'',clienteNome:cli?cli.nome:'',clienteFone:cli?cli.fone:''};
+  F={tipo,doc:ed?doc:null,pago:!!doc.pago,forma:doc.forma||''};
+  let n=1;
+  $('#app').innerHTML=`
+    <h1 class="titulo"><span>${T.icone}</span>${ed?'Mudar '+T.nome.toLowerCase():T.novo}</h1>
+    <section class="passo"><h2><i>${n++}</i> ${tipo==='rec'?'Quem pagou?':'Para quem?'}</h2>
+      <label>Nome do cliente<input id="fNome" list="listaCli" autocomplete="off" placeholder="Ex.: Maria" value="${esc(doc.clienteNome)}"></label>
+      <datalist id="listaCli">${db.clientes.map(c=>`<option value="${esc(c.nome)}">`).join('')}</datalist>
+      <label>WhatsApp do cliente <em>(se quiser)</em><input id="fFone" inputmode="tel" placeholder="(14) 99999-9999" value="${esc(doc.clienteFone)}"></label>
+    </section>
+    ${tipo==='os'?`<section class="passo"><h2><i>${n++}</i> Qual o serviço?</h2>
+      <label>Aparelho, veículo ou lugar <em>(se quiser)</em><input id="fEquip" placeholder="Ex.: Geladeira, carro placa ABC-1234" value="${esc(doc.equip)}"></label>
+      <label>O que precisa fazer ou qual o problema<textarea id="fProb" placeholder="Ex.: Não está ligando">${esc(doc.prob)}</textarea></label></section>`:''}
+    <section class="passo"><h2><i>${n++}</i> ${tipo==='rec'?'Pagou pelo quê?':'O que é e quanto custa?'}</h2>
+      <div id="itens">${doc.itens.map(itemHTML).join('')}</div>
+      <button type="button" class="mais" onclick="addItem()">＋ Pôr mais um item</button>
+      <div class="totalbox">Total <b id="fTotal">${brl(total(doc))}</b></div>
+    </section>
+    ${tipo==='ven'||tipo==='os'?`<section class="passo"><h2><i>${n++}</i> Já recebeu o dinheiro?</h2>
+      <div class="simnao"><button type="button" data-v="1" onclick="escolhePago(true)">✅ Já recebi</button><button type="button" data-v="0" onclick="escolhePago(false)">⏳ Ainda não</button></div>
+      <div id="formasBox"><p style="margin-top:12px">Como pagou?</p><div class="chips">${chipsForma(F.forma)}</div></div></section>`:''}
+    ${tipo==='rec'?`<section class="passo"><h2><i>${n++}</i> Como pagou?</h2><div id="formasBox"><div class="chips">${chipsForma(F.forma)}</div></div></section>`:''}
+    <details class="maisop"${doc.obs?' open':''}><summary>Mais opções (data e observação)</summary>
+      <label>Data<input type="date" id="fData" value="${esc(doc.data||hoje())}"></label>
+      <label>Observação <em>(sai no papel)</em><textarea id="fObs" placeholder="${tipo==='orc'?'Ex.: Prazo de 3 dias para ficar pronto':'Ex.: Garantia de 90 dias'}">${esc(doc.obs)}</textarea></label>
+    </details>
+    <div class="rodape-acoes"><button class="bt" onclick="voltar()">Cancelar</button><button class="bt verde" onclick="salvarForm()">✅ Salvar</button></div>`;
+  if(tipo==='ven'||tipo==='os')escolhePago(F.pago);
+  $('#itens').addEventListener('input',somar);
+  const nome=$('#fNome');
+  const preenche=()=>{const c=db.clientes.find(x=>norm(x.nome)===norm(nome.value));if(c&&c.fone&&!$('#fFone').value)$('#fFone').value=c.fone;};
+  nome.addEventListener('change',preenche);nome.addEventListener('input',preenche);
+  if(!ed&&!cli)setTimeout(()=>nome.focus(),50);
+}
+function salvarForm(){
+  const tipo=F.tipo,nome=$('#fNome').value.trim(),fone=foneBonito($('#fFone').value),itens=lerItens();
+  if(!nome){aviso('Escreva o nome do cliente 🙂');$('#fNome').focus();return;}
+  if(!itens.some(i=>i.v>0)){aviso('Coloque pelo menos um item com preço 💰');const v=document.querySelector('#itens .iV');v&&v.focus();return;}
+  if((tipo==='ven'||tipo==='os')&&F.pago&&!F.forma){aviso('Toque em como o cliente pagou 👆');return;}
+  if(tipo==='rec'&&!F.forma){aviso('Toque em como o cliente pagou 👆');return;}
+  const c=acharOuCriarCliente(nome,fone);
+  let d=F.doc;
+  if(!d){d={id:novoId(),tipo,num:proximoNum(tipo),criado:Date.now()};db.docs.push(d);}
+  Object.assign(d,{clienteId:c.id,clienteNome:c.nome,clienteFone:fone||c.fone||'',itens,data:$('#fData').value||hoje(),obs:$('#fObs').value.trim()});
+  if(tipo==='os'){d.equip=$('#fEquip').value.trim();d.prob=$('#fProb').value.trim();}
+  if(tipo==='ven'||tipo==='os'){d.pago=!!F.pago;d.forma=d.pago?F.forma:'';d.pagoEm=d.pago?(d.pagoEm||hoje()):'';}
+  if(tipo==='rec'){d.pago=true;d.forma=F.forma;}
+  if(tipo==='orc'&&!d.status)d.status='esperando';
+  salvarDb();aviso('Salvo! ✅');location.replace('#doc/'+d.id);
+}
+
+/* gasto */
+function telaGasto(doc){
+  const ed=!!doc;doc=doc||{itens:[{d:'',q:1,v:0}],data:hoje()};F={tipo:'gas',doc:ed?doc:null};
+  const sug=['Material','Combustível','Aluguel','Luz / Água','Internet','Funcionário','Alimentação','Outro'];
+  $('#app').innerHTML=`
+    <h1 class="titulo"><span>💸</span>${ed?'Mudar gasto':'Anotar gasto'}</h1>
+    <section class="passo"><h2><i>1</i> Gastou com o quê?</h2>
+      <input id="gD" placeholder="Ex.: Gasolina" value="${esc(doc.itens[0].d)}">
+      <div class="chips">${sug.map(s=>`<button type="button" onclick="$('#gD').value='${s}';marcaChip(this)">${s}</button>`).join('')}</div></section>
+    <section class="passo"><h2><i>2</i> Quanto foi?</h2><input id="gV" class="grandao" inputmode="decimal" placeholder="R$ 0,00" value="${valorTexto(doc.itens[0].v)}"></section>
+    <section class="passo"><h2><i>3</i> Quando?</h2><input type="date" id="gData" value="${esc(doc.data)}">
+      <label>Observação <em>(se quiser)</em><textarea id="gObs">${esc(doc.obs)}</textarea></label></section>
+    <div class="rodape-acoes"><button class="bt" onclick="voltar()">Cancelar</button><button class="bt verde" onclick="salvarGasto()">✅ Salvar</button></div>`;
+  if(!ed)setTimeout(()=>$('#gD').focus(),50);
+}
+function salvarGasto(){
+  const desc=$('#gD').value.trim()||'Gasto',v=valorNum($('#gV').value);
+  if(!v){aviso('Escreva quanto foi 💰');$('#gV').focus();return;}
+  let d=F.doc;if(!d){d={id:novoId(),tipo:'gas',num:proximoNum('gas'),criado:Date.now()};db.docs.push(d);}
+  Object.assign(d,{itens:[{d:desc,q:1,v}],data:$('#gData').value||hoje(),obs:$('#gObs').value.trim()});
+  salvarDb();aviso('Gasto anotado 💸');location.replace('#inicio');
+}
+
+/* ver um papel */
+function telaDoc(id){
+  const d=acha(id);if(!d)return ir('#inicio');
+  const T=TIPOS[d.tipo],e=db.empresa,t=total(d);
+  if(d.tipo==='gas'){
+    $('#app').innerHTML=`<div class="cliTopo" style="border-top:6px solid ${T.cor}"><p>💸 Gasto · ${dataBR(d.data)}</p><h1>${esc(d.itens[0].d)}</h1><h1 class="neg" style="margin-top:6px">- ${brl(t)}</h1>${d.obs?`<p>${esc(d.obs)}</p>`:''}</div>
+      <div class="acoes"><div class="menores"><button onclick="ir('#editar/${d.id}')">✏️ Mudar</button><button onclick="apagar('${d.id}')">🗑️ Apagar</button></div></div>`;
+    return;
+  }
+  const orig=d.origem?acha(d.origem):null;
+  const recFeito=db.docs.find(r=>r.tipo==='rec'&&r.origem===d.id);
+  const filho=d.tipo==='orc'?db.docs.find(x=>x.origem===d.id):null;
+  let acoes=`<button class="bt whats" onclick="mandarWhats('${d.id}')">📲 Mandar no WhatsApp</button>
+    <button class="bt azul" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>`;
+  if(d.tipo==='orc'&&d.status==='esperando')acoes+=`<button class="bt verde" onclick="aprovar('${d.id}')">👍 Cliente aprovou</button><button class="bt" onclick="recusar('${d.id}')">👎 Não aprovou</button>`;
+  if(filho)acoes+=`<button class="bt" style="grid-column:1/-1" onclick="ir('#doc/${filho.id}')">${TIPOS[filho.tipo].icone} Ver ${TIPOS[filho.tipo].nome.toLowerCase()} que saiu dele</button>`;
+  if((d.tipo==='ven'||d.tipo==='os')&&!d.pago)acoes+=`<button class="bt amarelo" style="grid-column:1/-1" onclick="receber('${d.id}')">💰 Recebi o dinheiro</button>`;
+  if((d.tipo==='ven'||d.tipo==='os')&&d.pago)acoes+=`<button class="bt" style="grid-column:1/-1" onclick="fazerRecibo('${d.id}')">🧾 ${recFeito?'Ver o recibo':'Fazer recibo disso'}</button>`;
+  acoes+=`<div class="menores"><button onclick="ir('#editar/${d.id}')">✏️ Mudar</button><button onclick="apagar('${d.id}')">🗑️ Apagar</button></div>`;
+  const linhas=d.itens.map(i=>`<tr><td>${esc(i.d)||'—'}</td><td class="n">${String(i.q).replace('.',',')}</td><td class="n">${brl(i.v)}</td><td class="n">${brl(i.q*i.v)}</td></tr>`).join('');
+  let status='';
+  if(d.tipo==='orc')status=`<div class="p-status esp">Orçamento válido por ${e.validade||7} dias.${e.pix?' Pix: '+esc(e.pix):''}</div>`;
+  else if(d.pago)status=`<div class="p-status ok">✅ Pago${d.forma?' em '+esc(d.forma):''}</div>`;
+  else status=`<div class="p-status esp">⏳ Falta pagar${e.pix?' — Pix: '+esc(e.pix):''}</div>`;
+  const assin=d.tipo==='os'?`<div class="p-assin"><div>Cliente</div><div>${esc(e.nome)}</div></div>`
+    :(d.tipo==='rec'||(d.tipo==='ven'&&d.pago))?`<div class="p-assin"><div>${esc(e.nome)}${e.doc?'<br>'+esc(e.doc):''}</div></div>`:'';
+  $('#app').innerHTML=`
+    <div class="acoes nao-imprime">${acoes}</div>
+    ${orig?`<button class="origem nao-imprime" onclick="ir('#doc/${orig.id}')">Veio ${orig.tipo==='orc'?'do':'da'} ${TIPOS[orig.tipo].nome} Nº ${numero(orig.num)} ›</button>`:''}
+    <article class="papel" style="--c:${T.cor}">
+      <div class="p-topo">${e.logo?`<img src="${e.logo}" alt="">`:''}
+        <div><b class="p-emp">${esc(e.nome)}</b><small>${[e.doc,e.fone].filter(Boolean).map(esc).join(' · ')}</small>${e.end?`<small>${esc(e.end)}</small>`:''}</div>
+        <div class="p-num"><span>${T.nome.toUpperCase()}</span><b>Nº ${numero(d.num)}</b><small>${dataBR(d.data)}</small></div></div>
+      <div class="p-cli"><small>Cliente</small><b>${esc(d.clienteNome)}</b>${d.clienteFone?' · '+esc(d.clienteFone):''}</div>
+      ${d.tipo==='os'&&(d.equip||d.prob)?`<div class="p-os"><div><small>Aparelho / veículo</small>${esc(d.equip)||'—'}</div><div><small>Serviço / problema</small>${esc(d.prob)||'—'}</div></div>`:''}
+      ${d.tipo==='rec'?`<p class="p-texto">Recebi de <b>${esc(d.clienteNome)}</b> a importância de <b>${brl(t)}</b> (${extenso(t)}), referente a: ${d.itens.map(i=>esc(i.d)).filter(Boolean).join(', ')||'serviços prestados'}.</p>`:''}
+      <table class="p-tab"><thead><tr><th>Item</th><th class="n">Qtd</th><th class="n">Preço</th><th class="n">Total</th></tr></thead><tbody>${linhas}</tbody></table>
+      <div class="p-total">TOTAL <b>${brl(t)}</b></div>
+      ${status}
+      ${d.obs?`<div class="p-obs"><b>Observação:</b> ${esc(d.obs)}</div>`:''}
+      ${assin}
+      ${d.tipo==='rec'?`<p class="p-rod">${esc(e.end?e.end.split('-').pop().trim()+', ':'')}${dataBR(d.data)}</p>`:''}
+      ${e.rodape?`<p class="p-rod">${esc(e.rodape)}</p>`:''}
+    </article>`;
+}
+function textoWhats(d){
+  const T=TIPOS[d.tipo],e=db.empresa;
+  let t=`*${e.nome}*\n${T.icone} *${T.nome} Nº ${numero(d.num)}* — ${dataBR(d.data)}\nCliente: ${d.clienteNome}\n`;
+  if(d.equip)t+=`Aparelho/veículo: ${d.equip}\n`;
+  if(d.prob)t+=`Serviço: ${d.prob}\n`;
+  t+='\n';d.itens.forEach(i=>{t+=`• ${i.q!==1?String(i.q).replace('.',',')+'x ':''}${i.d||'Item'} — ${brl(i.q*i.v)}\n`;});
+  t+=`\n*Total: ${brl(total(d))}*\n`;
+  if(d.tipo==='orc')t+=`Válido por ${e.validade||7} dias.\n`;
+  else if(d.pago)t+=`✅ ${d.tipo==='rec'?'Recebido':'Pago'}${d.forma?' em '+d.forma:''}. Obrigado!\n`;
+  else t+=`⏳ Falta pagar\n`;
+  if(e.pix&&!d.pago)t+=`Pix: ${e.pix}\n`;
+  if(d.obs)t+=`\nObs.: ${d.obs}\n`;
+  if(e.rodape)t+=`\n${e.rodape}`;
+  return t;
+}
+function foneWhats(f){f=String(f||'').replace(/\D/g,'');if(f.length===10||f.length===11)f='55'+f;return f;}
+function mandarWhats(id){const d=acha(id);window.open('https://wa.me/'+foneWhats(d.clienteFone)+'?text='+encodeURIComponent(textoWhats(d)),'_blank');}
+function receber(id){
+  const d=acha(id);
+  modal('💰 Como o cliente pagou?','',[...FORMAS.map(([f,e])=>({t:e+' '+f,cls:'azul',f:()=>{d.pago=true;d.forma=f;d.pagoEm=hoje();salvarDb();aviso('Anotado! 💚');telaDoc(id);}})),{t:'Cancelar'}]);
+}
+function aprovar(id){
+  modal('👍 Que bom! E agora?','Escolha o que esse orçamento vira:',[
+    {t:'🛒 Virar venda',cls:'verde',f:()=>virar(id,'ven')},
+    {t:'🔧 Virar ordem de serviço',cls:'vermelho',f:()=>virar(id,'os')},
+    {t:'Só marcar como aprovado',f:()=>{acha(id).status='aprovado';salvarDb();telaDoc(id);}},
+    {t:'Cancelar'}]);
+}
+function recusar(id){acha(id).status='recusado';salvarDb();aviso('Marcado como não aprovado');telaDoc(id);}
+function virar(id,tipo){
+  const o=acha(id);o.status='aprovado';
+  const n={id:novoId(),tipo,num:proximoNum(tipo),criado:Date.now(),data:hoje(),clienteId:o.clienteId,clienteNome:o.clienteNome,clienteFone:o.clienteFone,
+    itens:o.itens.map(i=>({...i})),obs:o.obs||'',origem:o.id,pago:false,forma:'',pagoEm:''};
+  db.docs.push(n);salvarDb();aviso(TIPOS[tipo].nome+' criada ✅');ir('#doc/'+n.id);
+}
+function fazerRecibo(id){
+  const o=acha(id);const ja=db.docs.find(r=>r.tipo==='rec'&&r.origem===id);if(ja)return ir('#doc/'+ja.id);
+  const n={id:novoId(),tipo:'rec',num:proximoNum('rec'),criado:Date.now(),data:o.pagoEm||hoje(),clienteId:o.clienteId,clienteNome:o.clienteNome,clienteFone:o.clienteFone,
+    itens:o.itens.map(i=>({...i})),obs:'',origem:o.id,pago:true,forma:o.forma||''};
+  db.docs.push(n);salvarDb();aviso('Recibo pronto 🧾');ir('#doc/'+n.id);
+}
+function apagar(id){
+  const d=acha(id),T=TIPOS[d.tipo];
+  modal('🗑️ Apagar?',`Apagar ${d.tipo==='gas'?'este gasto':'este '+T.nome.toLowerCase()}? Não dá pra desfazer.`,[
+    {t:'Sim, apagar',cls:'vermelho',f:()=>{db.docs=db.docs.filter(x=>x.id!==id);db.docs.forEach(x=>{if(x.origem===id)delete x.origem;});salvarDb();aviso('Apagado');location.replace('#inicio');}},
+    {t:'Não, deixa'}]);
+}
+
+/* ver tudo */
+const FILTROS=[['tudo','Tudo'],['orc','📝 Orçamentos'],['ven','🛒 Vendas'],['os','🔧 Serviços'],['rec','🧾 Recibos'],['gas','💸 Gastos'],['receber','🟡 Falta receber'],['esperando','⏳ Orçamentos esperando']];
+let busca='';
+function filtrar(f){
+  return ordenados(db.docs.filter(d=>{
+    if(f==='receber'&&!((d.tipo==='ven'||d.tipo==='os')&&!d.pago))return false;
+    if(f==='esperando'&&!(d.tipo==='orc'&&d.status==='esperando'))return false;
+    if(TIPOS[f]&&d.tipo!==f)return false;
+    if(busca){const q=norm(busca);const txt=norm([d.clienteNome,...d.itens.map(i=>i.d),d.equip,numero(d.num)].join(' '));if(!txt.includes(q))return false;}
+    return true;}));
+}
+function telaLista(f){
+  $('#app').innerHTML=`<h1 class="titulo">📋 Tudo o que eu fiz</h1>
+    <div class="filtros">${FILTROS.map(([k,n])=>`<button class="${k===f?'on':''}" onclick="location.replace('#lista/${k}')">${n}</button>`).join('')}</div>
+    <input class="busca" id="busca" placeholder="🔍 Procurar pelo nome" value="${esc(busca)}">
+    <div id="res"></div>`;
+  const pinta=()=>{const l=filtrar(f);const soma=l.filter(d=>d.tipo!=='orc'&&contaNoCaixa(d)).reduce((s,d)=>s+(d.tipo==='gas'?-1:1)*total(d),0);
+    $('#res').innerHTML=(f==='receber'&&l.length?`<div class="alerta amarelo" style="margin:0 0 10px">Total que falta receber: <b>${brl(l.reduce((s,d)=>s+total(d),0))}</b></div>`:'')+listaHTML(l);};
+  $('#busca').addEventListener('input',e=>{busca=e.target.value;pinta();});
+  pinta();
+  const on=document.querySelector('.filtros .on');on&&on.scrollIntoView({inline:'center',block:'nearest'});
+}
+
+/* clientes */
+let buscaCli='';
+function telaClientes(){
+  $('#app').innerHTML=`<h1 class="titulo">👥 Meus clientes</h1>
+    <button class="bt verde" style="width:100%;margin-bottom:12px" onclick="ir('#novocliente')">＋ Novo cliente</button>
+    <input class="busca" id="bCli" placeholder="🔍 Procurar cliente" value="${esc(buscaCli)}"><div id="resCli"></div>`;
+  const pinta=()=>{
+    const l=db.clientes.filter(c=>!buscaCli||norm(c.nome).includes(norm(buscaCli))).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+    $('#resCli').innerHTML=l.length?`<div class="lista">${l.map(c=>{const falta=db.docs.filter(d=>d.clienteId===c.id&&(d.tipo==='ven'||d.tipo==='os')&&!d.pago).reduce((s,d)=>s+total(d),0);
+      return `<button class="linha" onclick="ir('#cliente/${c.id}')"><span class="ic" style="background:#7b4bd61f">👤</span><span class="meio"><b>${esc(c.nome)}</b><small>${esc(c.fone)||'sem WhatsApp'}</small></span><span class="fim">${falta?`<span class="selo esp">Deve ${brl(falta)}</span>`:''}</span></button>`;}).join('')}</div>`
+      :'<div class="vazio">Nenhum cliente ainda.<br>Eles aparecem aqui sozinhos quando você faz um orçamento ou venda 🙂</div>';};
+  $('#bCli').addEventListener('input',e=>{buscaCli=e.target.value;pinta();});pinta();
+}
+function telaCliente(id){
+  const c=achaCli(id);if(!c)return ir('#clientes');
+  const docs=ordenados(db.docs.filter(d=>d.clienteId===id));
+  const pagou=docs.filter(d=>d.tipo!=='orc'&&contaNoCaixa(d)&&d.pago).reduce((s,d)=>s+total(d),0);
+  const falta=docs.filter(d=>(d.tipo==='ven'||d.tipo==='os')&&!d.pago).reduce((s,d)=>s+total(d),0);
+  $('#app').innerHTML=`<div class="cliTopo"><h1>👤 ${esc(c.nome)}</h1>${c.fone?`<p>📱 ${esc(c.fone)}</p>`:''}${c.end?`<p>📍 ${esc(c.end)}</p>`:''}${c.obs?`<p>${esc(c.obs)}</p>`:''}</div>
+    <div class="resumo" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
+      <div class="r" style="--c:#16a05a"><span>💚 Já pagou</span><b>${brl(pagou)}</b></div>
+      <div class="r" style="--c:#c98a00"><span>🟡 Falta pagar</span><b>${brl(falta)}</b></div></div>
+    <div class="acoes">
+      ${c.fone?`<button class="bt whats" onclick="window.open('https://wa.me/${foneWhats(c.fone)}','_blank')">📲 Chamar no WhatsApp</button>`:''}
+      <button class="bt azul" onclick="ir('#novo/orc/${c.id}')">📝 Fazer orçamento</button>
+      <button class="bt verde" onclick="ir('#novo/ven/${c.id}')">🛒 Fazer venda</button>
+      <button class="bt" onclick="ir('#novo/os/${c.id}')">🔧 Ordem de serviço</button>
+      <div class="menores"><button onclick="ir('#editarcliente/${c.id}')">✏️ Mudar dados</button></div></div>
+    <h2 class="sec">O que ele já fez</h2>${listaHTML(docs)}`;
+}
+function telaClienteForm(id){
+  const c=id?achaCli(id):{nome:'',fone:'',end:'',obs:''};if(!c)return ir('#clientes');
+  $('#app').innerHTML=`<h1 class="titulo">👤 ${id?'Mudar cliente':'Novo cliente'}</h1>
+    <section class="passo"><label>Nome<input id="cNome" value="${esc(c.nome)}"></label>
+      <label>WhatsApp<input id="cFone" inputmode="tel" placeholder="(14) 99999-9999" value="${esc(c.fone)}"></label>
+      <label>Endereço <em>(se quiser)</em><input id="cEnd" value="${esc(c.end)}"></label>
+      <label>Anotação <em>(se quiser)</em><textarea id="cObs">${esc(c.obs)}</textarea></label></section>
+    ${id?`<button class="link" style="display:block;margin:0 auto;color:var(--vermelho)" onclick="apagarCliente('${id}')">🗑️ Apagar este cliente</button>`:''}
+    <div class="rodape-acoes"><button class="bt" onclick="voltar()">Cancelar</button><button class="bt verde" onclick="salvarCliente('${id||''}')">✅ Salvar</button></div>`;
+  if(!id)setTimeout(()=>$('#cNome').focus(),50);
+}
+function salvarCliente(id){
+  const nome=$('#cNome').value.trim();if(!nome){aviso('Escreva o nome 🙂');return;}
+  const outro=db.clientes.find(x=>norm(x.nome)===norm(nome)&&x.id!==id);
+  if(outro){aviso('Já tem um cliente com esse nome');return;}
+  let c=id?achaCli(id):null;if(!c){c={id:novoId()};db.clientes.push(c);}
+  Object.assign(c,{nome,fone:foneBonito($('#cFone').value),end:$('#cEnd').value.trim(),obs:$('#cObs').value.trim()});
+  db.docs.forEach(d=>{if(d.clienteId===c.id){d.clienteNome=c.nome;if(c.fone)d.clienteFone=c.fone;}});
+  salvarDb();aviso('Cliente salvo ✅');location.replace('#cliente/'+c.id);
+}
+function apagarCliente(id){
+  modal('Apagar cliente?','Os orçamentos e vendas dele continuam guardados.',[
+    {t:'Sim, apagar',cls:'vermelho',f:()=>{db.clientes=db.clientes.filter(c=>c.id!==id);salvarDb();aviso('Cliente apagado');location.replace('#clientes');}},{t:'Não, deixa'}]);
+}
+
+/* minha empresa */
+let logoTemp;
+function telaEmpresa(){
+  const e=db.empresa;logoTemp=e.logo||'';
+  $('#app').innerHTML=`<h1 class="titulo">⚙️ Minha empresa</h1>
+    <section class="passo"><h2>Seus dados</h2><p>Isso aparece nos orçamentos, recibos e vendas.</p>
+      <label>Nome da empresa<input id="eNome" value="${esc(e.nome)}"></label>
+      <label>CPF ou CNPJ <em>(se quiser)</em><input id="eDoc" value="${esc(e.doc)}"></label>
+      <label>WhatsApp<input id="eFone" inputmode="tel" value="${esc(e.fone)}"></label>
+      <label>Endereço e cidade <em>(se quiser)</em><input id="eEnd" placeholder="Rua, número - Cidade" value="${esc(e.end)}"></label>
+      <label>Chave Pix <em>(se quiser)</em><input id="ePix" value="${esc(e.pix)}"></label>
+      <label>Logo <em>(se quiser)</em><input type="file" accept="image/*" onchange="pegaLogo(this)"></label>
+      <div class="logoPrev" id="logoPrev">${logoTemp?`<img src="${logoTemp}" alt=""><br><button class="link" onclick="logoTemp='';$('#logoPrev').innerHTML=''">Tirar logo</button>`:''}</div>
+      <label>Frase no fim dos papéis<input id="eRod" placeholder="Ex.: Obrigado pela preferência!" value="${esc(e.rodape)}"></label>
+      <label>Orçamento vale por quantos dias?<input id="eVal" inputmode="numeric" value="${esc(e.validade||7)}"></label>
+      <button class="bt verde" style="width:100%;margin-top:16px" onclick="salvarEmpresa()">✅ Salvar meus dados</button></section>
+    <section class="passo"><h2>💾 Cópia de segurança</h2>
+      <p>Tudo fica guardado <b>neste aparelho</b>. De vez em quando, baixe uma cópia — se trocar de celular ou computador, é só restaurar.${db.ultimoBackup?' Última cópia: '+dataBR(db.ultimoBackup)+'.':''}</p>
+      <div class="acoes" style="margin:10px 0 0"><button class="bt azul" onclick="baixarCopia()">⬇️ Baixar cópia</button>
+      <label class="bt" style="margin:0;cursor:pointer">⬆️ Restaurar cópia<input type="file" accept=".json,application/json" hidden onchange="restaurar(this)"></label></div></section>
+    ${promptInstalar?'<button class="largo" onclick="instalar()">📲 Instalar no aparelho</button>':''}
+    <button class="link" style="display:block;margin:16px auto 0;color:var(--vermelho)" onclick="apagarTudo()">Apagar tudo e começar do zero</button>
+    <p class="versao">Notinha Fácil · versão ${APP_VERSAO} · Keller IA</p>`;
+}
+function pegaLogo(inp){
+  const f=inp.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const s=Math.min(1,320/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);logoTemp=c.toDataURL('image/png');$('#logoPrev').innerHTML=`<img src="${logoTemp}" alt="">`;URL.revokeObjectURL(img.src);};
+  img.onerror=()=>aviso('Não consegui abrir essa imagem');img.src=URL.createObjectURL(f);
+}
+function salvarEmpresa(){
+  const nome=$('#eNome').value.trim();if(!nome){aviso('O nome da empresa não pode ficar vazio');return;}
+  Object.assign(db.empresa,{nome,doc:$('#eDoc').value.trim(),fone:foneBonito($('#eFone').value),end:$('#eEnd').value.trim(),pix:$('#ePix').value.trim(),
+    logo:logoTemp||'',rodape:$('#eRod').value.trim(),validade:parseInt($('#eVal').value)||7});
+  salvarDb();aviso('Dados salvos ✅');$('#nomeEmp').textContent=nome;
+}
+function baixarCopia(){
+  db.ultimoBackup=hoje();salvarDb();
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+  a.download='notinha-facil-copia-'+hoje()+'.json';document.body.appendChild(a);a.click();a.remove();aviso('Cópia baixada 💾');
+}
+function restaurar(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.docs))throw 0;
+    modal('Restaurar esta cópia?','O que está no aparelho agora vai ser trocado pelo que está na cópia.',[
+      {t:'✅ Sim, restaurar',cls:'verde',f:()=>{db=Object.assign(vazio(),d);salvarDb();aviso('Cópia restaurada ✅');location.replace('#inicio');render();}},{t:'Cancelar'}]);
+  }catch(_){aviso('Esse arquivo não é uma cópia do Notinha Fácil');}};
+  r.readAsText(f);inp.value='';
+}
+function apagarTudo(){
+  modal('⚠️ Apagar tudo?','Todos os orçamentos, vendas, recibos, gastos e clientes deste aparelho somem. Baixe uma cópia antes se quiser guardar.',[
+    {t:'Sim, apagar tudo',cls:'vermelho',f:()=>{db=vazio();salvarDb();location.replace('#inicio');render();}},{t:'Não, voltar'}]);
+}
+
+/* instalar como aplicativo */
+let promptInstalar=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstalar=e;const r=(location.hash||'#inicio').slice(1);if(r==='inicio'||r==='empresa')render();});
+function instalar(){if(!promptInstalar)return;promptInstalar.prompt();promptInstalar=null;render();}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* atualização automática: confere versão nova e recarrega quando ninguém está preenchendo nada */
+let versaoNova='';
+function talvezAtualizar(){
+  if(!versaoNova||!$('#modal').hidden)return;
+  const r=(location.hash||'').slice(1).split('/')[0];if(['novo','editar','novocliente','editarcliente','empresa'].includes(r))return;
+  const k='notinha_tentou_'+versaoNova;try{const n=+sessionStorage.getItem(k)||0;if(n>=2)return;sessionStorage.setItem(k,String(n+1));}catch(_){}
+  const go=()=>location.replace(location.pathname+'?v='+encodeURIComponent(versaoNova)+location.hash);
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(()=>setTimeout(go,300));else go();
+}
+async function checaVersao(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_VERSAO){versaoNova=j.v;talvezAtualizar();}}catch(_){}}
+setInterval(checaVersao,5*60*1000);setInterval(talvezAtualizar,20*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checaVersao();});
+setTimeout(checaVersao,8000);
+if(new URLSearchParams(location.search).has('v'))history.replaceState(null,'',location.pathname+location.hash);
+
+/* outro aparelho/aba mudou os dados */
+window.addEventListener('storage',e=>{if(e.key===CHAVE){db=carregar();const r=(location.hash||'').slice(1).split('/')[0];if(!['novo','editar','novocliente','editarcliente','empresa'].includes(r))render();}});
+
+render();
+</script>
+</body>
+</html>

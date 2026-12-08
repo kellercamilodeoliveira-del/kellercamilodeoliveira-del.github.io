@@ -140,3 +140,12 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Dados: Firebase `escritorio-c3acb`, coleção `config` (já liberada para leitura e escrita pública, a mesma que o motor usa), documentos `votacao-<id>`. Campos: `tipo:'votacao'`, `pergunta`, `descricao`, `opcoes` (lista), contadores `v0`, `v1`… e `total` (somados com increment), `aberta`, `resultado` ('sempre' | 'fim'), `adminHash` (sha256 da chave do painel), `criado`. Nenhuma regra nova no Firebase.
 - Um voto por aparelho (localStorage `votou-<id>`). Serve para enquetes e decisões do dia a dia; NÃO é votação oficial/secreta com identificação do eleitor.
 - Painel: resultado ao vivo (atualiza a cada 3 s), copiar link, mandar no WhatsApp, QR Code, encerrar/reabrir, resultado no WhatsApp. "Minhas votações" fica no aparelho de quem criou (localStorage `votacoes-keller-v1`).
+
+## Notinha Fácil — orçamentos, vendas, OS, recibos e gastos (produto Keller IA)
+- App: https://kellercamilodeoliveira-del.github.io/apps/notinha/ (arquivo único `apps/notinha/index.html`).
+- Feito em dez/2026 para um cliente que achou o N2Invoice difícil: mesmas funções principais (Orçamento, Venda, Ordem de Serviço, Recibo, Gasto, Clientes, painel do mês), mas simples a ponto de uma criança usar. Manter assim: botões grandes, passos numerados, poucas palavras.
+- Orçamento aprovado vira Venda ou OS; Venda/OS paga gera Recibo (recibo com `origem` não conta de novo no caixa). Recibo sai com valor por extenso.
+- Mandar no WhatsApp (wa.me com o texto do papel) e Imprimir/Salvar PDF (impressão do navegador, só o papel).
+- Dados ficam só no aparelho (localStorage `notinha-facil-v1`), com cópia de segurança em ⚙️ Minha empresa. Não mudar essa chave sem passar pelo Keller.
+- Botão "Só quero ver um exemplo" na primeira tela, para demonstração ao cliente.
+- PWA: `sw.js` com `PREFIXO='notinha-'`. A cada publicação subir APP_VERSAO (index.html), VERSAO (sw.js) e version.json com o mesmo valor.
