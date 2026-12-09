@@ -133,6 +133,8 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
   - Os painéis do MR Truck (Fichas e Estoque) escondem os documentos com `tipo:'quadro'` da lista de oficinas.
 - Administrador = regra `pontoMaster()` (keller_camilo@hotmail.com ou kellercamilodeoliveira@gmail.com). Painel: criar equipe, Liberar / Teste 7 dias / Bloquear, liberar o login de cada pessoa, bloquear/liberar pessoa, mandar troca de senha, abrir o quadro de qualquer equipe.
 - Tarefa: título, responsável, prazo, status, progresso, Andamento (com data, hora e quem fez), Lembretes (vencidos no topo) e Comentários.
+- Aviso no WhatsApp: ao fechar uma tarefa nova (ou trocar o responsável), o app chama `POST /tarefas/aviso` do motor (motor-whatsapp-keller-ia, arquivo tarefas.js) com o login da pessoa; o motor manda no WhatsApp do responsável. O WhatsApp de cada pessoa fica em `membros[].wa` (cadastrado em Pessoas e acessos).
+- Instalar como app: botão "Instalar app" no topo e no login (Android/computador instala direto; iPhone mostra o passo a passo do Safari).
 - Publicar: subir `APP_VERSAO` (index.html), `VERSAO` (sw.js) e `version.json` com o mesmo valor (t2, t3…). O app aberto se atualiza sozinho.
 
 ## Votação por Link (produto Keller IA)
