@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar de Imóveis Botucatu</title>
+<meta name="description" content="Diga o imóvel que você procura em Botucatu e receba no WhatsApp quando aparecer. Demonstração Keller IA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: corretor de confiança da cidade — direto, sem enrolação
+   IDEA: o radar que fica ligado procurando a casa certa enquanto a pessoa vive a vida
+   COLOUR and TYPE: azul-noite + creme + laranja-tijolo; Barlow Condensed + Inter */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ee,#0f1620);--card:light-dark(#ffffff,#172231);--ink:light-dark(#152030,#e8edf3);
+--mut:light-dark(#5e6b7a,#9aa8b8);--line:light-dark(#e2dcd2,#2a3a4f);--brand:#14304f;--acc:#d2572b;
+--grn:light-dark(#2e7d32,#7fd38a);--amb:light-dark(#a87500,#f3c44b);--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1620;--card:#172231;--ink:#e8edf3;--mut:#9aa8b8;--line:#2a3a4f}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+header{background:var(--brand);color:#eef3f8;padding:22px 16px 26px}
+.wrap{max-width:920px;margin:auto}
+header .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(34px,7vw,50px)}
+header p{margin:6px 0 0;color:#c4d3e3;max-width:620px}
+.tag{background:var(--acc);color:#fff;font-weight:600;font-size:13px;padding:4px 10px;border-radius:99px;white-space:nowrap}
+nav{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+nav button{font:600 15px Inter,sans-serif;border:1px solid #3c5a7d;background:transparent;color:#dce6f0;padding:8px 14px;border-radius:99px;cursor:pointer}
+nav button.on{background:#eef3f8;color:var(--brand);border-color:#eef3f8}
+main{padding:20px 16px 56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.alug{display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center}
+.alug .num{font-size:clamp(34px,8vw,48px);color:var(--acc)}
+label.q{display:block;font-weight:600;margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:7px 13px;cursor:pointer;background:var(--bg);font-size:15px}
+.chips input:checked+span{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chips input:focus-visible+span{outline:3px solid var(--acc)}
+input[type=text],input[type=tel],input[type=number]{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ok{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:15px;color:var(--mut)}
+.ok input{margin-top:4px;width:18px;height:18px;flex:none}
+.btn{display:inline-block;font:600 17px Inter,sans-serif;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:13px 20px;cursor:pointer;margin-top:16px;text-decoration:none}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.err{color:var(--red);font-weight:600;margin-top:10px}
+.imv{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.im{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.im .num{font-size:28px}
+.im small{color:var(--mut)}
+.ex{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.lead{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;border-top:1px solid var(--line);padding:12px 0}
+.lead:first-child{border-top:0}
+.nota{font:700 22px "Barlow Condensed",sans-serif;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.nA{background:var(--acc)}.nB{background:#b78a1b}.nC{background:#6b7785}
+.lead b{font-size:17px}
+.lead p{margin:2px 0;color:var(--mut);font-size:15px}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.counts .card{margin:0;padding:12px 14px}
+.counts .num{font-size:36px;display:block}
+.counts small{color:var(--mut);font-size:13px}
+.hide{display:none}
+footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 30px}
+@media (max-width:560px){.two{grid-template-columns:1fr}.alug{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="row"><h1>Radar de Imóveis · Botucatu</h1><span class="tag">Demonstração</span></div>
+  <p>Diga o imóvel que você procura. O radar fica ligado e te avisa no WhatsApp assim que aparecer um que combina com você.</p>
+  <nav>
+   <button class="on" data-aba="cli">Para o cliente</button>
+   <button data-aba="cor">Painel do corretor</button>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+<!-- ===== CLIENTE ===== -->
+<section id="cli">
+ <div class="card alug">
+  <div>
+   <h2 style="font-size:26px">Quanto do seu aluguel já foi embora?</h2>
+   <label class="q" for="alu">Quanto você paga de aluguel por mês? (R$)</label>
+   <input id="alu" type="number" inputmode="numeric" min="0" step="50" placeholder="ex.: 1500">
+  </div>
+  <div aria-live="polite"><span class="num" id="aluR">—</span><small id="aluT" style="color:var(--mut);display:block">em 10 anos, sem virar seu</small></div>
+ </div>
+
+ <form class="card" id="f" novalidate>
+  <h2 style="font-size:26px">O que você procura?</h2>
+
+  <label class="q">Quero</label>
+  <div class="chips" data-n="obj">
+   <label><input type="radio" name="obj" value="Comprar" checked><span>Comprar</span></label>
+   <label><input type="radio" name="obj" value="Alugar"><span>Alugar</span></label>
+  </div>
+
+  <label class="q">Tipo de imóvel</label>
+  <div class="chips">
+   <label><input type="checkbox" name="tipo" value="Casa"><span>Casa</span></label>
+   <label><input type="checkbox" name="tipo" value="Apartamento"><span>Apartamento</span></label>
+   <label><input type="checkbox" name="tipo" value="Terreno"><span>Terreno</span></label>
+   <label><input type="checkbox" name="tipo" value="Chácara"><span>Chácara</span></label>
+  </div>
+
+  <label class="q">Bairros que te interessam</label>
+  <div class="chips" id="bairros"></div>
+
+  <label class="q">Até quanto quer pagar?</label>
+  <div class="chips">
+   <label><input type="radio" name="faixa" value="250"><span>Até R$ 250 mil</span></label>
+   <label><input type="radio" name="faixa" value="400"><span>Até R$ 400 mil</span></label>
+   <label><input type="radio" name="faixa" value="600"><span>Até R$ 600 mil</span></label>
+   <label><input type="radio" name="faixa" value="9999"><span>Acima de R$ 600 mil</span></label>
+  </div>
+
+  <label class="q">Quartos</label>
+  <div class="chips">
+   <label><input type="radio" name="qt" value="1"><span>1+</span></label>
+   <label><input type="radio" name="qt" value="2"><span>2+</span></label>
+   <label><input type="radio" name="qt" value="3"><span>3+</span></label>
+  </div>
+
+  <label class="q">Como pretende pagar?</label>
+  <div class="chips">
+   <label><input type="radio" name="pag" value="Crédito aprovado"><span>Já tenho crédito aprovado</span></label>
+   <label><input type="radio" name="pag" value="Vou financiar"><span>Vou financiar</span></label>
+   <label><input type="radio" name="pag" value="À vista"><span>À vista</span></label>
+   <label><input type="radio" name="pag" value="Não sei ainda"><span>Ainda não sei</span></label>
+  </div>
+
+  <label class="q">Para quando?</label>
+  <div class="chips">
+   <label><input type="radio" name="prazo" value="Até 3 meses"><span>Até 3 meses</span></label>
+   <label><input type="radio" name="prazo" value="Até 6 meses"><span>Até 6 meses</span></label>
+   <label><input type="radio" name="prazo" value="Só pesquisando"><span>Só pesquisando</span></label>
+  </div>
+
+  <div class="two" style="margin-top:6px">
+   <div><label class="q" for="nome">Seu nome</label><input id="nome" type="text" autocomplete="name"></div>
+   <div><label class="q" for="zap">Seu WhatsApp</label><input id="zap" type="tel" inputmode="tel" placeholder="(14) 9xxxx-xxxx" autocomplete="tel"></div>
+  </div>
+
+  <label class="ok"><input type="checkbox" id="lgpd"> Autorizo a imobiliária a me mandar imóveis pelo WhatsApp. Posso pedir para parar quando quiser.</label>
+  <div class="err" id="err" role="alert"></div>
+  <button class="btn" type="submit">Ligar meu radar</button>
+ </form>
+
+ <section id="res" class="card hide" aria-live="polite">
+  <h2 style="font-size:28px">Radar ligado, <span id="rNome"></span>!</h2>
+  <p id="rTxt" style="color:var(--mut);margin:6px 0 0"></p>
+  <div class="imv" id="rImv"></div>
+  <a class="btn" id="rZap" target="_blank" rel="noopener">Falar agora com o corretor no WhatsApp</a>
+  <button class="btn sec" type="button" id="rNovo">Fazer outra busca</button>
+ </section>
+</section>
+
+<!-- ===== CORRETOR ===== -->
+<section id="cor" class="hide">
+ <div class="counts">
+  <div class="card"><span class="num" id="cA">0</span><small>🔥 Quentes (crédito ou prazo curto)</small></div>
+  <div class="card"><span class="num" id="cB">0</span><small>Mornas</small></div>
+  <div class="card"><span class="num" id="cC">0</span><small>Só pesquisando</small></div>
+ </div>
+ <div class="card">
+  <h2 style="font-size:24px">Quem ligou o radar</h2>
+  <p style="color:var(--mut);margin:4px 0 8px;font-size:15px">Nesta demonstração, os cadastros ficam só neste aparelho. Na versão da imobiliária, eles entram num painel online, e o WhatsApp avisa cada cliente sozinho quando entra imóvel no perfil dele.</p>
+  <div id="leads"></div>
+ </div>
+</section>
+</main>
+
+<footer>Keller IA · sistemas sob medida para a sua empresa · (14) 98832-4456<br>Demonstração: imóveis e clientes de exemplo são fictícios.</footer>
+
+<script>
+const ZAP = "5514988324456"; // demonstração: número do Keller (na versão real, o da imobiliária)
+const BAIRROS = ["Centro","Vila dos Lavradores","Vila Real","Vila Paulista","Vila Éden","Vila Maria","Jardim Cristina","Vila Cidade Jardim","Vila Lizzeti","Rubião Júnior","Tanto faz"];
+const IMOVEIS = [ // exemplos fictícios
+ {t:"Casa",b:"Vila Real",q:3,v:380,d:"Casa térrea, 3 quartos, 1 suíte, 2 vagas"},
+ {t:"Apartamento",b:"Centro",q:2,v:260,d:"Apartamento 2 quartos, elevador, 1 vaga"},
+ {t:"Casa",b:"Vila dos Lavradores",q:2,v:230,d:"Casa 2 quartos, quintal, aceita financiamento"},
+ {t:"Terreno",b:"Rubião Júnior",q:0,v:120,d:"Terreno 300 m², plano, escriturado"},
+ {t:"Casa",b:"Jardim Cristina",q:3,v:520,d:"Sobrado 3 quartos, área gourmet, 2 vagas"},
+ {t:"Apartamento",b:"Vila Paulista",q:3,v:410,d:"Apartamento 3 quartos, sacada, lazer"},
+ {t:"Chácara",b:"Tanto faz",q:2,v:650,d:"Chácara 5 mil m², casa 2 quartos, poço"},
+ {t:"Casa",b:"Vila Éden",q:1,v:190,d:"Casa 1 quarto, ótima para começar"}
+];
+const EXEMPLOS = [
+ {nome:"Cliente exemplo 1",obj:"Comprar",tipo:["Casa"],bairros:["Vila Real"],faixa:"400",qt:"3",pag:"Crédito aprovado",prazo:"Até 3 meses",alu:1600,ex:1},
+ {nome:"Cliente exemplo 2",obj:"Comprar",tipo:["Apartamento"],bairros:["Centro","Vila Paulista"],faixa:"400",qt:"2",pag:"Vou financiar",prazo:"Até 6 meses",alu:1200,ex:1},
+ {nome:"Cliente exemplo 3",obj:"Comprar",tipo:["Terreno"],bairros:["Tanto faz"],faixa:"250",qt:"1",pag:"Não sei ainda",prazo:"Só pesquisando",alu:0,ex:1}
+];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+
+$("#bairros").innerHTML = BAIRROS.map(b=>`<label><input type="checkbox" name="bairro" value="${b}"><span>${b}</span></label>`).join("");
+
+// abas
+$$("nav button").forEach(b=>b.onclick=()=>{
+ $$("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ $("#cli").classList.toggle("hide",b.dataset.aba!=="cli");
+ $("#cor").classList.toggle("hide",b.dataset.aba!=="cor");
+ if(b.dataset.aba==="cor") painel();
+});
+
+// conta do aluguel
+function conta(){
+ const v=+$("#alu").value||0;
+ $("#aluR").textContent = v? brl(v*120) : "—";
+ $("#aluT").textContent = v? `pagos em 10 anos de aluguel (${brl(v)} × 120 meses), sem virar seu` : "em 10 anos, sem virar seu";
+}
+$("#alu").addEventListener("input",conta);
+
+function val(n){const e=document.querySelector(`input[name=${n}]:checked`);return e?e.value:""}
+function vals(n){return $$(`input[name=${n}]:checked`).map(e=>e.value)}
+
+function nota(l){
+ if(l.pag==="Crédito aprovado"||l.pag==="À vista"||l.prazo==="Até 3 meses") return "A";
+ if(l.prazo==="Só pesquisando"&&l.pag==="Não sei ainda") return "C";
+ return l.prazo==="Só pesquisando"?"C":"B";
+}
+function combina(l){
+ const lim=+(l.faixa||9999)*1.05, q=+(l.qt||0);
+ return IMOVEIS.filter(i=>(!l.tipo.length||l.tipo.includes(i.t))
+  &&(!l.bairros.length||l.bairros.includes("Tanto faz")||l.bairros.includes(i.b))
+  &&i.v<=lim&&(i.t==="Terreno"||i.q>=q));
+}
+function ler(){try{return JSON.parse(localStorage.getItem("radarImoveisDemo")||"[]")}catch(e){return []}}
+function gravar(a){try{localStorage.setItem("radarImoveisDemo",JSON.stringify(a))}catch(e){}}
+let memoria=[];
+
+$("#f").addEventListener("submit",e=>{
+ e.preventDefault();
+ const l={nome:$("#nome").value.trim(),zap:$("#zap").value.replace(/\D/g,""),obj:val("obj"),tipo:vals("tipo"),bairros:vals("bairro"),
+  faixa:val("faixa"),qt:val("qt"),pag:val("pag"),prazo:val("prazo"),alu:+$("#alu").value||0,em:new Date().toISOString()};
+ const err=[];
+ if(!l.nome) err.push("seu nome");
+ if(l.zap.length<10) err.push("um WhatsApp válido com DDD");
+ if(!$("#lgpd").checked) err.push("a autorização para receber os imóveis");
+ if(err.length){$("#err").textContent="Falta "+err.join(", ")+".";return}
+ $("#err").textContent="";
+ const a=ler(); a.unshift(l); gravar(a); memoria.unshift(l);
+ const im=combina(l);
+ $("#rNome").textContent=l.nome.split(" ")[0];
+ $("#rTxt").textContent = im.length
+  ? `Já achamos ${im.length} imóve${im.length>1?"is":"l"} que combina${im.length>1?"m":""} com você. Quando entrar outro no seu perfil, o aviso chega no seu WhatsApp.`
+  : "Ainda não temos um imóvel no seu perfil. Quando entrar, o aviso chega no seu WhatsApp.";
+ $("#rImv").innerHTML = im.map(i=>`<div class="im"><span class="ex">Exemplo</span><div class="num">${brl(i.v*1000)}</div><b>${i.t} · ${i.b}</b><br><small>${i.d}</small></div>`).join("");
+ const msg=`Olá! Liguei o Radar de Imóveis. Sou ${l.nome}. Quero ${l.obj.toLowerCase()} ${l.tipo.join("/")||"imóvel"} em ${l.bairros.join(", ")||"Botucatu"}, até ${l.faixa==="9999"?"acima de R$ 600 mil":"R$ "+l.faixa+" mil"}, ${l.qt?l.qt+"+ quartos":""}. Pagamento: ${l.pag||"não sei ainda"}. Prazo: ${l.prazo||"não definido"}.`;
+ $("#rZap").href=`https://wa.me/${ZAP}?text=${encodeURIComponent(msg)}`;
+ $("#f").classList.add("hide"); $("#res").classList.remove("hide");
+ $("#res").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("#rNovo").onclick=()=>{$("#f").reset();$("#res").classList.add("hide");$("#f").classList.remove("hide");};
+
+function painel(){
+ const salvos=ler(); const todos=[...(salvos.length?salvos:memoria),...EXEMPLOS].map(l=>({...l,n:nota(l)}));
+ const ord={A:0,B:1,C:2}; todos.sort((x,y)=>ord[x.n]-ord[y.n]);
+ ["A","B","C"].forEach(k=>$("#c"+k).textContent=todos.filter(l=>l.n===k).length);
+ $("#leads").innerHTML=todos.map(l=>{
+  const im=combina(l).length;
+  const porque = l.n==="A"?"Quente: "+(l.pag==="Crédito aprovado"||l.pag==="À vista"?l.pag.toLowerCase():"quer em até 3 meses")
+   : l.n==="B"?"Morna: "+(l.prazo||"sem prazo").toLowerCase()+", "+(l.pag||"pagamento a definir").toLowerCase()
+   : "Fria: só pesquisando";
+  return `<div class="lead"><div class="nota n${l.n}">${l.n}</div><div><b>${l.nome}${l.ex?" <small style='color:var(--mut);font-weight:400'>(exemplo)</small>":""}</b>
+  <p>${l.obj} · ${(l.tipo||[]).join("/")||"qualquer tipo"} · ${(l.bairros||[]).join(", ")||"qualquer bairro"} · até ${l.faixa==="9999"?"+R$ 600 mil":l.faixa?"R$ "+l.faixa+" mil":"—"}</p>
+  <p>${porque}${l.alu?` · paga ${brl(l.alu)} de aluguel (${brl(l.alu*120)} em 10 anos)`:""}</p>
+  <p>${im} imóve${im===1?"l":"is"} da carteira combina${im===1?"":"m"} agora</p></div></div>`;
+ }).join("");
+}
+</script>
+</body>
+</html>

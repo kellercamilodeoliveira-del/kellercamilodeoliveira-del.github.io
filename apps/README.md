@@ -111,6 +111,13 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Status (contatada / descartada) e empresas adicionadas à mão ficam no Firebase `escritorio-c3acb`, no documento `os_oficinas/keller-ia-prospeccao` (subcoleções `status` e `extras`). Usa as mesmas regras das Fichas de Serviço: o administrador é o mesmo do Ponto; cada pessoa liberada é um `os_usuarios/{uid}` com `oficinaId: 'keller-ia-prospeccao'`. Esse documento aparece na lista de oficinas do painel do MR Truck como "Keller IA – Prospecção (não é oficina)": não mexer nele por lá.
 - Quem libera acesso: o Keller, na parte "Quem tem acesso" do próprio app.
 
+## Radar de Imóveis Botucatu — demonstração para cliente de imobiliária (dez/2026)
+- Demo: https://kellercamilodeoliveira-del.github.io/apps/radar-imoveis/ (arquivo único `apps/radar-imoveis/index.html`).
+- Ideia: o comprador vem até a imobiliária (anúncio só para Botucatu no Instagram/Facebook levando para a página). Ele conta o que procura (tipo, bairros, faixa, quartos, pagamento, prazo), autoriza o contato pelo WhatsApp (LGPD) e vê na hora os imóveis que combinam. Gancho "torneira aberta": calcula quanto o aluguel dele soma em 10 anos.
+- Aba "Painel do corretor": cadastros com nota A (crédito aprovado/à vista ou até 3 meses), B, C (só pesquisando) e quantos imóveis da carteira combinam.
+- Demo: imóveis e clientes de exemplo fictícios; cadastros só no navegador (localStorage `radarImoveisDemo`); botão do WhatsApp vai para o número do Keller. Versão real: Firebase + motor de WhatsApp separado, no número da imobiliária (não no do Keller).
+- Não fazer prospecção ativa de pessoa física (pegar celular de pessoas e mandar mensagem sem autorização): LGPD e bloqueio do WhatsApp.
+
 ## Alerta de Vencimentos SST — demonstração para a Gers Florestal
 - Demo: https://kellercamilodeoliveira-del.github.io/apps/alerta-vencimentos/ (arquivo único `apps/alerta-vencimentos/index.html`).
 - Controla vencimento de ASO, treinamentos (NR-31, NR-35, NR-12…), PGR, PCMSO e PPP, com resumo para WhatsApp.
