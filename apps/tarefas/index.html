@@ -153,6 +153,7 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-top:12px}
 .pes li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pan);border-radius:10px;padding:10px 12px}
 .pes li>div{flex:1 1 180px}
 .wae{display:flex;gap:6px}.wae input{flex:1;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink);min-width:150px}
+.aok{color:var(--g)}.anok{color:var(--red)}
 .passos{margin:16px 0 8px;padding-left:22px;display:grid;gap:10px;font-size:17px}
 .pes b{display:block}
 .pes small{color:var(--mut);overflow-wrap:anywhere}
@@ -179,7 +180,7 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,me
 const firebaseConfig={apiKey:'AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE',authDomain:'escritorio-c3acb.firebaseapp.com',projectId:'escritorio-c3acb',storageBucket:'escritorio-c3acb.firebasestorage.app',messagingSenderId:'752996396852',appId:'1:752996396852:web:13569631f01d301d5a3f61'};
 const DIAS_TESTE=7;
 const WA_SUPORTE='5514988324456';
-const APP_VERSAO='t4';
+const APP_VERSAO='t5';
 const MOTOR_WHATSAPP='https://motor-whatsapp-keller-ia.onrender.com'; // manda no WhatsApp do responsável o aviso de tarefa nova
 const BANCO_LOCAL_OK=await new Promise(res=>{let feito=false;const fim=v=>{if(!feito){feito=true;res(v);}};
   setTimeout(()=>fim(false),1500);
@@ -222,7 +223,7 @@ let USER=null,MODO=null,PERFIL=null,EQ=null,EQDOC=null;
 let TAREFAS=[],MEMBROS=[],EQUIPES=[],PESSOAS=[],RESUMO={};
 let unsubs=[],unsubAdm=[],subsResumo={};
 let tela='carregando',erroMsg='';
-let sess=null,busca='',soMinhas=false,aberto=null,aba='and',delConf=false,ovTipo=null,ovEq=null,novaPessoa=null;
+let CURAR_WA=false,sess=null,busca='',soMinhas=false,aberto=null,aba='and',delConf=false,ovTipo=null,ovEq=null,novaPessoa=null;
 const pend={};
 
 const fWa=w=>{const d=String(w||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:d;};
@@ -244,7 +245,7 @@ onAuthStateChanged(auth,async u=>{
   tela='carregando';render();
   try{
     const p=await getDoc(doc(fs,'os_usuarios',u.uid));
-    if(p.exists()){PERFIL={id:p.id,...p.data()};MODO='membro';
+    if(p.exists()){PERFIL={id:p.id,...p.data()};MODO='membro';CURAR_WA=true;
       if(PERFIL.papel!=='tarefas'){tela='semCadastro';render();return;}
       if(PERFIL.ativo===false||!PERFIL.oficinaId){tela='bloqueado';render();return;}
       abrirQuadro(PERFIL.oficinaId);return;}
@@ -256,13 +257,21 @@ function abrirAdmin(){
   unsubAdm.push(onSnapshot(collection(fs,'os_oficinas'),s=>{
     MODO='admin';
     EQUIPES=s.docs.map(d=>({id:d.id,...d.data()})).filter(e=>e.tipo==='quadro').sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+    if(PESSOAS.length)curarWaAdmin();
     EQUIPES.forEach(e=>{if(!subsResumo[e.id])subsResumo[e.id]=onSnapshot(collection(fs,'os_oficinas',e.id,'tarefas'),ss=>{RESUMO[e.id]=resumo(ss.docs.map(d=>d.data()));if(tela==='admin')render();},()=>{});});
     if(tela==='carregando'||tela==='admin'){tela='admin';render();}
   },e=>{MODO=null;if(negado(e))tela='semCadastro';else{tela='erro';erroMsg=erroTxt(e);}render();}));
   unsubAdm.push(onSnapshot(collection(fs,'os_usuarios'),s=>{
     PESSOAS=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.papel==='tarefas').sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+    curarWaAdmin();
     if(tela==='admin')render();if(ovTipo==='pessoas'&&!novaPessoa)renderPessoas();
   },()=>{}));
+}
+// Administrador: quem tem WhatsApp no cadastro mas não na equipe (liberados antes do aviso existir) é acertado sozinho.
+function curarWaAdmin(){
+  EQUIPES.forEach(e=>{const ms=e.membros||[];let mudou=false;
+    const novos=ms.map(m=>{if(m.wa)return m;const p=PESSOAS.find(x=>x.id===m.uid);if(p&&p.wa){mudou=true;return {...m,wa:p.wa};}return m;});
+    if(mudou)updateDoc(doc(fs,'os_oficinas',e.id),{membros:novos}).catch(()=>{});});
 }
 function abrirQuadro(id){
   pararQuadro();EQ=id;tela='carregando';render();
@@ -271,6 +280,8 @@ function abrirQuadro(id){
   const erro=e=>{if(negado(e)&&MODO==='membro')tela='bloqueado';else{tela='erro';erroMsg=erroTxt(e);}render();};
   unsubs.push(onSnapshot(doc(fs,'os_oficinas',id),s=>{
     EQDOC=s.exists()?s.data():null;okE=true;
+    if(CURAR_WA&&EQDOC&&PERFIL&&PERFIL.wa){CURAR_WA=false;const ms=EQDOC.membros||[],eu=ms.find(m=>m.uid===USER.uid);
+      if(eu&&!eu.wa)updateDoc(doc(fs,'os_oficinas',id),{membros:ms.map(m=>m.uid===USER.uid?{...m,wa:PERFIL.wa}:m)}).catch(()=>{});}
     MEMBROS=((EQDOC&&EQDOC.membros)||[]).filter(m=>m.ativo!==false).map(m=>({id:m.uid,nome:m.nome,wa:m.wa||''})).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
     if(MODO==='membro'&&EQDOC&&EQDOC.tipo!=='quadro'){tela='semCadastro';render();return;}
     if(tela==='carregando')return pronto();
@@ -365,13 +376,9 @@ const ov=$('#ov');
 function abrirOv(html,tipo){ovTipo=tipo;ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${html}</div>`;ov.hidden=false;document.body.style.overflow='hidden';}
 function fecharOv(silencioso){
   if(ovTipo==='tarefa'&&!silencioso){
-    for(const k in pend){clearTimeout(pend[k].tm);pend[k].go();}
     const t=tar(aberto);
-    if(t&&!String(t.t||'').trim()&&!(t.and||[]).length&&!(t.com||[]).length&&!(t.lem||[]).length){TAREFAS=TAREFAS.filter(x=>x!==t);deleteDoc(refT(t.id)).catch(()=>{});}
-    else if(t&&sess&&sess.id===t.id&&String(t.t||'').trim()){
-      if(t.resp&&(sess.novo||t.resp!==sess.resp0))avisarWhats(t,sess.novo?'nova':'responsavel');
-      chamarMotor('sincronizar',t.id); // lembretes com data e hora vão para o WhatsApp na hora marcada
-    }
+    if(t&&!String(t.t||'').trim()&&!(t.and||[]).length&&!(t.com||[]).length&&!(t.lem||[]).length){for(const k in pend)clearTimeout(pend[k].tm),delete pend[k];TAREFAS=TAREFAS.filter(x=>x!==t);deleteDoc(refT(t.id)).catch(()=>{});}
+    else finalizarTarefa();
   }
   sess=null;
   aberto=null;ovTipo=null;ovEq=null;novaPessoa=null;ov.hidden=true;ov.innerHTML='';document.body.style.overflow='';
@@ -379,19 +386,38 @@ function fecharOv(silencioso){
 }
 
 /* ---- tarefa ---- */
-function abrirTarefa(id,tab,novo){const t0=tar(id);sess={id,novo:!!novo,resp0:t0?t0.resp:''};aberto=id;aba=tab||'and';delConf=false;abrirOv('','tarefa');renderTarefa();}
+function abrirTarefa(id,tab,novo){const t0=tar(id);sess={id,novo:!!novo,resp0:t0?t0.resp:'',lem0:JSON.stringify((t0&&t0.lem)||[]),col0:t0?t0.col:''};aberto=id;aba=tab||'and';delConf=false;abrirOv('','tarefa');renderTarefa();}
 // Aviso no WhatsApp de quem ficou responsável (o motor confere tudo no Firebase com o login de quem criou).
-function avisarWhats(t,motivo){
-  const m=MEMBROS.find(x=>x.id===t.resp);
-  if(!m)return;
-  if(!m.wa){if(MODO==='admin')toast(m.nome+' não tem WhatsApp cadastrado (Pessoas e acessos).');return;}
-  toast('Aviso da tarefa vai para o WhatsApp de '+m.nome);
-  chamarMotor('aviso',t.id,{motivo});
+// Salva o que falta e chama o motor (aviso de tarefa nova + lembretes). Roda ao fechar a tarefa e também
+// quando a pessoa sai do app com a tarefa aberta (botão voltar, troca de app), pra o aviso não se perder.
+function finalizarTarefa(){
+  for(const k in pend){clearTimeout(pend[k].tm);pend[k].go();}
+  const t=tar(aberto);
+  if(!t||!sess||sess.id!==t.id||!String(t.t||'').trim())return;
+  if(t.resp&&(sess.novo||t.resp!==sess.resp0))avisarWhats(t,sess.novo?'nova':'responsavel');
+  if(sess.novo||t.resp!==sess.resp0||JSON.stringify(t.lem||[])!==sess.lem0||t.col!==sess.col0)chamarMotor('sincronizar',t.id); // lembretes na hora marcada
+  sess={id:t.id,novo:false,resp0:t.resp,lem0:JSON.stringify(t.lem||[]),col0:t.col};
 }
-function chamarMotor(rota,tarefa,extra){
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ovTipo==='tarefa')finalizarTarefa();});
+const MOTIVOS={sem_whatsapp:n=>n+' não tem WhatsApp cadastrado',sem_responsavel:()=>'a tarefa está sem responsável',equipe_bloqueada:()=>'o acesso da equipe está bloqueado',
+  whatsapp_desconectado:()=>'o WhatsApp de envio está desconectado',responsavel_fora_da_equipe:()=>'o responsável não está mais na equipe',limite_do_dia:()=>'limite de avisos do dia atingido'};
+function avisarWhats(t,motivo){
+  const m=MEMBROS.find(x=>x.id===t.resp),nome=m?m.nome:'o responsável';
+  toast('Mandando o aviso no WhatsApp de '+nome+'…');
+  chamarMotor('aviso',t.id,{motivo},r=>{
+    const ok=!!(r&&r.enviado),txt=ok?'Aviso enviado no WhatsApp de '+(r.nome||nome):'Aviso não enviado: '+((r&&MOTIVOS[r.motivo])?MOTIVOS[r.motivo](r.nome||nome):'não deu para falar com o WhatsApp, tente de novo');
+    toast(txt);
+    const tt=tar(t.id);if(tt){tt.avisoWhats={ok,txt,em:agora()};updateDoc(refT(t.id),{avisoWhats:tt.avisoWhats}).catch(()=>{});if(aberto===t.id){const el=$('#maviso');if(el)el.innerHTML=avisoHTML(tt);}}
+  });
+}
+const avisoHTML=t=>t.avisoWhats?`<span class="${t.avisoWhats.ok?'aok':'anok'}">WhatsApp: ${esc(t.avisoWhats.txt)} · ${fDH(t.avisoWhats.em)}</span>`+(t.avisoWhats.ok||!t.resp?'':' <button class="lnk" data-act="reaviso">Tentar de novo</button>'):'';
+function chamarMotor(rota,tarefa,extra,depois){
   const equipe=EQ;if(!equipe||!auth.currentUser)return;
-  const mandar=async()=>{try{const token=await auth.currentUser.getIdToken();
-    await fetch(MOTOR_WHATSAPP+'/tarefas/'+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({equipe,tarefa,token,...(extra||{})}),keepalive:true});}catch(_){}};
+  const mandar=async()=>{let r=null;try{const token=await auth.currentUser.getIdToken();
+    // text/plain: o navegador manda direto, sem pré-checagem (funciona igual no iPhone e no Android)
+    const res=await fetch(MOTOR_WHATSAPP+'/tarefas/'+rota,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({equipe,tarefa,token,...(extra||{})}),keepalive:true});
+    r=await res.json().catch(()=>null);}catch(_){}
+    if(depois)depois(r);};
   // espera a tarefa chegar na nuvem antes de chamar o motor
   const ir=()=>setTimeout(mandar,3000);
   if(navigator.onLine)ir();else window.addEventListener('online',ir,{once:true});
@@ -406,7 +432,7 @@ function renderTarefa(){
   <label class="prog">Progresso<input id="mg" type="range" min="0" max="100" step="5" value="${+t.prog||0}"><b id="pv">${+t.prog||0}%</b></label>
   <div class="tabs" id="mtabs" role="tablist">${tabsHTML(t)}</div>
   <div class="tb"><div id="mform">${formHTML()}</div><div id="mlista">${listaHTML(t)}</div></div>
-  <p class="por" style="margin-top:14px">${t.criadoPor?'Criada por '+esc(t.criadoPor):''}</p>
+  <p class="por" style="margin-top:14px">${t.criadoPor?'Criada por '+esc(t.criadoPor):''}</p><p class="por" id="maviso">${avisoHTML(t)}</p>
   <div class="df"><button class="btn ghost danger${delConf?' sure':''}" data-act="apagar">${delConf?'Toque de novo para apagar':'Excluir tarefa'}</button><button class="btn pri" data-act="fechar">Pronto</button></div>`;
 }
 const segHTML=t=>COLS.map(([k,n])=>`<button data-st="${k}" class="${t.col===k?'on':''}" aria-pressed="${t.col===k}">${n}</button>`).join('');
@@ -463,6 +489,7 @@ ov.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const t=tar(aberto);if(!t)return;
   if(b.dataset.st){const col=b.dataset.st;let prog=+t.prog||0;if(col==='done')prog=100;else if(prog===100)prog=90;grava(t,{col,prog});atualizaModal();return;}
   if(b.dataset.tab2){aba=b.dataset.tab2;$('#mform').innerHTML=formHTML();atualizaModal();return;}
+  if(b.dataset.act==='reaviso'){avisarWhats(t,'nova');return;}
   if(b.dataset.act==='apagar'){if(!delConf){delConf=true;b.classList.add('sure');b.textContent='Toque de novo para apagar';return;}
     TAREFAS=TAREFAS.filter(x=>x!==t);deleteDoc(refT(t.id)).catch(falhou);delete pend[t.id];chamarMotor('sincronizar',t.id);fecharOv(true);toast('Tarefa apagada');return;}
   if(b.dataset.lx){grava(t,{lem:(t.lem||[]).filter(l=>l.id!==b.dataset.lx)});atualizaModal();return;}

@@ -134,6 +134,7 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Administrador = regra `pontoMaster()` (keller_camilo@hotmail.com ou kellercamilodeoliveira@gmail.com). Painel: criar equipe, Liberar / Teste 7 dias / Bloquear, liberar o login de cada pessoa, bloquear/liberar pessoa, mandar troca de senha, abrir o quadro de qualquer equipe.
 - Tarefa: título, responsável, prazo, status, progresso, Andamento (com data, hora e quem fez), Lembretes (vencidos no topo) e Comentários.
 - Aviso no WhatsApp: ao fechar uma tarefa nova (ou trocar o responsável), o app chama `POST /tarefas/aviso` do motor (motor-whatsapp-keller-ia, arquivo tarefas.js) com o login da pessoa; o motor manda no WhatsApp do responsável. O WhatsApp de cada pessoa fica em `membros[].wa` (cadastrado em Pessoas e acessos).
+- O aviso mostra na própria tarefa se foi enviado ou por que não foi ("WhatsApp: …"), com "Tentar de novo". O aviso também sai se a pessoa sair do app com a tarefa aberta. Quem tinha WhatsApp só no cadastro (liberados antes do aviso) é acertado sozinho quando o administrador ou a própria pessoa abre o app.
 - Instalar como app: botão "Instalar app" no topo e no login (Android/computador instala direto; iPhone mostra o passo a passo do Safari).
 - Publicar: subir `APP_VERSAO` (index.html), `VERSAO` (sw.js) e `version.json` com o mesmo valor (t2, t3…). O app aberto se atualiza sozinho.
 
