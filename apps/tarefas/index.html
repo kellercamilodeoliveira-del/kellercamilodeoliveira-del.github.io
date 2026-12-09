@@ -95,7 +95,7 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-top:12px}
 .prog{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-top:14px;font-size:14px;color:var(--mut)}
 .prog input{accent-color:var(--g);height:30px}
 .prog b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px;border-bottom:1px solid var(--line)}
 .tabs button{height:44px;padding:0 4px;font-size:15px;white-space:nowrap;border:0;background:none;color:var(--mut);font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px}
 .tabs .on{color:var(--ink);border-color:var(--g)}
 .tb{padding-top:14px;min-height:160px}
@@ -154,13 +154,18 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-top:12px}
 .pes li>div{flex:1 1 180px}
 .wae{display:flex;gap:6px}.wae input{flex:1;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink);min-width:150px}
 .aok{color:var(--g)}.anok{color:var(--red)}
+.tabs small{font-size:12px;background:var(--mist);border-radius:99px;padding:0 6px;margin-left:2px}
+.elb{display:flex;gap:8px;flex-wrap:wrap}.elb .btn{flex:1 1 120px;font-size:16px}
+.lst li.elo{align-items:center;background:var(--mist)}.lst li.elo>.eloe{font-size:24px;line-height:1;flex:none}
+.elc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:14px}.elc span{background:var(--mist);border-radius:99px;padding:2px 10px}
+.joinha{margin-left:auto;height:36px;border-radius:99px;border:1px solid var(--g);background:var(--bg);color:var(--g);font-weight:600;padding:0 12px}
 .passos{margin:16px 0 8px;padding-left:22px;display:grid;gap:10px;font-size:17px}
 .pes b{display:block}
 .pes small{color:var(--mut);overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%)}
 @media(max-width:860px){.board{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}.col{flex:0 0 84%;scroll-snap-align:start}}
-@media(max-width:600px){.tabs button{font-size:14px}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.ov{padding:0}.dlg{border-radius:0;max-height:100dvh;height:100dvh;padding:16px}.g2{grid-template-columns:minmax(0,1fr)}.eqn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tabs button{font-size:13px}.tabs small{display:none}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.ov{padding:0}.dlg{border-radius:0;max-height:100dvh;height:100dvh;padding:16px}.g2{grid-template-columns:minmax(0,1fr)}.eqn{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.card,.ov,.toast{transition:none;animation:none}.card:hover{transform:none}}
 </style></head><body>
 <div id="app"><div class="load">Abrindo…</div></div>
@@ -180,7 +185,7 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,me
 const firebaseConfig={apiKey:'AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE',authDomain:'escritorio-c3acb.firebaseapp.com',projectId:'escritorio-c3acb',storageBucket:'escritorio-c3acb.firebasestorage.app',messagingSenderId:'752996396852',appId:'1:752996396852:web:13569631f01d301d5a3f61'};
 const DIAS_TESTE=7;
 const WA_SUPORTE='5514988324456';
-const APP_VERSAO='t6';
+const APP_VERSAO='t7';
 const MOTOR_WHATSAPP='https://motor-whatsapp-keller-ia.onrender.com'; // manda no WhatsApp do responsável o aviso de tarefa nova
 const BANCO_LOCAL_OK=await new Promise(res=>{let feito=false;const fim=v=>{if(!feito){feito=true;res(v);}};
   setTimeout(()=>fim(false),1500);
@@ -362,13 +367,22 @@ function parteQuadro(){
     return `<section class="col" data-col="${k}"><div class="ch"><h2>${n}</h2><span class="n">${cs.length}</span></div><div class="list">${cs.map(t=>cardHTML(t,now)).join('')}</div><button class="add" data-act="nova" data-col="${k}">+ Adicionar tarefa</button></section>`;}).join('');
   net();
 }
+function resumoElogios(t){
+  const el=t.elog||[],jaDei=el.some(x=>x.porUid===(USER&&USER.uid)&&x.tipo==='joinha'),cont={};
+  el.forEach(x=>{cont[x.tipo]=(cont[x.tipo]||0)+1;});
+  const chips=Object.entries(ELOGIOS).filter(([k])=>cont[k]).map(([k,[e]])=>`<span>${e} ${cont[k]}</span>`).join('');
+  const pode=t.col==='done'&&t.resp&&t.resp!==(USER&&USER.uid);
+  if(!chips&&!pode)return '';
+  return `<div class="elc">${chips}${pode&&!jaDei?`<button class="joinha" data-joinha="${esc(t.id)}" aria-label="Dar joinha">👍 Dar joinha</button>`:''}</div>`;
+}
 function cardHTML(t,now){
   const late=atras(t),and=t.and||[],last=and[and.length-1],lp=(t.lem||[]).filter(l=>!l.ok),lv=lp.some(l=>l.qd<=now),com=(t.com||[]).length,r=nomeResp(t),p=+t.prog||0;
   return `<article class="card${late?' late':''}" draggable="true" data-open="${esc(t.id)}" tabindex="0"><h3>${esc(t.t)||'Sem título'}</h3>
   <div class="meta">${r?`<span>${esc(r)}</span>`:''}${t.prazo?`<span class="due">${late?'Atrasada · ':'Prazo '}${fD(t.prazo)}</span>`:''}</div>
   <div class="pr"><div class="bar"><i style="width:${p}%"></i></div>${p}%</div>
   ${last&&t.col!=='done'?`<p class="last">${esc(last.txt)}</p>`:''}
-  <div class="cnt">${lp.length?`<span class="${lv?'hotc':''}">${pl(lp.length,'lembrete','lembretes')}</span>`:''}${com?`<span>${pl(com,'comentário','comentários')}</span>`:''}</div></article>`;
+  <div class="cnt">${lp.length?`<span class="${lv?'hotc':''}">${pl(lp.length,'lembrete','lembretes')}</span>`:''}${com?`<span>${pl(com,'comentário','comentários')}</span>`:''}</div>
+  ${resumoElogios(t)}</article>`;
 }
 function net(){const n=$('#net');if(n)n.textContent=navigator.onLine?'tudo salvo na nuvem':'sem internet: salva quando voltar';}
 window.addEventListener('online',net);window.addEventListener('offline',net);
@@ -388,7 +402,7 @@ function fecharOv(silencioso){
 }
 
 /* ---- tarefa ---- */
-function abrirTarefa(id,tab,novo){const t0=tar(id);sess={id,novo:!!novo,resp0:t0?t0.resp:'',lem0:JSON.stringify((t0&&t0.lem)||[]),col0:t0?t0.col:''};aberto=id;aba=tab||'and';delConf=false;abrirOv('','tarefa');renderTarefa();}
+function abrirTarefa(id,tab,novo){const t0=tar(id);if(!tab&&t0&&t0.col==='done')tab='elo';sess={id,novo:!!novo,resp0:t0?t0.resp:'',lem0:JSON.stringify((t0&&t0.lem)||[]),col0:t0?t0.col:''};aberto=id;aba=tab||'and';delConf=false;abrirOv('','tarefa');renderTarefa();}
 // Aviso no WhatsApp de quem ficou responsável (o motor confere tudo no Firebase com o login de quem criou).
 // Salva o que falta e chama o motor (aviso de tarefa nova + lembretes). Roda ao fechar a tarefa e também
 // quando a pessoa sai do app com a tarefa aberta (botão voltar, troca de app), pra o aviso não se perder.
@@ -411,6 +425,16 @@ function avisarWhats(t,motivo){
     toast(txt);
     const tt=tar(t.id);if(tt){tt.avisoWhats={ok,txt,em:agora()};updateDoc(refT(t.id),{avisoWhats:tt.avisoWhats}).catch(()=>{});if(aberto===t.id){const el=$('#maviso');if(el)el.innerHTML=avisoHTML(tt);}}
   });
+}
+// Joinha / parabéns: fica na tarefa e vai no WhatsApp de quem fez.
+function darElogio(t,tipo,txt){
+  const x={id:uid('e'),d:agora(),tipo:ELOGIOS[tipo]?tipo:'parabens',por:nomeEu(),porUid:USER.uid};if(txt)x.txt=txt.slice(0,300);
+  t.elog=[...(t.elog||[]),x];updateDoc(refT(t.id),{elog:arrayUnion(x),atualizado:serverTimestamp()}).catch(falhou);
+  atualizaModal();parteQuadro();
+  const r=nomeResp(t);
+  if(!t.resp||t.resp===USER.uid){toast(ELOGIOS[x.tipo][0]+' Elogio registrado');return;}
+  toast(ELOGIOS[x.tipo][0]+' Elogio enviado para '+r);
+  chamarMotor('elogio',t.id,{elogio:x.id},res=>{if(res&&!res.enviado&&res.motivo!=='ja_enviado')toast('Elogio salvo, mas não foi pro WhatsApp: '+((MOTIVOS[res.motivo]&&MOTIVOS[res.motivo](res.nome||r))||'tente de novo'));});
 }
 const avisoHTML=t=>t.avisoWhats?`<span class="${t.avisoWhats.ok?'aok':'anok'}">WhatsApp: ${esc(t.avisoWhats.txt)} · ${fDH(t.avisoWhats.em)}</span>`+(t.avisoWhats.ok||!t.resp?'':' <button class="lnk" data-act="reaviso">Tentar de novo</button>'):'';
 function chamarMotor(rota,tarefa,extra,depois){
@@ -438,10 +462,15 @@ function renderTarefa(){
   <div class="df"><button class="btn ghost danger${delConf?' sure':''}" data-act="apagar">${delConf?'Toque de novo para apagar':'Excluir tarefa'}</button><button class="btn pri" data-act="fechar">Pronto</button></div>`;
 }
 const segHTML=t=>COLS.map(([k,n])=>`<button data-st="${k}" class="${t.col===k?'on':''}" aria-pressed="${t.col===k}">${n}</button>`).join('');
-const tabsHTML=t=>[['and','Andamento',(t.and||[]).length],['lem','Lembretes',(t.lem||[]).filter(l=>!l.ok).length],['com','Comentários',(t.com||[]).length]].map(([k,n,x])=>`<button role="tab" data-tab2="${k}" class="${aba===k?'on':''}" aria-selected="${aba===k}">${n}${x?' ('+x+')':''}</button>`).join('');
+const tabsHTML=t=>[['and','Andamento',(t.and||[]).length],['lem','Lembretes',(t.lem||[]).filter(l=>!l.ok).length],['com','Comentários',(t.com||[]).length],['elo','Elogios',(t.elog||[]).length]].map(([k,n,x])=>`<button role="tab" data-tab2="${k}" class="${aba===k?'on':''}" aria-selected="${aba===k}">${n}${x?' <small>'+x+'</small>':''}</button>`).join('');
+const ELOGIOS={joinha:['👍','Joinha'],parabens:['👏','Parabéns'],top:['🌟','Mandou bem']};
 function formHTML(){
   if(aba==='and')return `<div class="add2"><textarea id="ta" rows="2" placeholder="O que foi feito? Ex.: liguei para o cliente, aguardando retorno"></textarea><button class="btn pri" data-ad="and">Registrar andamento</button></div>`;
   if(aba==='lem')return `<div class="add2"><input id="ld" type="datetime-local" value="${amanha9()}" aria-label="Data e hora"><input id="lt" placeholder="Lembrar de…" aria-label="Lembrete"><button class="btn pri" data-ad="lem">Adicionar</button></div>`;
+  if(aba==='elo'){const t=tar(aberto)||{},r=nomeResp(t);
+    return `<p class="por" style="margin:0 0 10px">${r?'Reconheça o trabalho de <b>'+esc(r)+'</b>: o elogio também chega no WhatsApp.':'Escolha o responsável da tarefa para ele receber o elogio no WhatsApp.'}</p>
+    <div class="elb">${Object.entries(ELOGIOS).map(([k,[e,n]])=>`<button class="btn ghost" data-el="${k}">${e} ${n}</button>`).join('')}</div>
+    <div class="add2" style="margin-top:8px"><input id="et" placeholder="Escreva um parabéns (opcional)" aria-label="Mensagem de parabéns" maxlength="300"><button class="btn pri" data-el="parabens" data-comtexto="1">Enviar parabéns</button></div>`;}
   return `<div class="add2"><textarea id="tc" rows="2" placeholder="Escreva um comentário"></textarea><button class="btn pri" data-ad="com">Comentar</button></div>`;
 }
 function listaHTML(t){
@@ -449,6 +478,8 @@ function listaHTML(t){
   if(aba==='and'){const a=t.and||[];return a.length?`<ol class="log">${a.slice().reverse().map(x=>`<li><time>${fDH(x.d)}</time>${por(x)}<p>${esc(x.txt)}</p></li>`).join('')}</ol>`:'<p class="vz">Nenhum andamento registrado. Cada atualização fica salva com data, hora e quem fez.</p>';}
   if(aba==='lem'){const ls=(t.lem||[]).slice().sort((a,b)=>(a.ok-b.ok)||(a.qd<b.qd?-1:1));
     return ls.length?`<ul class="lst">${ls.map(l=>`<li class="${l.ok?'ok':(l.qd<=now?'venc':'')}"><label><input type="checkbox" data-lk="${esc(l.id)}" ${l.ok?'checked':''}><span><time>${fDH(l.qd)}${!l.ok&&l.qd<=now?' · vencido':''}</time>${por(l)}<p>${esc(l.txt)}</p></span></label><button class="x sm" data-lx="${esc(l.id)}" aria-label="Remover lembrete">×</button></li>`).join('')}</ul>`:'<p class="vz">Sem lembretes. Os vencidos aparecem em destaque no topo do quadro.</p>';}
+  if(aba==='elo'){const el=t.elog||[];return el.length?`<ul class="lst">${el.slice().reverse().map(x=>{const[e,n]=ELOGIOS[x.tipo]||ELOGIOS.parabens;
+    return `<li class="elo"><span class="eloe">${e}</span><span><b>${esc(x.por||'')}</b> deu ${n.toLowerCase()} · <time>${fDH(x.d)}</time>${x.txt?`<p>${esc(x.txt)}</p>`:''}</span>${x.porUid===(USER&&USER.uid)?`<button class="x sm" data-ex="${esc(x.id)}" aria-label="Tirar meu elogio">×</button>`:''}</li>`;}).join('')}</ul>`:'<p class="vz">Nenhum elogio ainda. Um joinha faz diferença!</p>';}
   const c=t.com||[];return c.length?`<ul class="lst">${c.slice().reverse().map(x=>`<li><span><time>${fDH(x.d)}</time>${por(x)}<p>${esc(x.txt)}</p></span></li>`).join('')}</ul>`:'<p class="vz">Nenhum comentário ainda.</p>';
 }
 function atualizaModal(){
@@ -495,6 +526,8 @@ ov.addEventListener('click',e=>{
   if(b.dataset.act==='apagar'){if(!delConf){delConf=true;b.classList.add('sure');b.textContent='Toque de novo para apagar';return;}
     TAREFAS=TAREFAS.filter(x=>x!==t);deleteDoc(refT(t.id)).catch(falhou);delete pend[t.id];chamarMotor('sincronizar',t.id);fecharOv(true);toast('Tarefa apagada');return;}
   if(b.dataset.lx){grava(t,{lem:(t.lem||[]).filter(l=>l.id!==b.dataset.lx)});atualizaModal();return;}
+  if(b.dataset.el){const txt=b.dataset.comtexto?($('#et').value||'').trim():'';if(b.dataset.comtexto&&!txt)return $('#et').focus();darElogio(t,b.dataset.el,txt);if($('#et'))$('#et').value='';return;}
+  if(b.dataset.ex){grava(t,{elog:(t.elog||[]).filter(x=>x.id!==b.dataset.ex)});atualizaModal();parteQuadro();return;}
   const ad=b.dataset.ad;if(!ad)return;
   if(ad==='and'){const v=$('#ta').value.trim();if(!v)return $('#ta').focus();const x={d:agora(),txt:v,por:nomeEu()};
     t.and=[...(t.and||[]),x];const d={and:arrayUnion(x),atualizado:serverTimestamp()};if(t.col==='todo'){t.col='doing';d.col='doing';if(!+t.prog){t.prog=10;d.prog=10;}}
@@ -572,6 +605,7 @@ async function entrar(f){
   try{await signInWithEmailAndPassword(auth,em,se);}catch(e){$('#lErr').innerHTML=`<div class="err">${esc(erroTxt(e))}</div>`;b.disabled=false;b.textContent='Entrar';}
 }
 document.addEventListener('click',e=>{
+  const jo=e.target.closest('[data-joinha]');if(jo&&ov.hidden){const t=tar(jo.dataset.joinha);if(t)darElogio(t,'joinha','');return;}
   const o=e.target.closest('[data-open]');if(o&&ov.hidden)return abrirTarefa(o.dataset.open,o.dataset.tab);
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='fechar')return fecharOv();

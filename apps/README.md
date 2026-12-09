@@ -135,6 +135,7 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Tarefa: título, responsável, prazo, status, progresso, Andamento (com data, hora e quem fez), Lembretes (vencidos no topo) e Comentários.
 - Aviso no WhatsApp: ao fechar uma tarefa nova (ou trocar o responsável), o app chama `POST /tarefas/aviso` do motor (motor-whatsapp-keller-ia, arquivo tarefas.js) com o login da pessoa; o motor manda no WhatsApp do responsável. O WhatsApp de cada pessoa fica em `membros[].wa` (cadastrado em Pessoas e acessos).
 - O aviso mostra na própria tarefa se foi enviado ou por que não foi ("WhatsApp: …"), com "Tentar de novo". O aviso também sai se a pessoa sair do app com a tarefa aberta. Quem tinha WhatsApp só no cadastro (liberados antes do aviso) é acertado sozinho quando o administrador ou a própria pessoa abre o app.
+- Elogios: aba "Elogios" na tarefa (👍 Joinha, 👏 Parabéns, 🌟 Mandou bem + texto) e botão "👍 Dar joinha" nos cartões concluídos. Fica em `tarefas/{id}.elog[]` ({id,d,tipo,por,porUid,txt}) e vai no WhatsApp de quem fez (motor `/tarefas/elogio`). Tarefa concluída abre direto na aba Elogios.
 - Instalar como app: botão "Instalar app" no topo e no login (Android/computador instala direto; iPhone mostra o passo a passo do Safari).
 - Publicar: subir `APP_VERSAO` (index.html), `VERSAO` (sw.js) e `version.json` com o mesmo valor (t2, t3…). O app aberto se atualiza sozinho.
 
