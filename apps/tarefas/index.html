@@ -180,7 +180,7 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,me
 const firebaseConfig={apiKey:'AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE',authDomain:'escritorio-c3acb.firebaseapp.com',projectId:'escritorio-c3acb',storageBucket:'escritorio-c3acb.firebasestorage.app',messagingSenderId:'752996396852',appId:'1:752996396852:web:13569631f01d301d5a3f61'};
 const DIAS_TESTE=7;
 const WA_SUPORTE='5514988324456';
-const APP_VERSAO='t5';
+const APP_VERSAO='t6';
 const MOTOR_WHATSAPP='https://motor-whatsapp-keller-ia.onrender.com'; // manda no WhatsApp do responsável o aviso de tarefa nova
 const BANCO_LOCAL_OK=await new Promise(res=>{let feito=false;const fim=v=>{if(!feito){feito=true;res(v);}};
   setTimeout(()=>fim(false),1500);
@@ -258,6 +258,8 @@ function abrirAdmin(){
     MODO='admin';
     EQUIPES=s.docs.map(d=>({id:d.id,...d.data()})).filter(e=>e.tipo==='quadro').sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
     if(PESSOAS.length)curarWaAdmin();
+    // pedido do Keller (dez/2026): a equipe do Thiago passa a se chamar SSMA (roda uma vez, só no administrador)
+    EQUIPES.forEach(e=>{if(['equipe do thiago','equipe thiago','thiago','quadro do thiago'].includes(nomeKey(e.nome)))updateDoc(doc(fs,'os_oficinas',e.id),{nome:'SSMA'}).catch(()=>{});});
     EQUIPES.forEach(e=>{if(!subsResumo[e.id])subsResumo[e.id]=onSnapshot(collection(fs,'os_oficinas',e.id,'tarefas'),ss=>{RESUMO[e.id]=resumo(ss.docs.map(d=>d.data()));if(tela==='admin')render();},()=>{});});
     if(tela==='carregando'||tela==='admin'){tela='admin';render();}
   },e=>{MODO=null;if(negado(e))tela='semCadastro';else{tela='erro';erroMsg=erroTxt(e);}render();}));
@@ -331,7 +333,7 @@ function adminHTML(){
     return `<article class="eq"><div class="eqh"><h2>${esc(e.nome)}</h2><span class="chip ${cl}">${st}</span></div>
     <div class="eqn"><span><b>${r.todo}</b>a fazer</span><span><b>${r.doing}</b>em andamento</span><span class="${r.late?'red':''}"><b>${r.late}</b>atrasadas</span><span class="${r.lemv?'red':''}"><b>${r.lemv}</b>lembretes vencidos</span></div>
     <p class="eqp">${ps.length?pl(ps.length,'pessoa','pessoas')+': '+ps.map(p=>esc(p.nome)+(p.ativo===false?' (bloqueado)':'')).join(', '):'Ninguém com login ainda.'}</p>
-    <div class="eqb"><button class="btn pri sm" data-act="abrirEq" data-id="${esc(e.id)}">Abrir quadro</button><button class="btn ghost sm" data-act="pessoas" data-id="${esc(e.id)}">Pessoas e acessos</button></div>
+    <div class="eqb"><button class="btn pri sm" data-act="abrirEq" data-id="${esc(e.id)}">Abrir quadro</button><button class="btn ghost sm" data-act="pessoas" data-id="${esc(e.id)}">Pessoas e acessos</button><button class="btn ghost sm" data-act="renomear" data-id="${esc(e.id)}">Renomear</button></div>
     <div class="eqs3" role="group" aria-label="Acesso da equipe">${[['ativo','Liberar'],['teste','Teste '+DIAS_TESTE+' dias'],['bloqueado','Bloquear']].map(([k,n])=>`<button data-act="stEq" data-id="${esc(e.id)}" data-s="${k}" class="${e.status===k?'on':''}">${n}</button>`).join('')}</div></article>`;}).join('')
     :`<div class="vazio"><h2 style="font-size:22px;color:var(--ink)">Nenhuma equipe ainda</h2><p>Crie a primeira equipe (por exemplo, a do Thiago) e libere o login de cada pessoa.</p><button class="btn pri" data-act="novaEquipe">+ Nova equipe</button></div>`}</main>`;
 }
@@ -507,7 +509,7 @@ ov.addEventListener('click',e=>{
 /* ---- administrador: equipes e pessoas ---- */
 function abrirNovaEquipe(){
   abrirOv(`<h3>Nova equipe</h3><p class="por" style="margin-top:6px">Cada equipe tem o próprio quadro. Depois você libera o login de cada pessoa.</p>
-  <form id="fEq"><label class="f">Nome da equipe ou empresa<input name="nome" required placeholder="Ex.: Equipe do Thiago"></label>
+  <form id="fEq"><label class="f">Nome da equipe ou empresa<input name="nome" required placeholder="Ex.: SSMA"></label>
   <label class="f">Começa como<select name="status"><option value="ativo">Liberado</option><option value="teste">Teste de ${DIAS_TESTE} dias</option></select></label>
   <div id="fErr"></div><div class="df"><button type="button" class="btn ghost" data-act="fechar">Cancelar</button><button class="btn pri" id="fBtn">Criar equipe</button></div></form>`,'equipe');
   setTimeout(()=>{const i=ov.querySelector('input');if(i)i.focus();},40);
@@ -561,6 +563,8 @@ async function criarPessoa(f){
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
   if(f.id==='fLogin')entrar(f);else if(f.id==='fEq')criarEquipe(f);else if(f.id==='fPes')criarPessoa(f);
+  else if(f.id==='fRen'){const nome=String(new FormData(f).get('nome')||'').trim(),id=ovEq;if(!nome||!id)return;
+    updateDoc(doc(fs,'os_oficinas',id),{nome}).then(()=>{toast('Equipe agora se chama '+nome);fecharOv();}).catch(falhou);}
 });
 async function entrar(f){
   const em=String(new FormData(f).get('email')||'').trim(),se=String(new FormData(f).get('senha')||'');
@@ -577,6 +581,10 @@ document.addEventListener('click',e=>{
     sendPasswordResetEmail(auth,em.trim()).then(()=>{$('#lErr').innerHTML='<div class="okm">Pronto! Mandamos um e-mail para você criar uma senha nova.</div>';}).catch(er=>{$('#lErr').innerHTML=`<div class="err">${esc(erroTxt(er))}</div>`;});return;}
   if(a==='nova'&&EQ)return novaTarefa(b.dataset.col||'todo');
   if(a==='novaEquipe')return abrirNovaEquipe();
+  if(a==='renomear'){const e=EQUIPES.find(x=>x.id===b.dataset.id);if(!e)return;ovEq=e.id;
+    abrirOv(`<h3>Renomear equipe</h3><form id="fRen"><label class="f">Nome da equipe<input name="nome" required value="${esc(e.nome)}"></label>
+    <div class="df"><button type="button" class="btn ghost" data-act="fechar">Cancelar</button><button class="btn pri">Salvar</button></div></form>`,'renomear');ovEq=e.id;
+    setTimeout(()=>{const i=ov.querySelector('input');if(i){i.focus();i.select();}},40);return;}
   if(a==='abrirEq'){busca='';return abrirQuadro(b.dataset.id);}
   if(a==='voltarAdm'){pararQuadro();busca='';tela='admin';render();window.scrollTo(0,0);return;}
   if(a==='pessoas')return abrirPessoas(b.dataset.id);
