@@ -1076,11 +1076,11 @@ function painelEnvio(f,arq,cv){
     <input id="emCli" type="email" inputmode="email" autocomplete="off" autocapitalize="off" value="${esc(c.email||'')}" placeholder="cliente@email.com" style="font-size:20px"></div>
     <div id="emErro"></div>
     <button class="B blue benv" id="bEm" data-act="enviaEmail" disabled>⏳ Preparando…</button>
-    <div style="text-align:center;margin:-4px 0 6px"><button class="lnk" data-act="enviaGmail" style="font-size:15px">ou abrir no Gmail</button></div>
+    ${emailURL()?'':'<div style="text-align:center;margin:-4px 0 6px"><button class="lnk" data-act="enviaGmail" style="font-size:15px">ou abrir no Gmail</button></div>'}
     ${ehCelular&&navigator.canShare&&navigator.canShare({files:[arq]})?'<button class="B white" data-act="compartilhaPdf">📎 Mandar o arquivo por outro aplicativo</button>':''}
     <button class="lnk" data-act="fechar">Fechar</button>`);
   setTimeout(()=>{const i=$('#waNum');if(i&&!i.value)i.focus();},80);
-  const libera=()=>{const a=$('#bWa'),b=$('#bEm');if(a){a.disabled=false;a.textContent='📲 ENVIAR NO WHATSAPP';}if(b){b.disabled=false;b.textContent=navigator.canShare&&navigator.canShare({files:[arq]})?'📧 ENVIAR POR E-MAIL (PDF ANEXADO)':'📧 ENVIAR POR E-MAIL';}};
+  const libera=()=>{const a=$('#bWa'),b=$('#bEm');if(a){a.disabled=false;a.textContent='📲 ENVIAR NO WHATSAPP';}if(b){b.disabled=false;b.textContent=emailURL()?'📧 ENVIAR POR E-MAIL':navigator.canShare&&navigator.canShare({files:[arq]})?'📧 ENVIAR POR E-MAIL (PDF ANEXADO)':'📧 ENVIAR POR E-MAIL';}};
   subirDocumento(f,cv).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>subirDocumento(f,cv))) // tenta de novo uma vez
     .then(l=>{if(ENVIO&&ENVIO.f===f){ENVIO.link=l;libera();}})
     .catch(e=>{console.warn(e);if(ENVIO)ENVIO.semLink=true;libera();});
@@ -1117,8 +1117,27 @@ function confereEmail(){
   return e;
 }
 function copiaTexto(t){try{const i=document.createElement('textarea');i.value=t;i.setAttribute('readonly','');i.style.position='fixed';i.style.opacity='0';document.body.appendChild(i);i.select();i.setSelectionRange(0,t.length);const ok=document.execCommand('copy');i.remove();return ok;}catch(_){return false;}}
+/* Envio DIRETO pelo e-mail da MR Truck (Google Apps Script da conta da oficina — scripts/mrtruck-email.gs).
+   Enquanto o endereço não estiver configurado, usa o Compartilhar / o link como antes. */
+const EMAIL_ENDERECO='',EMAIL_CHAVE='mrt-5c1f8e2a9d7b4e60';const emailURL=()=>window.__EMAIL_URL||EMAIL_ENDERECO;
+async function enviaEmailDireto(e){
+  const b=$('#bEm');if(b){b.disabled=true;b.textContent='⏳ Enviando…';}
+  try{
+    const {assunto,corpo}=textoEmail(true),buf=await ENVIO.arq.arrayBuffer();
+    let pdf=b64u(buf).replace(/-/g,'+').replace(/_/g,'/');pdf+='='.repeat((4-pdf.length%4)%4);
+    const r=await fetch(emailURL(),{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify({k:EMAIL_CHAVE,para:e,assunto,corpo,nome:ENVIO.arq.name,pdf})});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.erro||'falhou');
+    closeModal();toast('✅ E-mail enviado para '+e,4000);
+  }catch(err){
+    console.warn('e-mail direto',err);
+    if(b){b.disabled=false;b.textContent='📧 ENVIAR POR E-MAIL';}
+    $('#emErro').innerHTML=`<div class="err">${/limite/.test(err.message)?'Chegou no limite de e-mails de hoje.':'Não deu para enviar agora (confira a internet).'} Toque de novo para tentar ou use o WhatsApp.</div>`;
+  }
+}
 function enviaEmail(gmail){
   if(!ENVIO)return;const e=confereEmail();if(!e)return;guardaContato();
+  if(emailURL()&&!gmail)return enviaEmailDireto(e);
   const {assunto,corpo}=textoEmail(true);
   if(!gmail&&navigator.canShare&&navigator.canShare({files:[ENVIO.arq]})){
     const copiou=copiaTexto(e); // o e-mail do cliente fica copiado: no "Para" é só colar
@@ -1483,7 +1502,7 @@ setTimeout(()=>{if(!pedidoInstalar&&!jaInstalado()&&!ehIOS)mostraBotaoInstalar()
 /* ====== atualização automática ======
    Cada publicação muda APP_VERSAO e o arquivo version.json. O sistema aberto confere de tempos em tempos
    e se recarrega sozinho; se houver uma ficha sendo preenchida, espera ela ser salva. */
-const APP_VERSAO='v39';
+const APP_VERSAO='v40';
 let attPendente=false;
 function temDigitacao(){
   if($('#modal').classList.contains('show'))return true;
