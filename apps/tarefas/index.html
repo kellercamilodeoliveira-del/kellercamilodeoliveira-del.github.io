@@ -152,6 +152,8 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mut);margin-top:12px}
 .pes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .pes li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pan);border-radius:10px;padding:10px 12px}
 .pes li>div{flex:1 1 180px}
+.wae{display:flex;gap:6px}.wae input{flex:1;height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px;color:var(--ink);min-width:150px}
+.passos{margin:16px 0 8px;padding-left:22px;display:grid;gap:10px;font-size:17px}
 .pes b{display:block}
 .pes small{color:var(--mut);overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw}
@@ -177,7 +179,8 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,me
 const firebaseConfig={apiKey:'AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE',authDomain:'escritorio-c3acb.firebaseapp.com',projectId:'escritorio-c3acb',storageBucket:'escritorio-c3acb.firebasestorage.app',messagingSenderId:'752996396852',appId:'1:752996396852:web:13569631f01d301d5a3f61'};
 const DIAS_TESTE=7;
 const WA_SUPORTE='5514988324456';
-const APP_VERSAO='t2';
+const APP_VERSAO='t3';
+const MOTOR_WHATSAPP='https://motor-whatsapp-keller-ia.onrender.com'; // manda no WhatsApp do responsável o aviso de tarefa nova
 const BANCO_LOCAL_OK=await new Promise(res=>{let feito=false;const fim=v=>{if(!feito){feito=true;res(v);}};
   setTimeout(()=>fim(false),1500);
   try{const r=indexedDB.open('kia-teste-banco');r.onsuccess=()=>{try{r.result.close();}catch(_){}fim(true);};r.onerror=()=>fim(false);}catch(e){fim(false);}});
@@ -219,9 +222,11 @@ let USER=null,MODO=null,PERFIL=null,EQ=null,EQDOC=null;
 let TAREFAS=[],MEMBROS=[],EQUIPES=[],PESSOAS=[],RESUMO={};
 let unsubs=[],unsubAdm=[],subsResumo={};
 let tela='carregando',erroMsg='';
-let busca='',soMinhas=false,aberto=null,aba='and',delConf=false,ovTipo=null,ovEq=null,novaPessoa=null;
+let sess=null,busca='',soMinhas=false,aberto=null,aba='and',delConf=false,ovTipo=null,ovEq=null,novaPessoa=null;
 const pend={};
 
+const fWa=w=>{const d=String(w||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:d;};
+const waDe=p=>{const e=EQUIPES.find(x=>x.id===p.equipeId),m=e&&(e.membros||[]).find(x=>x.uid===p.id);return (m&&m.wa)||p.wa||'';};
 const nomeEu=()=>MODO==='admin'?'Keller (Keller IA)':(PERFIL&&PERFIL.nome)||(USER&&USER.email)||'';
 const tar=id=>TAREFAS.find(t=>t.id===id);
 const refT=id=>doc(fs,'os_oficinas',EQ,'tarefas',id);
@@ -266,7 +271,7 @@ function abrirQuadro(id){
   const erro=e=>{if(negado(e)&&MODO==='membro')tela='bloqueado';else{tela='erro';erroMsg=erroTxt(e);}render();};
   unsubs.push(onSnapshot(doc(fs,'os_oficinas',id),s=>{
     EQDOC=s.exists()?s.data():null;okE=true;
-    MEMBROS=((EQDOC&&EQDOC.membros)||[]).filter(m=>m.ativo!==false).map(m=>({id:m.uid,nome:m.nome})).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+    MEMBROS=((EQDOC&&EQDOC.membros)||[]).filter(m=>m.ativo!==false).map(m=>({id:m.uid,nome:m.nome,wa:m.wa||''})).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
     if(MODO==='membro'&&EQDOC&&EQDOC.tipo!=='quadro'){tela='semCadastro';render();return;}
     if(tela==='carregando')return pronto();
     if(MODO==='membro'){const lib=liberada(EQDOC);if(!lib&&tela==='quadro'){fecharOv(true);tela='bloqueado';render();return;}if(lib&&tela==='bloqueado'){tela='quadro';render();return;}}
@@ -288,7 +293,7 @@ function render(){
     <label class="f">E-mail<input name="email" type="email" required autocomplete="username" autocapitalize="none"></label>
     <label class="f">Senha<input name="senha" type="password" required autocomplete="current-password"></label>
     <div id="lErr"></div><button class="btn pri" id="lBtn">Entrar</button>
-    <button type="button" class="lnk" data-act="esqueci">Esqueci minha senha</button></form></div>`;return;}
+    <button type="button" class="lnk" data-act="esqueci">Esqueci minha senha</button>${instalado()?'':'<button type="button" class="btn ghost" data-act="instalar">📲 Instalar como aplicativo</button>'}</form></div>`;return;}
   if(tela==='carregando'){a.innerHTML='<div class="load">Abrindo…</div>';return;}
   if(tela==='erro'){a.innerHTML=msgHTML('Não deu para abrir',esc(erroMsg),'<button class="btn pri" data-act="recarregar">Tentar de novo</button>');return;}
   if(tela==='semCadastro'){a.innerHTML=msgHTML('Seu acesso ainda não foi liberado','Este login não está ligado a nenhuma equipe. Fale com a Keller IA para liberar.',waBtn());return;}
@@ -363,13 +368,28 @@ function fecharOv(silencioso){
     for(const k in pend){clearTimeout(pend[k].tm);pend[k].go();}
     const t=tar(aberto);
     if(t&&!String(t.t||'').trim()&&!(t.and||[]).length&&!(t.com||[]).length&&!(t.lem||[]).length){TAREFAS=TAREFAS.filter(x=>x!==t);deleteDoc(refT(t.id)).catch(()=>{});}
+    else if(t&&sess&&sess.id===t.id&&String(t.t||'').trim()&&t.resp&&(sess.novo||t.resp!==sess.resp0))avisarWhats(t,sess.novo?'nova':'responsavel');
   }
+  sess=null;
   aberto=null;ovTipo=null;ovEq=null;novaPessoa=null;ov.hidden=true;ov.innerHTML='';document.body.style.overflow='';
   if(tela==='quadro')parteQuadro();
 }
 
 /* ---- tarefa ---- */
-function abrirTarefa(id,tab){aberto=id;aba=tab||'and';delConf=false;abrirOv('','tarefa');renderTarefa();}
+function abrirTarefa(id,tab,novo){const t0=tar(id);sess={id,novo:!!novo,resp0:t0?t0.resp:''};aberto=id;aba=tab||'and';delConf=false;abrirOv('','tarefa');renderTarefa();}
+// Aviso no WhatsApp de quem ficou responsável (o motor confere tudo no Firebase com o login de quem criou).
+function avisarWhats(t,motivo){
+  const m=MEMBROS.find(x=>x.id===t.resp);
+  if(!m)return;
+  if(!m.wa){if(MODO==='admin')toast(m.nome+' não tem WhatsApp cadastrado (Pessoas e acessos).');return;}
+  const equipe=EQ,tarefa=t.id;
+  const mandar=async()=>{try{const token=await auth.currentUser.getIdToken();
+    await fetch(MOTOR_WHATSAPP+'/tarefas/aviso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({equipe,tarefa,motivo,token}),keepalive:true});}catch(_){}};
+  toast('Aviso da tarefa vai para o WhatsApp de '+m.nome);
+  // espera a tarefa chegar na nuvem antes de chamar o motor
+  const ir=()=>setTimeout(mandar,3000);
+  if(navigator.onLine)ir();else window.addEventListener('online',ir,{once:true});
+}
 function renderTarefa(){
   const t=tar(aberto);if(!t)return;
   ov.firstElementChild.setAttribute('aria-label','Tarefa');
@@ -412,7 +432,7 @@ function grava(t,d,espera){ // espera: junta o que está sendo digitado e salva 
 async function novaTarefa(col){
   const id=uid('t'),d={t:'',resp:MODO==='membro'?USER.uid:'',prazo:'',col,prog:col==='done'?100:col==='doing'?10:0,and:[],lem:[],com:[],criado:serverTimestamp(),criadoPor:nomeEu()};
   TAREFAS.push({id,...d,criado:Timestamp.now()});setDoc(refT(id),d).catch(falhou);
-  abrirTarefa(id);setTimeout(()=>{const m=$('#mt');if(m)m.focus();},40);
+  abrirTarefa(id,'and',true);setTimeout(()=>{const m=$('#mt');if(m)m.focus();},40);
 }
 ov.addEventListener('input',e=>{
   if(ovTipo!=='tarefa')return;const t=tar(aberto);if(!t)return;const el=e.target;
@@ -478,10 +498,10 @@ function renderPessoas(){
     <div class="df"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Mandar no WhatsApp</a><button class="btn ghost" data-act="copiarAcesso">Copiar</button><button class="btn pri" data-act="maisPessoa">Liberar mais uma pessoa</button></div>`;
     ov.firstElementChild.dataset.txt=txt;return;}
   ov.firstElementChild.innerHTML=`<div class="dh"><h3 style="flex:1">Pessoas · ${esc(e.nome)}</h3><button class="x" data-act="fechar" aria-label="Fechar">×</button></div>
-  ${ps.length?`<ul class="pes">${ps.map(p=>`<li><div><b>${esc(p.nome)}</b><small>${esc(p.email)}</small></div><span class="chip ${p.ativo===false?'bloq':''}">${p.ativo===false?'Bloqueado':'Com acesso'}</span>
+  ${ps.length?`<ul class="pes">${ps.map(p=>`<li><div><b>${esc(p.nome)}</b><small>${esc(p.email)}</small></div><div class="wae"><input inputmode="tel" data-wa="${esc(p.id)}" value="${esc(fWa(waDe(p)))}" placeholder="WhatsApp para avisos" aria-label="WhatsApp de ${esc(p.nome)}"><button class="btn ghost sm" data-act="pesWa" data-uid="${esc(p.id)}">Salvar</button></div><span class="chip ${p.ativo===false?'bloq':''}">${p.ativo===false?'Bloqueado':'Com acesso'}</span>
     <button class="btn ghost sm" data-act="pesAtivo" data-uid="${esc(p.id)}">${p.ativo===false?'Liberar':'Bloquear'}</button><button class="btn ghost sm" data-act="pesSenha" data-email="${esc(p.email)}">Mandar troca de senha</button></li>`).join('')}</ul>`:'<p class="vz">Ninguém com login nesta equipe ainda.</p>'}
   <h4>Liberar acesso para uma pessoa</h4>
-  <form id="fPes"><div class="g2"><label class="f">Nome<input name="nome" required placeholder="Ex.: Thiago"></label><label class="f">WhatsApp (opcional)<input name="wa" inputmode="tel" placeholder="(14) 99999-9999"></label></div>
+  <form id="fPes"><div class="g2"><label class="f">Nome<input name="nome" required placeholder="Ex.: Thiago"></label><label class="f">WhatsApp (recebe os avisos)<input name="wa" inputmode="tel" placeholder="(14) 99999-9999"></label></div>
   <label class="f">E-mail de acesso<input name="email" type="email" required autocapitalize="none" placeholder="e-mail da pessoa"></label>
   <label class="f">Senha (mínimo 6)<input name="senha" required minlength="6" value="${Math.random().toString(36).slice(2,8)}"></label>
   <div id="fErr"></div><div class="df"><button type="button" class="btn ghost" data-act="fechar">Fechar</button><button class="btn pri" id="fBtn">Liberar acesso</button></div></form>`;
@@ -497,7 +517,7 @@ async function criarPessoa(f){
     app2=initializeApp(firebaseConfig,'cad'+Date.now());const a2=getAuth(app2);
     const cr=await createUserWithEmailAndPassword(a2,email,senha);const novoUid=cr.user.uid;await signOut(a2);
     await setDoc(doc(fs,'os_usuarios',novoUid),{nome,email,wa,oficinaId:ovEq,equipeId:ovEq,papel:'tarefas',ativo:true,criadoEm:serverTimestamp()});
-    await updateDoc(doc(fs,'os_oficinas',ovEq),{membros:arrayUnion({uid:novoUid,nome,ativo:true})});
+    await updateDoc(doc(fs,'os_oficinas',ovEq),{membros:arrayUnion({uid:novoUid,nome,ativo:true,wa})});
     novaPessoa={nome,email,senha};renderPessoas();
     if(wa){const a=ov.querySelector('a.wa');if(a)a.href='https://wa.me/'+(wa.length<=11?'55'+wa:wa)+'?text='+encodeURIComponent(ov.firstElementChild.dataset.txt);}
   }catch(e){err(erroTxt(e));b.disabled=false;b.textContent='Liberar acesso';}
@@ -536,8 +556,13 @@ document.addEventListener('click',e=>{
     const membros=((eq&&eq.membros)||[]).map(m=>m.uid===p.id?{...m,ativo}:m);
     Promise.all([updateDoc(doc(fs,'os_usuarios',p.id),{ativo,oficinaId:ativo?p.equipeId:''}),eq?updateDoc(doc(fs,'os_oficinas',eq.id),{membros}):null])
       .then(()=>toast(ativo?p.nome+' liberado':p.nome+' bloqueado')).catch(falhou);return;}
+  if(a==='pesWa'){const p=PESSOAS.find(x=>x.id===b.dataset.uid);if(!p)return;const inp=ov.querySelector(`[data-wa="${CSS.escape(p.id)}"]`);const wa=String(inp?inp.value:'').replace(/\D/g,'');
+    if(wa&&(wa.length<10||wa.length>13))return toast('WhatsApp com DDD, ex.: (14) 99999-9999');
+    const eq=EQUIPES.find(x=>x.id===p.equipeId),membros=((eq&&eq.membros)||[]).map(m=>m.uid===p.id?{...m,wa}:m);
+    if(eq&&!membros.some(m=>m.uid===p.id))membros.push({uid:p.id,nome:p.nome,ativo:p.ativo!==false,wa});
+    Promise.all([updateDoc(doc(fs,'os_usuarios',p.id),{wa}),eq?updateDoc(doc(fs,'os_oficinas',eq.id),{membros}):null]).then(()=>toast(wa?'WhatsApp de '+p.nome+' salvo':'WhatsApp removido')).catch(falhou);return;}
   if(a==='pesSenha'){sendPasswordResetEmail(auth,b.dataset.email).then(()=>toast('E-mail de troca de senha enviado')).catch(falhou);return;}
-  if(a==='instalar'){if(promptInstalar){promptInstalar.prompt();promptInstalar=null;b.remove();}return;}
+  if(a==='instalar'){if(promptInstalar){const p=promptInstalar;promptInstalar=null;p.prompt();p.userChoice.then(r=>{if(r&&r.outcome==='accepted')toast('Instalado! Abra pelo ícone Tarefas.');}).catch(()=>{});return;}return ajudaInstalar();}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)return fecharOv();if(ov.hidden&&e.key==='Enter'&&e.target.classList&&e.target.classList.contains('card'))abrirTarefa(e.target.dataset.open);});
 document.addEventListener('input',e=>{if(e.target.id==='q'){busca=e.target.value;parteQuadro();}});
@@ -554,8 +579,20 @@ setInterval(()=>{if(tela==='quadro'&&ov.hidden)parteQuadro();if(tela==='admin'&&
 
 /* ====== instalar como aplicativo ====== */
 let promptInstalar=null;
-const btnInstalar=()=>promptInstalar?'<button class="btn lt2" data-act="instalar">Instalar app</button>':'';
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstalar=e;if(ov.hidden&&(tela==='quadro'||tela==='admin'))render();});
+const instalado=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(_){return false;}};
+const btnInstalar=()=>instalado()?'':'<button class="btn lt2" data-act="instalar">Instalar app</button>';
+function ajudaInstalar(){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),and=/android/i.test(navigator.userAgent);
+  const passos=ios?['Abra este link no <b>Safari</b>.','Toque no botão <b>Compartilhar</b> (quadrado com a seta para cima).','Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.']
+    :and?['Abra este link no <b>Chrome</b>.','Toque nos <b>3 pontinhos</b> lá em cima, à direita.','Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>) e confirme.']
+    :['Abra este link no <b>Chrome</b> ou no <b>Edge</b>.','Clique no ícone de <b>instalar</b> no fim da barra de endereço (ou nos 3 pontinhos &gt; <b>Instalar Quadro de Tarefas</b>).','Pronto: o ícone fica na área de trabalho e no menu Iniciar.'];
+  abrirOv(`<div class="dh"><h3 style="flex:1">Instalar como aplicativo</h3><button class="x" data-act="fechar" aria-label="Fechar">×</button></div>
+  <ol class="passos">${passos.map(x=>`<li>${x}</li>`).join('')}</ol>
+  <p class="por">Depois é só abrir pelo ícone <b>Tarefas</b>, como qualquer aplicativo. O login fica salvo e as atualizações chegam sozinhas.</p>
+  <div class="df"><span></span><button class="btn pri" data-act="fechar">Entendi</button></div>`,'instalar');
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstalar=e;});
+window.addEventListener('appinstalled',()=>{promptInstalar=null;if(ov.hidden&&tela!=='carregando')render();});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ====== atualização automática ======
