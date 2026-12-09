@@ -179,7 +179,7 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,me
 const firebaseConfig={apiKey:'AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE',authDomain:'escritorio-c3acb.firebaseapp.com',projectId:'escritorio-c3acb',storageBucket:'escritorio-c3acb.firebasestorage.app',messagingSenderId:'752996396852',appId:'1:752996396852:web:13569631f01d301d5a3f61'};
 const DIAS_TESTE=7;
 const WA_SUPORTE='5514988324456';
-const APP_VERSAO='t3';
+const APP_VERSAO='t4';
 const MOTOR_WHATSAPP='https://motor-whatsapp-keller-ia.onrender.com'; // manda no WhatsApp do responsável o aviso de tarefa nova
 const BANCO_LOCAL_OK=await new Promise(res=>{let feito=false;const fim=v=>{if(!feito){feito=true;res(v);}};
   setTimeout(()=>fim(false),1500);
@@ -368,7 +368,10 @@ function fecharOv(silencioso){
     for(const k in pend){clearTimeout(pend[k].tm);pend[k].go();}
     const t=tar(aberto);
     if(t&&!String(t.t||'').trim()&&!(t.and||[]).length&&!(t.com||[]).length&&!(t.lem||[]).length){TAREFAS=TAREFAS.filter(x=>x!==t);deleteDoc(refT(t.id)).catch(()=>{});}
-    else if(t&&sess&&sess.id===t.id&&String(t.t||'').trim()&&t.resp&&(sess.novo||t.resp!==sess.resp0))avisarWhats(t,sess.novo?'nova':'responsavel');
+    else if(t&&sess&&sess.id===t.id&&String(t.t||'').trim()){
+      if(t.resp&&(sess.novo||t.resp!==sess.resp0))avisarWhats(t,sess.novo?'nova':'responsavel');
+      chamarMotor('sincronizar',t.id); // lembretes com data e hora vão para o WhatsApp na hora marcada
+    }
   }
   sess=null;
   aberto=null;ovTipo=null;ovEq=null;novaPessoa=null;ov.hidden=true;ov.innerHTML='';document.body.style.overflow='';
@@ -382,10 +385,13 @@ function avisarWhats(t,motivo){
   const m=MEMBROS.find(x=>x.id===t.resp);
   if(!m)return;
   if(!m.wa){if(MODO==='admin')toast(m.nome+' não tem WhatsApp cadastrado (Pessoas e acessos).');return;}
-  const equipe=EQ,tarefa=t.id;
-  const mandar=async()=>{try{const token=await auth.currentUser.getIdToken();
-    await fetch(MOTOR_WHATSAPP+'/tarefas/aviso',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({equipe,tarefa,motivo,token}),keepalive:true});}catch(_){}};
   toast('Aviso da tarefa vai para o WhatsApp de '+m.nome);
+  chamarMotor('aviso',t.id,{motivo});
+}
+function chamarMotor(rota,tarefa,extra){
+  const equipe=EQ;if(!equipe||!auth.currentUser)return;
+  const mandar=async()=>{try{const token=await auth.currentUser.getIdToken();
+    await fetch(MOTOR_WHATSAPP+'/tarefas/'+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({equipe,tarefa,token,...(extra||{})}),keepalive:true});}catch(_){}};
   // espera a tarefa chegar na nuvem antes de chamar o motor
   const ir=()=>setTimeout(mandar,3000);
   if(navigator.onLine)ir();else window.addEventListener('online',ir,{once:true});
@@ -458,7 +464,7 @@ ov.addEventListener('click',e=>{
   if(b.dataset.st){const col=b.dataset.st;let prog=+t.prog||0;if(col==='done')prog=100;else if(prog===100)prog=90;grava(t,{col,prog});atualizaModal();return;}
   if(b.dataset.tab2){aba=b.dataset.tab2;$('#mform').innerHTML=formHTML();atualizaModal();return;}
   if(b.dataset.act==='apagar'){if(!delConf){delConf=true;b.classList.add('sure');b.textContent='Toque de novo para apagar';return;}
-    TAREFAS=TAREFAS.filter(x=>x!==t);deleteDoc(refT(t.id)).catch(falhou);delete pend[t.id];fecharOv(true);toast('Tarefa apagada');return;}
+    TAREFAS=TAREFAS.filter(x=>x!==t);deleteDoc(refT(t.id)).catch(falhou);delete pend[t.id];chamarMotor('sincronizar',t.id);fecharOv(true);toast('Tarefa apagada');return;}
   if(b.dataset.lx){grava(t,{lem:(t.lem||[]).filter(l=>l.id!==b.dataset.lx)});atualizaModal();return;}
   const ad=b.dataset.ad;if(!ad)return;
   if(ad==='and'){const v=$('#ta').value.trim();if(!v)return $('#ta').focus();const x={d:agora(),txt:v,por:nomeEu()};
@@ -492,7 +498,7 @@ function renderPessoas(){
   if(ovTipo!=='pessoas')return;const e=EQUIPES.find(x=>x.id===ovEq)||{nome:EQDOC&&EQDOC.nome||''};
   const ps=PESSOAS.filter(p=>p.equipeId===ovEq);
   if(novaPessoa){const n=novaPessoa,link=location.origin+location.pathname;
-    const txt=`Olá, ${n.nome}! Seu acesso ao Quadro de Tarefas da ${e.nome} está liberado.\n\nLink: ${link}\nE-mail: ${n.email}\nSenha: ${n.senha}\n\nDica: abra o link no celular e toque em "Adicionar à tela inicial" para usar como aplicativo.`;
+    const txt=`Olá, ${n.nome}! Seu acesso ao Quadro de Tarefas da ${e.nome} está liberado.\n\nLink: ${link}\nE-mail: ${n.email}\nSenha: ${n.senha}\n\n📲 Para instalar como aplicativo, abra o link no celular:\n• Android (Chrome): toque nos 3 pontinhos › Instalar app\n• iPhone (Safari): toque em Compartilhar › Adicionar à Tela de Início\nDepois é só abrir pelo ícone Tarefas. Os avisos e lembretes das tarefas chegam aqui no WhatsApp.`;
     ov.firstElementChild.innerHTML=`<h3>Acesso liberado para ${esc(n.nome)}</h3><p class="por" style="margin-top:6px">Mande estes dados para a pessoa:</p>
     <div class="box">Link: ${esc(link)}<br>E-mail: ${esc(n.email)}<br>Senha: ${esc(n.senha)}</div>
     <div class="df"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Mandar no WhatsApp</a><button class="btn ghost" data-act="copiarAcesso">Copiar</button><button class="btn pri" data-act="maisPessoa">Liberar mais uma pessoa</button></div>`;
@@ -574,7 +580,7 @@ document.addEventListener('dragleave',e=>{const col=e.target.closest&&e.target.c
 document.addEventListener('drop',e=>{const col=e.target.closest&&e.target.closest('.col');if(!col)return;e.preventDefault();col.classList.remove('over');
   const t=tar(e.dataTransfer.getData('text/plain'));if(!t||t.col===col.dataset.col)return;
   const c=col.dataset.col;let prog=+t.prog||0;if(c==='done')prog=100;else if(prog===100)prog=90;else if(c==='doing'&&!prog)prog=10;
-  grava(t,{col:c,prog});parteQuadro();});
+  grava(t,{col:c,prog});parteQuadro();if(c==='done'||t.col==='done'||(t.lem||[]).some(l=>!l.ok))chamarMotor('sincronizar',t.id);});
 setInterval(()=>{if(tela==='quadro'&&ov.hidden)parteQuadro();if(tela==='admin'&&ov.hidden)render();},60000);
 
 /* ====== instalar como aplicativo ====== */
