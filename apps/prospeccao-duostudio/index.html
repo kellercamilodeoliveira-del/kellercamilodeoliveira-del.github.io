@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prospecção · Duo Studio BK</title>
+<meta name="theme-color" content="#07090d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--panel:#0f131b;--card:#121722;--line:#232a38;--ink:#eef2f8;--mute:#8d97a8;--g:#5fd4b0;--b:#5aa9f0;--p:#9b8cf0;--y:#e8b94a;--r:#f07a8a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:700}
+.nav{display:flex;gap:8px;align-items:center;background:var(--panel);padding:14px max(4vw,14px);position:sticky;top:0;z-index:6;overflow-x:auto}
+.logo{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;background:linear-gradient(135deg,#f0b46a,#e06c8f)}
+.nav button.ic2{flex:none;width:52px;height:52px;border-radius:14px;border:0;background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer}
+.nav button.ic2[aria-pressed=true]{background:#1e2430;color:var(--b)}
+.nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.navR{margin-left:auto;display:flex;gap:8px;align-items:center}
+.wrap{max-width:1180px;margin:0 auto;padding:22px max(4vw,14px) 40px}
+.hd h1{font-size:clamp(26px,5vw,40px)}
+.hd p{margin:6px 0 14px;color:var(--mute);font-size:17px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.pill{border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;display:flex;align-items:center;gap:10px;color:var(--mute);font-size:15px}
+.pill i{width:12px;height:12px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g)}
+.pill b{color:var(--ink);font-family:"JetBrains Mono",monospace;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.k{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.k[aria-pressed=true]{border-color:var(--b)}
+.k.hot{border-color:#7a6332}
+.k .top{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:15px}
+.ic{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-weight:700;color:#0b0e14;font-size:18px}
+.k b{font-size:clamp(30px,6vw,44px);line-height:1;font-weight:700}
+.k small{font-family:"JetBrains Mono",monospace;font-size:13px;padding:5px 10px;border-radius:999px;align-self:flex-start}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:20px;margin-top:16px}
+.card h2{font-size:22px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--line);background:#0b0f16;color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px Outfit,sans-serif;cursor:pointer;min-height:40px}
+.chips button[aria-pressed=true]{border-color:var(--b);color:var(--b)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+input,select{font:16px Outfit,sans-serif;color:var(--ink);background:#0b0f16;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
+.tools input{flex:1 1 220px;width:auto}
+.btn{font:600 14px Outfit,sans-serif;border:1.5px solid var(--line);background:#1a2030;color:var(--ink);border-radius:12px;padding:0 14px;min-height:42px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.wa{background:#1f8f5f;border-color:#1f8f5f;color:#fff}
+.btn.ig{background:#6b2350;border-color:#8a2f68;color:#ffd6ee}
+.btn.call{background:#1d3550;border-color:#2a4c72;color:#cfe6ff}
+.btn.ghost{background:transparent;color:var(--mute)}
+.btn.big{min-height:50px;font-size:16px;width:100%}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.banner{margin-top:16px;padding:12px 16px;border-radius:14px;background:#16283d;color:#cfe6ff;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:16px}
+.c{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:9px}
+.c.p1{border-color:#2f5d52}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;padding:3px 9px;border-radius:999px;background:#1a2030;color:var(--mute);white-space:nowrap}
+.tag.of{color:var(--y)}.tag.lo{color:var(--b)}.tag.es{color:var(--p)}.tag.hi{background:#173a31;color:var(--g)}.tag.nv{background:#3a2f17;color:var(--y)}.tag.gr{background:#2a2140;color:var(--p)}.tag.qa{background:#3d1f14;color:#ffa070}.tag.qb{background:#2e2a16;color:var(--y)}.tag.qc{background:#1a2030;color:var(--mute)}.tag.au{background:#13303a;color:var(--b)}
+.auto{font-size:13px;color:var(--b);background:#13232c;border-radius:8px;padding:6px 10px;margin-top:8px}
+.c h3{font-size:20px}
+.phone{font-family:"JetBrains Mono",monospace;font-size:18px;letter-spacing:.3px}
+.addr{font-size:14px;color:var(--mute)}
+.of2{font-size:14px;color:#c9d1de}.of2 b{color:var(--g);font-weight:600}
+.why{font-size:13px;color:#ffc9a8}.why b{color:#ffa070;font-weight:600}
+.x{font-size:13px;background:#1a1f2b;border-radius:10px;padding:7px 10px;color:#c9d1de}
+.spin{background:#0c1018;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.spin[open]{padding-bottom:12px}.spin summary{color:var(--g)}
+.spin .sp{font-size:14px;color:#c9d1de;margin:8px 0 0;line-height:1.45}.spin .sp b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.spin .sS b{color:var(--b)}.spin .sP b{color:var(--y)}.spin .sI b{color:var(--r)}.spin .sN b{color:var(--g)}.spin .sE b{color:var(--p)}
+.spin .dica{font-size:12px;color:var(--mute);margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.src{font-size:12px;color:var(--mute)}.src a{color:inherit}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--b)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.empty{color:var(--mute);padding:30px 0}
+.login{max-width:400px;margin:8vh auto;padding:28px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;display:flex;flex-direction:column;gap:12px}
+.login h1{font-size:28px}
+.login p{margin:0;color:var(--mute)}
+.err{background:#3a1720;color:#ffc9d1;border-radius:12px;padding:10px 12px;font-size:15px}
+.ok{background:#173a31;color:#c8f5e6;border-radius:12px;padding:10px 12px;font-size:15px}
+.users{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.users div{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0b0f16;border-radius:12px;padding:8px 12px;flex-wrap:wrap}
+.ex{font-family:"JetBrains Mono",monospace;font-size:14px;background:#0b0f16;border-radius:12px;padding:12px;user-select:all;white-space:pre-wrap}
+.pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 16px}
+.pk div{background:#0b0f16;border-radius:14px;padding:12px}.pk b{display:block;font-size:28px;line-height:1.1}.pk span{font-size:13px;color:var(--mute)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:18px;border-bottom:1.5px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column-reverse;align-items:stretch;position:relative;height:100%;justify-content:flex-start}
+.bar i{display:block;border-radius:3px;margin-top:1px}.bar .a{background:#ff8a55}.bar .b{background:var(--y)}.bar .cc{background:#4a5468}
+.bar em{position:absolute;left:0;right:0;text-align:center;font-style:normal;font-size:11px;color:var(--mute)}
+.days{display:flex;gap:6px;margin-top:4px}.days span{flex:1;text-align:center;font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.hist{display:flex;flex-direction:column;gap:6px;margin-top:14px}.hist div{background:#0b0f16;border-radius:12px;padding:9px 12px;font-size:14px}
+@media(max-width:820px){.pk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#0b0e14;padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.k{padding:14px}.ic{width:38px;height:38px}}
+.tag.ca{background:#3a1f2c;color:#f3a3bd}.tag.fm{background:#1d2b44;color:#9cc2ff}.tag.fe{background:#3a2f17;color:#f3cf7a}.tag.em{background:#173a31;color:#7fe0c0}
+</style>
+</head>
+<body>
+<div id="vLogin" hidden>
+  <form class="login" id="fLogin">
+    <div class="logo">DS</div>
+    <h1>Prospecção · Duo Studio BK</h1>
+    <p>Entre com o e-mail e a senha que você recebeu.</p>
+    <input name="email" type="email" placeholder="E-mail" autocomplete="username" required>
+    <input name="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
+    <div id="lErro"></div>
+    <button class="btn wa big" type="submit">Entrar</button>
+    <button class="btn ghost" type="button" id="esqueci">Esqueci a senha</button>
+  </form>
+</div>
+
+<div id="vMsg" hidden><div class="login"><div class="logo">DS</div><h1 id="msgT">Carregando…</h1><p id="msgP"></p><button class="btn" id="sair2" hidden>Sair</button></div></div>
+
+<div id="vApp" hidden>
+<nav class="nav" id="nav" aria-label="Frentes">
+  <div class="logo">DS</div>
+  <button class="ic2" data-f="" aria-pressed="true" title="Todas" aria-label="Todas"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+  <button class="ic2" data-f="casamento" aria-pressed="false" title="Casamento: cerimonial, espaço e noiva" aria-label="Casamento"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M10 4l2 3 2-3"/></svg></button>
+  <button class="ic2" data-f="formatura" aria-pressed="false" title="Formatura: escolas e comissões" aria-label="Formatura"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/></svg></button>
+  <button class="ic2" data-f="festa" aria-pressed="false" title="Aniversário e festa infantil" aria-label="Aniversário e festa"><svg viewBox="0 0 24 24"><path d="M4 21h16M5 21v-7h14v7M8 14v-3M12 14v-3M16 14v-3M8 8c0-1 1-2 0-3M12 8c0-1 1-2 0-3M16 8c0-1 1-2 0-3"/></svg></button>
+  <button class="ic2" data-f="empresa" aria-pressed="false" title="Empresas: eventos e conteúdo" aria-label="Empresas"><svg viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6M3 21h18"/></svg></button>
+  <button class="ic2" data-go="painel" aria-pressed="false" title="Painel da busca" aria-label="Painel da busca"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+  <button class="ic2" data-go="roteiro" aria-pressed="false" title="Roteiro de abordagem" aria-label="Roteiro de abordagem"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/></svg></button>
+  <div class="navR">
+    <button class="btn wa" id="inst" hidden>Instalar no computador</button>
+    <button class="btn" id="sair">Sair</button>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hd">
+    <h1 id="title">Empresas para contatar</h1>
+    <p>Botucatu e região · quem indica e quem contrata foto e filmagem: cerimonial e espaços de casamento, lojas de noiva, escolas e comissões de formatura, buffets e festas infantis, e empresas com eventos. As quentes aparecem primeiro, com o motivo da nota. Quando alguém manda a mensagem ou liga, a empresa sai da lista de todos.</p>
+    <div class="pills"><div class="pill"><i></i> atualizado há <b id="ago">–</b></div><div class="pill" id="state">Carregando…</div></div>
+  </header>
+
+  <section class="kpis">
+    <button class="k" data-v="fila" aria-pressed="true"><div class="top"><span>Para contatar</span><span class="ic" style="background:var(--g)">#</span></div><b id="kFila">–</b><small style="background:#173a31;color:var(--g)" id="kFilaS">–</small></button>
+    <button class="k" data-v="wa" aria-pressed="false"><div class="top"><span>Com WhatsApp</span><span class="ic" style="background:var(--b)">W</span></div><b id="kWa">–</b><small style="background:#16283d;color:var(--b)" id="kWaS">–</small></button>
+    <button class="k" data-v="feitos" aria-pressed="false"><div class="top"><span>Já contatadas</span><span class="ic" style="background:var(--p)">✓</span></div><b id="kFeito">–</b><small style="background:#241f3d;color:var(--p)" id="kFeitoS">–</small></button>
+    <button class="k hot" data-v="novos" aria-pressed="false"><div class="top"><span>Novas da busca</span><span class="ic" style="background:var(--y)">!</span></div><b id="kNovo">–</b><small style="background:#3a2f17;color:var(--y)">últimos 7 dias</small></button>
+  </section>
+
+  <section class="card" id="melhores">
+    <h2>🔥 Melhores chances de fechar agora</h2>
+    <p class="addr" style="margin:0 0 4px">As 5 empresas da lista com mais sinais de negócio: nota, WhatsApp do dono, Instagram ativo, prioridade e se entrou agora. Comece por elas. Cada uma tem o <b>Roteiro SPIN feito para ela</b>, pelo perfil da empresa. O botão <b>Mandar mensagem</b> abre o WhatsApp com a mensagem pronta para aquela empresa: você só confere e envia. Para ligar, abra o <b>Roteiro SPIN</b> no cartão: perguntas de Situação, Problema, Implicação e Necessidade, terminando em marcar a reunião.</p>
+    <div class="list" id="top" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card" id="painel">
+    <h2>Painel da busca automática</h2>
+    <div class="pills" style="margin-bottom:12px"><div class="pill"><i></i> Ligada · seg a sáb às 6h21</div><div class="pill">Próxima: <b id="pNext">–</b></div><div class="pill">Última: <b id="pLast">–</b></div><div class="pill" id="pAutoP" hidden>📤 Envio automático: <b id="pAuto">–</b></div></div>
+    <div class="pk">
+      <div><b id="pSem">–</b><span>encontradas nos últimos 7 dias</span></div>
+      <div><b id="pQ" style="color:#ff8a55">–</b><span>quentes nos últimos 7 dias</span></div>
+      <div><b id="pIg" style="color:#ffd6ee">–</b><span>com Instagram</span></div>
+      <div><b id="pCt" style="color:var(--p)">–</b><span>você contatou nos últimos 7 dias</span></div>
+    </div>
+    <div class="addr">Empresas que entraram por dia (últimos 14 dias)</div>
+    <div class="bars" id="pBars"></div><div class="days" id="pDays"></div>
+    <div class="leg"><span><i style="background:#ff8a55"></i>Quentes</span><span><i style="background:var(--y)"></i>Mornas</span><span><i style="background:#4a5468"></i>Frias</span></div>
+    <div class="hist" id="pHist"></div>
+  </section>
+
+  <div class="banner" id="feitoBanner" hidden><span>Empresas que já foram contatadas. Elas não voltam para a lista nem são buscadas de novo.</span><button class="btn" data-v="fila">Voltar para a lista</button></div>
+
+  <section class="card">
+    <h2>Por cidade</h2>
+    <div class="chips" id="cid"></div>
+    <div class="chips" id="porte" style="margin-top:12px"><button data-pt="" aria-pressed="true">Todos os portes</button><button data-pt="pequena" aria-pressed="false">Empresas pequenas</button><button data-pt="grande" aria-pressed="false">Empresas grandes</button></div>
+    <div class="chips" id="nota" style="margin-top:12px"><button data-nt="" aria-pressed="true">Todas as notas</button><button data-nt="A" aria-pressed="false">🔥 Quentes</button><button data-nt="B" aria-pressed="false">Mornas</button><button data-nt="C" aria-pressed="false">Frias</button><button data-nt="ig" aria-pressed="false">Com Instagram</button></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Buscar empresa ou rua…" aria-label="Buscar">
+      <button class="btn" id="csv">Copiar lista</button>
+    </div>
+  </section>
+
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty" hidden>Nenhuma empresa aqui.</div>
+
+  <section class="card">
+    <details><summary>+ Adicionar empresa</summary>
+      <form class="form" id="addForm">
+        <input name="n" placeholder="Nome da empresa" required>
+        <select name="f"><option value="casamento">Casamento: cerimonial, espaço, noiva</option><option value="formatura">Formatura: escola, comissão</option><option value="festa">Aniversário / festa infantil</option><option value="empresa">Empresa: eventos e conteúdo</option></select>
+        <input name="c" placeholder="Cidade" required>
+        <input name="e" placeholder="Endereço">
+        <input name="t" placeholder="Telefone">
+        <input name="w" placeholder="Celular / WhatsApp">
+        <button class="btn wa" type="submit">Salvar</button>
+      </form>
+    </details>
+  </section>
+
+  <section class="card" id="roteiro">
+    <h2>Roteiro de abordagem · Duo Studio BK</h2>
+    <p class="addr" style="margin:0 0 14px">Comece sempre igual: “Somos a Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários.” Fale de quem está do outro lado, não de câmera. Para quem indica, ofereça parceria; para quem contrata, mostre o que ela ganha.</p>
+    <div class="list" style="margin-top:0">
+      <div class="c"><div class="meta"><span class="tag ca">Casamento</span></div>
+        <h3>Parceria de indicação</h3>
+        <p class="addr" style="margin:0"><b>Com quem:</b> cerimonialista, dono do espaço ou da loja de noivas.</p>
+        <p class="addr" style="margin:0"><b>Dor:</b> o Instagram deles vive sem fotos profissionais dos próprios eventos; a noiva sempre pergunta “qual fotógrafo vocês indicam?”.</p>
+        <p class="of2" style="margin:0">Oferta: fotos do espaço e da decoração para o Instagram deles + indicação de mão dupla.</p></div>
+      <div class="c"><div class="meta"><span class="tag fm">Formatura</span></div>
+        <h3>Pacote para a turma</h3>
+        <p class="addr" style="margin:0"><b>Com quem:</b> coordenação, direção ou comissão de formatura.</p>
+        <p class="addr" style="margin:0"><b>Dor:</b> organizar fotógrafo, pagamentos e entrega de cada família dá trabalho; foto ruim no dia vira reclamação.</p>
+        <p class="of2" style="margin:0">Oferta: foto e filmagem da formatura com tudo organizado com as famílias; eventos da escola viram conteúdo para matrícula.</p></div>
+      <div class="c"><div class="meta"><span class="tag fe">Festa</span></div>
+        <h3>Festa que vira propaganda</h3>
+        <p class="addr" style="margin:0"><b>Com quem:</b> dono do buffet, casa de festas ou decoradora.</p>
+        <p class="addr" style="margin:0"><b>Dor:</b> a festa mais bonita do mês some sem registro bom; o cliente pergunta por fotógrafo.</p>
+        <p class="of2" style="margin:0">Oferta: parceria (pacote para os clientes deles) + fotos e vídeos curtos da decoração para o Instagram deles.</p></div>
+      <div class="c"><div class="meta"><span class="tag em">Empresa</span></div>
+        <h3>Imagem profissional</h3>
+        <p class="addr" style="margin:0"><b>Com quem:</b> dono ou quem cuida do marketing.</p>
+        <p class="addr" style="margin:0"><b>Dor:</b> inauguração, confraternização e Instagram com foto de celular.</p>
+        <p class="of2" style="margin:0">Oferta: cobertura de eventos da empresa e ensaio de fotos e vídeos para o Instagram.</p></div>
+    </div>
+    <p class="addr" style="margin:14px 0 0"><b>Objeções:</b> “Já temos fotógrafo” → “Ótimo! Ficamos como segunda opção para as datas em que ele não puder.” · “Está caro” → “Monto um pacote do tamanho que vocês precisam.” · “Sem tempo” → “Mando 3 trabalhos pelo WhatsApp, você olha quando puder.”</p>
+  </section>
+
+  <section class="card" id="admin" hidden>
+    <h2>Quem tem acesso</h2>
+    <p class="addr" style="margin:0 0 10px">Só você (administrador) vê esta parte. Cada pessoa liberada entra com o próprio e-mail e senha e vê a mesma lista.</p>
+    <form class="form" id="fAcesso">
+      <input name="email" type="email" placeholder="E-mail da pessoa" required>
+      <input name="senha" type="text" placeholder="Senha (mín. 6)" minlength="6" required>
+      <button class="btn wa" type="submit" id="bAcesso">Liberar acesso</button>
+    </form>
+    <div id="aMsg"></div>
+    <div class="users" id="users"></div>
+  </section>
+</div>
+</div>
+<div id="toast" role="status"></div>
+
+<script type="module">
+import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,addDoc,collection,onSnapshot,query,where,serverTimestamp,Timestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+/* Firebase: mesmo projeto do Ponto e das Fichas de Serviço (escritorio-c3acb).
+   Os dados ficam em os_oficinas/keller-ia-prospeccao (status e empresas adicionadas à mão).
+   A lista de empresas encontradas pela busca automática fica em leads.json, nesta pasta. */
+const firebaseConfig={apiKey:'AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE',authDomain:'escritorio-c3acb.firebaseapp.com',projectId:'escritorio-c3acb',storageBucket:'escritorio-c3acb.firebasestorage.app',messagingSenderId:'752996396852',appId:'1:752996396852:web:13569631f01d301d5a3f61'};
+const OF_PADRAO='duostudio-prospeccao';
+const app=initializeApp(firebaseConfig);const auth=getAuth(app);const fs=getFirestore(app);
+
+const FR={casamento:["Casamento: cerimonial, espaço, noiva","ca"],formatura:["Formatura: escola, comissão","fm"],festa:["Aniversário / festa infantil","fe"],empresa:["Empresa: eventos e conteúdo","em"]};
+const serv=l=>false;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const dig=v=>String(v||"").replace(/\D/g,"");
+const isCel=d=>d.length===11&&d[2]==="9";
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const weekAgo=()=>iso(new Date(Date.now()-7*864e5));
+const erroTxt=e=>{const c=(e&&e.code)||'';
+  if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return 'E-mail ou senha errados.';
+  if(/invalid-email/.test(c))return 'Esse e-mail não está certo.';
+  if(/too-many-requests/.test(c))return 'Muitas tentativas. Espere uns minutos e tente de novo.';
+  if(/network|unavailable/.test(c))return 'Sem internet. Confira a conexão.';
+  if(/email-already-in-use/.test(c))return 'Esse e-mail já tem conta em outro app seu. Use outro e-mail.';
+  if(/weak-password/.test(c))return 'A senha precisa ter pelo menos 6 letras ou números.';
+  if(/permission/.test(c))return 'Sem permissão para isso.';
+  return 'Não deu certo ('+(c||'erro')+').';};
+
+let CAT=[],EXTRA=[],STATUS={},OF=null,MODO=null,USER=null,last=0,unsubs=[],F={f:"",c:"",q:"",v:"fila",pt:"",nt:""};
+let leads=[],BUSCAS=[];
+/* Envio automático pelo motor do WhatsApp (só leitura; sem telefone) */
+const MOTOR=""; /* envio automático pelo número da Duo: ainda não ligado */
+let ENV={},FILA={},ENVR=null;
+const AUTO_ST=["enviado","respondeu","recusou"];
+const auto=l=>{const e=ENV[l.id];return e&&AUTO_ST.includes(e.status)&&e.enviadoEm?e:null};
+const autoCt=l=>{const e=auto(l);return e?e.enviadoEm:""};
+const dh=s=>{const d=new Date(s);return d.toLocaleDateString("pt-BR")+" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})};
+
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2200)}
+function tela(v,t,p){for(const id of ["vLogin","vMsg","vApp"])$("#"+id).hidden=id!==v;if(v==="vMsg"){$("#msgT").textContent=t||"";$("#msgP").textContent=p||"";$("#sair2").hidden=!USER}}
+function waNum(l){const w=dig(l.w);if(isCel(w))return w;const t=dig(l.t);return isCel(t)?t:""}
+const stOf=l=>(STATUS[l.id]&&STATUS[l.id].st)||"novo";
+const done=l=>stOf(l)!=="novo"||!!auto(l);
+const ctOf=l=>String((STATUS[l.id]||{}).ct||autoCt(l)||"");
+function junta(){leads=CAT.concat(EXTRA)}
+const porte=l=>l.pt==="grande"?"grande":"pequena";
+const nota=l=>["A","B","C"].includes(l.q)?l.q:"B";
+const NT={A:["🔥 Quente","qa"],B:["Morna","qb"],C:["Fria","qc"]};
+const igH=l=>String(l.ig||"").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/^@/,"").replace(/[\/?#].*$/,"").replace(/[^\w.]/g,"");
+const base=()=>leads.filter(l=>(!F.f||l.f===F.f)&&(!F.pt||porte(l)===F.pt)&&(!F.nt||(F.nt==="ig"?!!igH(l):nota(l)===F.nt)));
+function view(){
+  const q=F.q.toLowerCase(),wk=weekAgo();
+  return base().filter(l=>{
+    if(F.v==="feitos"){if(!done(l))return false}else{if(done(l))return false;if(F.v==="wa"&&!waNum(l))return false;if(F.v==="novos"&&!(l.ad&&l.ad>=wk))return false}
+    return (!F.c||l.c===F.c)&&(!q||[l.n,l.e,l.c,l.x,l.qm,l.ig].join(" ").toLowerCase().includes(q));
+  }).sort(F.v==="feitos"?(a,b)=>ctOf(b).localeCompare(ctOf(a)):(a,b)=>nota(a).localeCompare(nota(b))||(b.ad||"").localeCompare(a.ad||"")||(a.p||2)-(b.p||2)||a.c.localeCompare(b.c)||a.n.localeCompare(b.n));
+}
+function renderTop(){
+  const b=base(),fila=b.filter(l=>!done(l)),wk=weekAgo(),hj=iso(new Date());
+  $("#kFila").textContent=fila.length;$("#kFilaS").textContent=fila.filter(l=>nota(l)==="A").length+" quentes";
+  const wa=fila.filter(waNum).length;$("#kWa").textContent=wa;$("#kWaS").textContent=Math.round(wa/(fila.length||1)*100)+"% da lista";
+  const feitos=b.filter(done);$("#kFeito").textContent=feitos.length;$("#kFeitoS").textContent=feitos.filter(l=>[String((STATUS[l.id]||{}).ct||""),autoCt(l)?iso(new Date(autoCt(l))):""].some(x=>x.startsWith(hj))).length+" hoje";
+  $("#kNovo").textContent=fila.filter(l=>l.ad&&l.ad>=wk).length;
+  for(const k of document.querySelectorAll(".k"))k.setAttribute("aria-pressed",k.dataset.v===F.v);
+  $("#feitoBanner").hidden=F.v!=="feitos";
+  const pool=F.v==="feitos"?feitos:fila;
+  const cities=[...new Set(pool.map(l=>l.c))].sort((x,y)=>pool.filter(l=>l.c===y).length-pool.filter(l=>l.c===x).length);
+  $("#cid").innerHTML=`<button data-c="" aria-pressed="${!F.c}">Todas</button>`+cities.map(c=>`<button data-c="${esc(c)}" aria-pressed="${F.c===c}">${esc(c)} · ${pool.filter(l=>l.c===c).length}</button>`).join("");
+  $("#title").textContent=F.v==="feitos"?"Empresas já contatadas":F.f?FR[F.f][0]+" · para contatar":"Empresas para contatar";
+  $("#state").textContent=leads.filter(l=>!done(l)).length+" para contatar · "+(USER?USER.email:"");
+}
+/* Quanto mais sinais de negócio, mais alto: nota, WhatsApp de celular, Instagram, prioridade, nova, grande com telefone */
+function score(l){const wk=weekAgo();return ({A:40,B:20,C:0})[nota(l)]+(waNum(l)?15:0)+(igH(l)?10:0)+(l.p===1?6:0)+(l.ad&&l.ad>=wk?4:0)+(porte(l)==="grande"&&dig(l.t)?3:0)+(dig(l.t)||waNum(l)?2:0)}
+/* Questionário de diagnóstico: 5 perguntas sobre a maior dor, por frente e porte */
+const QZ={
+  casamento:["Quantos casamentos vocês fazem (ou atendem) por mês, mais ou menos?","Quando a noiva pergunta de fotógrafo, quem vocês costumam indicar?","Vocês têm fotos profissionais recentes dos eventos de vocês para o Instagram?","Topariam uma parceria de indicação de mão dupla?","O que mais faz falta hoje na divulgação de vocês?"],
+  formatura:["Quantas turmas se formam por ano aí (ABC, 9º ano, 3º ano, cursos)?","Quem escolhe o fotógrafo da formatura: escola, comissão ou famílias?","O que mais deu trabalho na última formatura?","Vocês aproveitam as fotos dos eventos da escola na divulgação de matrícula?","Se pudesse resolver UMA coisa na próxima formatura, qual seria?"],
+  festa:["Quantas festas vocês fazem por mês, mais ou menos?","Os clientes perguntam se vocês indicam fotógrafo?","Vocês têm fotos e vídeos profissionais das festas mais bonitas para o Instagram?","Topariam oferecer um pacote de fotos junto com a festa?","O que mais faz falta hoje na divulgação de vocês?"],
+  empresa:["Vocês fazem eventos (inauguração, confraternização, lançamento) durante o ano?","Quem cuida das fotos e vídeos do Instagram hoje?","Já usaram foto de celular onde precisava de foto profissional?","Tem algum evento ou campanha chegando?","Se pudesse resolver UMA coisa na imagem da empresa, qual seria?"]};
+function questionario(l){
+  const ps=QZ[l.f]||QZ.empresa;
+  return `Olá! Somos a Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários. Posso fazer 5 perguntas rápidas sobre a ${l.n}? Pode responder curtinho 🙂\n\n`+ps.map((p,i)=>(i+1)+". "+p).join("\n")+"\n\nCom as respostas a gente te mostra como poderia ficar, sem compromisso.";
+}
+/* Mensagem pronta para o WhatsApp: l.msg (feita pela busca para esta empresa); sem l.msg, usa a mensagem geral da frente */
+const MSG={
+  casamento:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários.\nToda noiva que fecha com vocês pergunta “qual fotógrafo vocês indicam?”, e um evento lindo sem foto boa é propaganda que se perde.\nQueremos fotografar o espaço e a decoração de vocês para o Instagram e ficar como indicação de confiança, de mão dupla.\nVocês já têm fotos profissionais recentes dos eventos aí na ${n}?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`,
+  formatura:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários.\nFormatura é o dia que as famílias mais esperam, e foto ruim ou entrega atrasada vira reclamação para a escola.\nCuidamos da foto e da filmagem da turma, com tudo combinado direto com as famílias.\nQuem escolhe o fotógrafo da formatura aí na ${n}?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`,
+  festa:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários.\nA festa mais bonita do mês, sem foto e vídeo profissional, não vira propaganda para o próximo cliente.\nPodemos fazer uma parceria: pacote de fotos para os seus clientes e vídeos curtos da decoração para o Instagram de vocês.\nOs clientes aí na ${n} costumam perguntar por fotógrafo?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`,
+  empresa:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: foto e filmagem de eventos.\nInauguração, confraternização e Instagram com foto de celular passam uma imagem menor do que a empresa é.\nCobrimos os eventos de vocês e fazemos fotos e vídeos profissionais para o Instagram.\nTem algum evento ou campanha chegando aí na ${n}?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`};
+const msgDe=l=>typeof l.msg==="string"&&l.msg.trim()?l.msg:(MSG[l.f]||MSG.empresa)(l.n);
+/* Roteiro SPIN da ligação (Situação, Problema, Implicação, Necessidade) por frente e porte, terminando em reunião */
+const SPIN={
+  casamento:{resp:"pelos eventos e parcerias",S:["Quantos casamentos vocês fazem por mês, mais ou menos?","Quando a noiva pergunta de fotógrafo, quem vocês indicam hoje?","Como vocês conseguem fotos dos eventos para o Instagram?"],P:["Já indicaram um fotógrafo que atrasou a entrega ou deixou a noiva insatisfeita?","Já fizeram um evento lindo e ficaram sem foto boa para mostrar?","O Instagram de vocês mostra o espaço do jeito que ele é no dia?"],I:["Quando a noiva reclama do fotógrafo indicado, isso respinga em vocês?","Quantas noivas vocês acham que deixam de fechar por não ver fotos boas do espaço?","Quanto custaria contratar fotos profissionais só para a divulgação de vocês?"],N:["Se vocês tivessem fotos profissionais de cada evento para o Instagram, ajudaria a fechar mais datas?","Que diferença faria ter um fotógrafo de confiança para indicar, que também indica vocês?","Faz sentido testar a parceria em um próximo evento?"]},
+  formatura:{resp:"pela formatura",S:["Quantas turmas se formam por ano aí?","Quem escolhe o fotógrafo da formatura: escola, comissão ou famílias?","Como as famílias recebem as fotos hoje?"],P:["Já teve reclamação de foto ou de entrega atrasada?","Organizar fotógrafo e pagamentos das famílias dá trabalho para a escola?","Os eventos da escola ficam registrados com qualidade?"],I:["Uma reclamação de formatura chega até a direção? Como isso afeta a imagem da escola?","Quanto tempo a equipe gasta organizando a formatura?","Na época de matrícula, vocês têm boas fotos para mostrar os eventos?"],N:["Se tudo da foto e filmagem fosse combinado direto com as famílias, aliviaria a escola?","Que diferença faria ter fotos e vídeos dos eventos para a campanha de matrícula?","Faz sentido marcar 15 minutos para mostrarmos o pacote da turma?"]},
+  festa:{resp:"pelas festas",S:["Quantas festas vocês fazem por mês?","Os clientes perguntam se vocês indicam fotógrafo?","Quem faz as fotos das festas que vão para o Instagram?"],P:["Já fizeram uma decoração incrível e ficaram só com foto de celular?","Já indicaram fotógrafo e o cliente não gostou?","O Instagram de vocês mostra as festas do jeito que elas são?"],I:["Quantos clientes novos vêm pelo Instagram? Quanto vale uma festa fechada?","Se o cliente reclama do fotógrafo indicado, isso volta para vocês?","Quanto custaria fazer fotos profissionais só para divulgação?"],N:["Se cada festa bonita virasse fotos e vídeo para o Instagram, quantas festas a mais vocês fechariam?","Ajudaria oferecer um pacote de fotos junto com a festa?","Faz sentido testar a parceria na próxima festa?"]},
+  empresa:{resp:"pelo marketing",S:["Vocês fazem eventos durante o ano?","Quem cuida das fotos e vídeos do Instagram hoje?","Têm fotos profissionais da equipe e do espaço?"],P:["Já usaram foto de celular onde precisava de foto profissional?","Algum evento importante ficou sem registro bom?","O Instagram mostra a empresa do tamanho que ela é?"],I:["Quanto o cliente julga a empresa pela foto antes de chamar?","Quanto vale um evento bem registrado para a divulgação depois?","Quanto tempo a equipe perde tentando fazer foto e vídeo?"],N:["Se o próximo evento fosse bem registrado, como vocês usariam esse material?","Que diferença faria ter fotos e vídeos profissionais para o Instagram todo mês?","Faz sentido marcar uma conversa rápida para ver um orçamento?"]}};
+/* l.sp = perguntas feitas pela busca para o perfil desta empresa; sem l.sp, usa o roteiro geral da frente */
+const spOk=l=>l.sp&&["S","P","I","N"].every(k=>Array.isArray(l.sp[k])&&l.sp[k].length);
+function spinDe(l){const b=SPIN[l.f]||SPIN.empresa;return spOk(l)?{...b,S:l.sp.S.map(String),P:l.sp.P.map(String),I:l.sp.I.map(String),N:l.sp.N.map(String),proprio:true}:b}
+function spinTexto(l){
+  const s=spinDe(l),L=(t,a)=>t+"\n"+a.map(x=>"• "+x).join("\n");
+  const ab=`Bom dia! Falo com quem cuida ${s.resp} da ${l.n}? Aqui é da Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários. Posso fazer 3 ou 4 perguntas rápidas, coisa de 2 minutos?`;
+  const fe=`Pelo que você me contou, [repita o que a pessoa disse]. Posso passar aí terça ou quinta à tarde para mostrar alguns trabalhos e conversar 15 minutos? Qual fica melhor?`;
+  const t="ABERTURA\n"+ab+"\n\n"+L("S · SITUAÇÃO",s.S)+"\n\n"+L("P · PROBLEMA",s.P)+"\n\n"+L("I · IMPLICAÇÃO",s.I)+"\n\n"+L("N · NECESSIDADE",s.N);
+  return {ab,fe,txt:t+"\n\nFECHAMENTO (marcar conversa)\n"+fe};
+}
+function spinHtml(l){
+  const s=spinDe(l),r=spinTexto(l),B=(c,t,a)=>`<div class="sp ${c}"><b>${t}</b>${a.map(esc).join("<br>")}</div>`;
+  return `<details class="spin"><summary>📞 Roteiro SPIN ${s.proprio?"feito para esta empresa":"para ligar e marcar reunião"}</summary>
+   <div class="sp"><b style="color:var(--mute)">Abertura</b>${esc(r.ab)}</div>
+   ${B("sS","S · Situação: como é hoje",s.S)}${B("sP","P · Problema: onde dói",s.P)}${B("sI","I · Implicação: quanto custa",s.I)}${B("sN","N · Necessidade: ele diz o que quer",s.N)}
+   <div class="x" style="margin-top:10px"><b>Fechamento:</b> ${esc(r.fe)}</div>
+   <div class="dica">Use 1 ou 2 perguntas de cada letra, na ordem. Deixe a pessoa falar e anote a dor com as palavras dela. Na Necessidade, quem diz o benefício é ela, não você.</div>
+   <div class="acts" style="margin-top:8px"><button class="btn ghost" data-spin>Copiar roteiro</button></div>
+  </details>`;
+}
+function card(l){
+  const w=waNum(l),t=dig(l.t),fr=FR[l.f]||FR.empresa,wk=weekAgo(),s=STATUS[l.id]||{},ig=igH(l),nt=NT[nota(l)];
+  const igBtn=ig?`<a class="btn ig" href="https://www.instagram.com/${encodeURIComponent(ig)}/" target="_blank" rel="noopener">@${esc(ig)}</a><button class="btn ghost" data-dm>Chamei no direct</button>`
+    :`<a class="btn ghost" href="https://www.google.com/search?q=${encodeURIComponent(l.n+" "+l.c+" instagram")}" target="_blank" rel="noopener">Achar Instagram</a>`;
+  const maps="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([l.n,l.e,l.c,"SP"].filter(Boolean).join(" "));
+  const shown=[l.t,l.w].filter(Boolean).map(esc).join(" · ");
+  const quando=s.ct?new Date(s.ct).toLocaleDateString("pt-BR"):"",au=auto(l),na=FILA[l.id]&&!done(l),sw=ENV[l.id]&&ENV[l.id].status==="sem_whatsapp";
+  const autoTxt=au?`<div class="auto">📤 Mensagem enviada automaticamente em ${esc(dh(au.enviadoEm))}${au.status==="respondeu"&&au.respondeuEm?` · 📩 respondeu em ${esc(dh(au.respondeuEm))}`:""}${au.status==="recusou"?" · 🚫 pediu para não mandar mais":""}</div>`:"";
+  const acts=au&&stOf(l)==="novo"
+    ?`${w&&au.status!=="recusou"?`<a class="btn wa" href="https://wa.me/55${w}" target="_blank" rel="noopener">Abrir conversa</a>`:""}${t&&au.status!=="recusou"?`<a class="btn call" href="tel:+55${t}">Ligar</a>`:""}`
+    :done(l)
+    ?`<span class="addr">${s.st==="descartado"?"Descartada":"Contatada"} em ${esc(quando)}${s.por?" por "+esc(s.por):""}</span><button class="btn ghost" data-undo>Voltar para a lista</button>`
+    :`${w?`<a class="btn wa" data-go href="https://wa.me/55${w}?text=${encodeURIComponent(msgDe(l))}" target="_blank" rel="noopener">Mandar mensagem</a><a class="btn ghost" data-go href="https://wa.me/55${w}?text=${encodeURIComponent(questionario(l))}" target="_blank" rel="noopener">Mandar questionário</a>`:`<button class="btn ghost" data-qz>Copiar questionário</button>`}${t?`<a class="btn call" data-go href="tel:+55${t}">Ligar</a>`:""}${igBtn}<a class="btn" href="${maps}" target="_blank" rel="noopener">Mapa</a><button class="btn ghost" data-drop>Descartar</button>`;
+  return `<article class="c ${l.p===1?"p1":""}" data-id="${esc(l.id)}">
+   <div class="meta"><span class="tag ${nt[1]}">${nt[0]}</span><span class="tag ${fr[1]}">${fr[0]}</span><span class="tag">${esc(l.c)}</span>${l.ad&&l.ad>=wk?'<span class="tag nv">Nova</span>':""}${porte(l)==="grande"?'<span class="tag gr">Empresa grande</span>':""}${l.p===1?'<span class="tag hi">Prioridade alta</span>':""}${na?'<span class="tag au">📤 Na fila do envio automático</span>':""}${sw?'<span class="tag">Celular sem WhatsApp</span>':""}</div>
+   <h3>${esc(l.n)}</h3>
+   <div class="phone">${shown||'<span class="addr">Telefone: abra a fonte abaixo</span>'}</div>
+   ${l.e?`<div class="addr">${esc(l.e)}</div>`:""}
+   ${l.qm?`<div class="why"><b>Por que:</b> ${esc(l.qm)}</div>`:""}
+   ${l.o?`<div class="of2"><b>Oferecer:</b> ${esc(l.o)}</div>`:""}
+   ${l.x?`<div class="x">${esc(l.x)}</div>`:""}
+   ${autoTxt}
+   ${done(l)?"":spinHtml(l)}
+   <div class="acts">${acts}</div>
+   ${typeof l.s==="string"&&l.s.startsWith("https://")?`<div class="src">Fonte: <a href="${esc(l.s)}" target="_blank" rel="noopener">${esc(l.s.split("/")[2].replace("www.",""))}</a></div>`:""}
+  </article>`;
+}
+function proxima(){const d=new Date();for(let i=0;i<8;i++)for(const [h,m] of [[6,21]]){const x=new Date(d);x.setDate(d.getDate()+i);x.setHours(h,m,0,0);if(x.getDay()!==0&&x>d)return x}return null}
+const dm=s=>s?s.slice(8,10)+"/"+s.slice(5,7):"";
+function renderPainel(){
+  if(ENVR){$("#pAutoP").hidden=false;$("#pAuto").textContent=(ENVR.ligado===false?"pausado · ":"")+(+ENVR.enviadosHoje||0)+"/"+(+ENVR.limite||50)+" hoje · "+(+ENVR.naFila||0)+" na fila"}
+  const nx=proxima();$("#pNext").textContent=nx?(nx.toDateString()===new Date().toDateString()?"hoje":nx.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))+" "+nx.getHours()+"h"+String(nx.getMinutes()).padStart(2,"0"):"–";
+  const wk=weekAgo(),nov=CAT.filter(l=>l.ad&&l.ad>=wk);
+  $("#pSem").textContent=nov.length;$("#pQ").textContent=nov.filter(l=>nota(l)==="A").length;
+  $("#pIg").textContent=leads.filter(l=>igH(l)).length;
+  $("#pCt").textContent=Object.values(STATUS).filter(s=>s.st==="contatado"&&String(s.ct||"").slice(0,10)>=wk).length+Object.entries(ENV).filter(([id,e])=>AUTO_ST.includes(e.status)&&e.enviadoEm&&iso(new Date(e.enviadoEm))>=wk&&!(STATUS[id]&&STATUS[id].st==="contatado")).length;
+  const dias=[];for(let i=13;i>=0;i--)dias.push(iso(new Date(Date.now()-i*864e5)));
+  const cont=dias.map(d=>{const a=CAT.filter(l=>l.ad===d);return {d,A:a.filter(l=>nota(l)==="A").length,B:a.filter(l=>nota(l)==="B").length,C:a.filter(l=>nota(l)==="C").length,t:a.length}});
+  const mx=Math.max(1,...cont.map(c=>c.t));
+  $("#pBars").innerHTML=cont.map(c=>`<div class="bar" title="${dm(c.d)}: ${c.t} (${c.A} quentes)">${c.C?`<i class="cc" style="height:${c.C/mx*100}%"></i>`:""}${c.B?`<i class="b" style="height:${c.B/mx*100}%"></i>`:""}${c.A?`<i class="a" style="height:${c.A/mx*100}%"></i>`:""}${c.t?`<em style="bottom:calc(${c.t/mx*100}% + 2px)">${c.t}</em>`:""}</div>`).join("");
+  $("#pDays").innerHTML=dias.map(d=>`<span>${d.slice(8,10)}</span>`).join("");
+  let hist=BUSCAS.slice(-6).reverse().map(b=>`<div>${esc(dm(b.data))} ${esc(b.hora||"")} · <b>${+b.novas||0} nova(s)</b>${+b.novas?` (🔥 ${+b.A||0} · ${+b.B||0} mornas · ${+b.C||0} frias${+b.ig?` · ${+b.ig} com Instagram`:""})`:""}${b.cidades?` · ${esc(b.cidades)}`:""}</div>`);
+  if(!hist.length){const ds=[...new Set(CAT.map(l=>l.ad).filter(Boolean))].sort().reverse().slice(0,6);hist=ds.map(d=>{const a=CAT.filter(l=>l.ad===d);return `<div>${dm(d)} · <b>${a.length} nova(s)</b> (🔥 ${a.filter(l=>nota(l)==="A").length}) · ${esc([...new Set(a.map(l=>l.c))].join(", "))}</div>`})}
+  $("#pHist").innerHTML='<div class="addr" style="background:none;padding:0">Últimas buscas</div>'+hist.join("");
+  const ul=BUSCAS.length?BUSCAS[BUSCAS.length-1]:null,ud=ul?ul.data:([...CAT.map(l=>l.ad).filter(Boolean)].sort().pop()||"");
+  $("#pLast").textContent=ud?(ud===iso(new Date())?"hoje":dm(ud))+(ul&&ul.hora?" "+ul.hora:"")+" · "+(ul?(+ul.novas||0):CAT.filter(l=>l.ad===ud).length)+" nova(s)":"–";
+}
+function renderMelhores(){
+  const t=F.v==="feitos"?[]:base().filter(l=>!done(l)).map(l=>[score(l),l]).sort((a,b)=>b[0]-a[0]||(b[1].ad||"").localeCompare(a[1].ad||"")).slice(0,5).map(x=>x[1]);
+  $("#melhores").hidden=!t.length;$("#top").innerHTML=t.map(card).join("");
+}
+function render(){if(!OF)return;renderTop();renderMelhores();renderPainel();const v=view();$("#list").innerHTML=v.map(card).join("");$("#empty").hidden=v.length>0}
+setInterval(()=>{if(!last)return;const s=Math.round((Date.now()-last)/1000);$("#ago").textContent=s<60?s+"s":Math.round(s/60)+"min"},1000);
+
+async function marca(id,st){
+  const ref=doc(fs,"os_oficinas",OF,"status",id);
+  if(st==="novo"){delete STATUS[id];render();try{await deleteDoc(ref);toast("Voltou para a lista")}catch(e){toast(erroTxt(e))}return}
+  STATUS[id]={st,ct:new Date().toISOString(),por:USER.email};render();
+  try{await setDoc(ref,STATUS[id]);toast(st==="descartado"?"Descartada":"Saiu da lista: contatada")}catch(e){toast(erroTxt(e))}
+}
+async function carregaEnvios(){
+  if(!MOTOR)return;
+  try{const r=await fetch(MOTOR+"/prospeccao/enviados",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+    const e={},f={};for(const x of j.enviados||[])e[x.id]=x;for(const x of j.fila||[])f[x.id]=x;ENV=e;FILA=f;ENVR=j;render()}catch(_){}
+}
+async function carregaCatalogo(){
+  carregaEnvios();
+  try{const r=await fetch("leads.json?v="+Date.now(),{cache:"no-store"});if(r.ok){CAT=await r.json();junta();last=Date.now();render()}}catch(e){}
+  try{const r=await fetch("buscas.json?v="+Date.now(),{cache:"no-store"});if(r.ok){const b=await r.json();if(Array.isArray(b)){BUSCAS=b;render()}}}catch(e){}
+}
+
+/* ====== entrar ====== */
+$("#fLogin").addEventListener("submit",async e=>{
+  e.preventDefault();const fd=new FormData(e.target);$("#lErro").innerHTML="";
+  try{await signInWithEmailAndPassword(auth,String(fd.get("email")).trim(),String(fd.get("senha")))}catch(er){$("#lErro").innerHTML=`<div class="err">${esc(erroTxt(er))}</div>`}
+});
+$("#esqueci").addEventListener("click",async()=>{
+  const em=String(new FormData($("#fLogin")).get("email")||"").trim();
+  if(!em){$("#lErro").innerHTML='<div class="err">Digite seu e-mail acima e toque de novo.</div>';return}
+  try{await sendPasswordResetEmail(auth,em);$("#lErro").innerHTML='<div class="ok">Mandamos um e-mail para criar uma senha nova.</div>'}catch(er){$("#lErro").innerHTML=`<div class="err">${esc(erroTxt(er))}</div>`}
+});
+const sair=()=>signOut(auth);$("#sair").addEventListener("click",sair);$("#sair2").addEventListener("click",sair);
+
+onAuthStateChanged(auth,async u=>{
+  unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];USER=u;OF=null;MODO=null;STATUS={};EXTRA=[];
+  if(!u){tela("vLogin");return}
+  tela("vMsg","Abrindo…","");
+  try{
+    const p=await getDoc(doc(fs,"os_usuarios",u.uid));
+    if(p.exists()&&p.data().oficinaId===OF_PADRAO){MODO="usuario";return abrir(OF_PADRAO)}
+  }catch(e){}
+  try{ // administrador: consegue ler a ficha da prospecção (regra do Ponto/Fichas)
+    const ref=doc(fs,"os_oficinas",OF_PADRAO);const s=await getDoc(ref);
+    if(!s.exists())await setDoc(ref,{nome:"Duo Studio BK – Prospecção (não é oficina)",tipo:"prospeccao",status:"ativo",email:"",donoUid:"",estoque:"bloqueado",fimTeste:Timestamp.fromDate(new Date(Date.now()+3650*864e5)),criadoEm:serverTimestamp()});
+    MODO="master";return abrir(OF_PADRAO);
+  }catch(e){tela("vMsg","Sem acesso",'Seu e-mail ainda não foi liberado. Peça ao Keller para liberar seu acesso.')}
+});
+function abrir(id){
+  OF=id;tela("vApp");$("#admin").hidden=MODO!=="master";render();carregaCatalogo();
+  unsubs.push(onSnapshot(collection(fs,"os_oficinas",id,"status"),s=>{STATUS={};s.forEach(d=>STATUS[d.id]=d.data());last=Date.now();render()},e=>toast(erroTxt(e))));
+  unsubs.push(onSnapshot(collection(fs,"os_oficinas",id,"extras"),s=>{EXTRA=s.docs.map(d=>({...d.data(),id:"x-"+d.id}));junta();render()},e=>{}));
+  if(MODO==="master")unsubs.push(onSnapshot(query(collection(fs,"os_usuarios"),where("oficinaId","==",id)),s=>{
+    $("#users").innerHTML=s.docs.length?s.docs.map(d=>`<div><span>${esc(d.data().email)}</span><button class="btn ghost" data-tira="${esc(d.id)}">Tirar acesso</button></div>`).join(""):'<span class="addr">Ninguém liberado ainda.</span>';
+  },e=>{}));
+}
+setInterval(()=>{if(OF)carregaCatalogo()},10*60*1000);
+setInterval(()=>{if(OF)carregaEnvios()},2*60*1000);
+window.addEventListener("focus",()=>{if(OF)carregaCatalogo()});
+
+/* ====== lista ====== */
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;F.f=b.dataset.f;F.c="";for(const x of $("#nav").querySelectorAll("button[data-f]"))x.setAttribute("aria-pressed",x===b);render()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;F.v=F.v===b.dataset.v&&b.dataset.v!=="fila"?"fila":b.dataset.v;F.c="";render()});
+$("#porte").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;F.pt=b.dataset.pt;F.c="";for(const x of $("#porte").children)x.setAttribute("aria-pressed",x===b);render()});
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-go]");if(b)$("#"+b.dataset.go).scrollIntoView({behavior:"smooth"})});
+$("#nota").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;F.nt=b.dataset.nt;F.c="";for(const x of $("#nota").children)x.setAttribute("aria-pressed",x===b);render()});
+$("#cid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;F.c=b.dataset.c;render()});
+$("#q").addEventListener("input",e=>{F.q=e.target.value;render()});
+const cliqueCard=async e=>{
+  const c=e.target.closest(".c");if(!c)return;const id=c.dataset.id;
+  if(e.target.closest("[data-spin]")){const l=leads.find(x=>x.id===id);if(!l)return;try{await navigator.clipboard.writeText(l.n+" · "+l.c+(l.t||l.w?" · "+[l.t,l.w].filter(Boolean).join(" / "):"")+"\n\n"+spinTexto(l).txt);toast("Roteiro copiado")}catch(_){toast("Não consegui copiar")}return}
+  if(e.target.closest("[data-qz]")){const l=leads.find(x=>x.id===id);if(!l)return;try{await navigator.clipboard.writeText(questionario(l));toast("Questionário copiado")}catch(_){toast("Não consegui copiar")}return}
+  if(e.target.closest("[data-go]")||e.target.closest("[data-dm]"))marca(id,"contatado");
+  else if(e.target.closest("[data-drop]"))marca(id,"descartado");
+  else if(e.target.closest("[data-undo]"))marca(id,"novo");
+};
+$("#list").addEventListener("click",cliqueCard);$("#top").addEventListener("click",cliqueCard);
+$("#csv").addEventListener("click",async()=>{
+  const rows=[["Empresa","Nota","Por que","Tipo","Cidade","Endereço","Telefone","WhatsApp","Instagram"]].concat(view().map(l=>[l.n,NT[nota(l)][0].replace("🔥 ",""),l.qm,(FR[l.f]||FR.empresa)[0],l.c,l.e,l.t,waNum(l),igH(l)?"@"+igH(l):""]));
+  try{await navigator.clipboard.writeText(rows.map(r=>r.map(v=>String(v??"").replace(/[\t\n]/g," ")).join("\t")).join("\n"));toast("Lista copiada")}catch(err){toast("Não consegui copiar")}
+});
+$("#addForm").addEventListener("submit",async e=>{
+  e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));
+  const of={casamento:"Parceria de indicação + fotos do espaço e da decoração para o Instagram",formatura:"Foto e filmagem da formatura com tudo combinado com as famílias",festa:"Parceria: pacote de fotos para os clientes + vídeos da decoração para o Instagram",empresa:"Cobertura de eventos + fotos e vídeos para o Instagram"};
+  const d={n:fd.n.trim(),f:fd.f,c:fd.c.trim(),e:fd.e.trim(),t:fd.t.trim(),w:fd.w.trim(),x:"",p:2,o:of[fd.f],s:"",ad:iso(new Date()),por:USER.email};
+  if(!d.n||!d.c)return;
+  try{await addDoc(collection(fs,"os_oficinas",OF,"extras"),d);e.target.reset();toast("Empresa adicionada")}catch(er){toast(erroTxt(er))}
+});
+
+/* ====== acessos (só administrador) ====== */
+$("#fAcesso").addEventListener("submit",async e=>{
+  e.preventDefault();const fd=new FormData(e.target);const email=String(fd.get("email")).trim().toLowerCase(),senha=String(fd.get("senha"));
+  const b=$("#bAcesso"),out=$("#aMsg");out.innerHTML="";
+  if(senha.length<6){out.innerHTML='<div class="err">A senha precisa ter pelo menos 6 letras ou números.</div>';return}
+  b.disabled=true;b.textContent="Liberando…";let app2;
+  try{
+    app2=initializeApp(firebaseConfig,"cad"+Date.now());const a2=getAuth(app2);
+    const cr=await createUserWithEmailAndPassword(a2,email,senha);const uid=cr.user.uid;await signOut(a2);
+    await setDoc(doc(fs,"os_usuarios",uid),{email,oficinaId:OF,papel:"dono"});
+    const link=location.origin+location.pathname;
+    const txt="Seu acesso ao app de prospecção da Duo Studio BK:\n"+link+"\nE-mail: "+email+"\nSenha: "+senha+"\nAbra no Chrome e toque em \"Instalar no computador\".";
+    out.innerHTML=`<div class="ok" style="margin-top:10px">Acesso liberado. Mande para a pessoa:</div><div class="ex" style="margin-top:8px">${esc(txt)}</div><div class="acts" style="margin-top:8px"><button class="btn" id="cpAcesso">Copiar</button><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Mandar no WhatsApp</a></div>`;
+    $("#cpAcesso").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(txt);toast("Copiado")}catch(_){toast("Selecione o texto e copie")}});
+    e.target.reset();
+  }catch(er){out.innerHTML=`<div class="err">${esc(erroTxt(er))}</div>`}
+  finally{b.disabled=false;b.textContent="Liberar acesso";if(app2)deleteApp(app2).catch(()=>{})}
+});
+$("#users").addEventListener("click",async e=>{const b=e.target.closest("[data-tira]");if(!b)return;
+  try{await deleteDoc(doc(fs,"os_usuarios",b.dataset.tira));toast("Acesso retirado")}catch(er){toast(erroTxt(er))}});
+
+/* ====== instalar no computador ====== */
+let pedido=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedido=e;$("#inst").hidden=false});
+$("#inst").addEventListener("click",async()=>{if(!pedido)return;pedido.prompt();await pedido.userChoice;pedido=null;$("#inst").hidden=true});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
