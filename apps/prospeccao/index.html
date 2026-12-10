@@ -156,7 +156,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 
   <section class="card" id="painel">
     <h2>Painel da busca automática</h2>
-    <div class="pills" style="margin-bottom:12px"><div class="pill"><i></i> Ligada · seg a sáb às 7h12 (serviços) e 7h41 (indústria)</div><div class="pill">Próxima: <b id="pNext">–</b></div><div class="pill">Última: <b id="pLast">–</b></div><div class="pill" id="pAutoP" hidden>📤 Envio automático: <b id="pAuto">–</b></div></div>
+    <div class="pills" style="margin-bottom:12px"><div class="pill"><i></i> Ligada · seg a sáb às 6h47 (serviços) e 7h41 (indústria)</div><div class="pill">Próxima: <b id="pNext">–</b></div><div class="pill">Última: <b id="pLast">–</b></div><div class="pill" id="pAutoP" hidden>📤 Envio automático: <b id="pAuto">–</b></div></div>
     <div class="pk">
       <div><b id="pSem">–</b><span>encontradas nos últimos 7 dias</span></div>
       <div><b id="pQ" style="color:#ff8a55">–</b><span>quentes nos últimos 7 dias</span></div>
@@ -410,11 +410,11 @@ function card(l){
    ${typeof l.s==="string"&&l.s.startsWith("https://")?`<div class="src">Fonte: <a href="${esc(l.s)}" target="_blank" rel="noopener">${esc(l.s.split("/")[2].replace("www.",""))}</a></div>`:""}
   </article>`;
 }
-function proxima(){const d=new Date();for(let i=0;i<8;i++)for(const m of [12,41]){const x=new Date(d);x.setDate(d.getDate()+i);x.setHours(7,m,0,0);if(x.getDay()!==0&&x>d)return x}return null}
+function proxima(){const d=new Date();for(let i=0;i<8;i++)for(const [h,m] of [[6,47],[7,41]]){const x=new Date(d);x.setDate(d.getDate()+i);x.setHours(h,m,0,0);if(x.getDay()!==0&&x>d)return x}return null}
 const dm=s=>s?s.slice(8,10)+"/"+s.slice(5,7):"";
 function renderPainel(){
   if(ENVR){$("#pAutoP").hidden=false;$("#pAuto").textContent=(ENVR.ligado===false?"pausado · ":"")+(+ENVR.enviadosHoje||0)+"/"+(+ENVR.limite||50)+" hoje · "+(+ENVR.naFila||0)+" na fila"}
-  const nx=proxima();$("#pNext").textContent=nx?(nx.toDateString()===new Date().toDateString()?"hoje":nx.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))+" 7h"+String(nx.getMinutes()).padStart(2,"0"):"–";
+  const nx=proxima();$("#pNext").textContent=nx?(nx.toDateString()===new Date().toDateString()?"hoje":nx.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))+" "+nx.getHours()+"h"+String(nx.getMinutes()).padStart(2,"0"):"–";
   const wk=weekAgo(),nov=CAT.filter(l=>l.ad&&l.ad>=wk);
   $("#pSem").textContent=nov.length;$("#pQ").textContent=nov.filter(l=>nota(l)==="A").length;
   $("#pIg").textContent=leads.filter(l=>igH(l)).length;
