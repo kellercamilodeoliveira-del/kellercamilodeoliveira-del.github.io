@@ -274,7 +274,7 @@ const erroTxt=e=>{const c=(e&&e.code)||'';
 let CAT=[],EXTRA=[],STATUS={},OF=null,MODO=null,USER=null,last=0,unsubs=[],F={f:"",c:"",q:"",v:"fila",pt:"",nt:""};
 let leads=[],BUSCAS=[];
 /* Envio automático pelo motor do WhatsApp (só leitura; sem telefone) */
-const MOTOR=""; /* envio automático pelo número da Duo: ainda não ligado */
+const MOTOR="https://motor-whatsapp-keller-ia.onrender.com/contas/duo"; /* envio automático pelo WhatsApp da Duo (14) 99659-6289 */
 let ENV={},FILA={},ENVR=null;
 const AUTO_ST=["enviado","respondeu","recusou"];
 const auto=l=>{const e=ENV[l.id];return e&&AUTO_ST.includes(e.status)&&e.enviadoEm?e:null};
@@ -389,7 +389,7 @@ function card(l){
 function proxima(){const d=new Date();for(let i=0;i<8;i++)for(const [h,m] of [[6,21]]){const x=new Date(d);x.setDate(d.getDate()+i);x.setHours(h,m,0,0);if(x.getDay()!==0&&x>d)return x}return null}
 const dm=s=>s?s.slice(8,10)+"/"+s.slice(5,7):"";
 function renderPainel(){
-  if(ENVR){$("#pAutoP").hidden=false;$("#pAuto").textContent=(ENVR.ligado===false?"pausado · ":"")+(+ENVR.enviadosHoje||0)+"/"+(+ENVR.limite||50)+" hoje · "+(+ENVR.naFila||0)+" na fila"}
+  if(ENVR){$("#pAutoP").hidden=false;$("#pAuto").textContent=(ENVR.ligado===false?"pausado · ":"")+(+ENVR.enviadosHoje||0)+"/"+(+ENVR.limite||30)+" hoje · "+(+ENVR.naFila||0)+" na fila"}
   const nx=proxima();$("#pNext").textContent=nx?(nx.toDateString()===new Date().toDateString()?"hoje":nx.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))+" "+nx.getHours()+"h"+String(nx.getMinutes()).padStart(2,"0"):"–";
   const wk=weekAgo(),nov=CAT.filter(l=>l.ad&&l.ad>=wk);
   $("#pSem").textContent=nov.length;$("#pQ").textContent=nov.filter(l=>nota(l)==="A").length;
