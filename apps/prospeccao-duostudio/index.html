@@ -199,7 +199,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 
   <section class="card" id="roteiro">
     <h2>Roteiro de abordagem · Duo Studio BK</h2>
-    <p class="addr" style="margin:0 0 14px">Comece sempre igual: “Somos a Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários.” Fale de quem está do outro lado, não de câmera. Para quem indica, ofereça parceria; para quem contrata, mostre o que ela ganha.</p>
+    <p class="addr" style="margin:0 0 6px"><i>Duo Studio BK — registrando momentos, eternizando histórias.</i></p>
+    <p class="addr" style="margin:0 0 14px">Comece sempre igual: “Somos a Duo Studio BK, de Botucatu: fotografia e produção de vídeos, para momentos especiais e para divulgar negócios.” Fale de quem está do outro lado, não de câmera. Para quem indica, ofereça parceria; para quem contrata, mostre o que ela ganha.</p>
     <div class="list" style="margin-top:0">
       <div class="c"><div class="meta"><span class="tag ca">Casamento</span></div>
         <h3>Parceria de indicação</h3>
@@ -323,14 +324,14 @@ const QZ={
   empresa:["Vocês fazem eventos (inauguração, confraternização, lançamento) durante o ano?","Quem cuida das fotos e vídeos do Instagram hoje?","Já usaram foto de celular onde precisava de foto profissional?","Tem algum evento ou campanha chegando?","Se pudesse resolver UMA coisa na imagem da empresa, qual seria?"]};
 function questionario(l){
   const ps=QZ[l.f]||QZ.empresa;
-  return `Olá! Somos a Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários. Posso fazer 5 perguntas rápidas sobre a ${l.n}? Pode responder curtinho 🙂\n\n`+ps.map((p,i)=>(i+1)+". "+p).join("\n")+"\n\nCom as respostas a gente te mostra como poderia ficar, sem compromisso.";
+  return `Olá! Somos a Duo Studio BK, de Botucatu: fotografia e produção de vídeos, para momentos especiais e para divulgar negócios. Posso fazer 5 perguntas rápidas sobre a ${l.n}? Pode responder curtinho 🙂\n\n`+ps.map((p,i)=>(i+1)+". "+p).join("\n")+"\n\nCom as respostas a gente te mostra como poderia ficar, sem compromisso.";
 }
 /* Mensagem pronta para o WhatsApp: l.msg (feita pela busca para esta empresa); sem l.msg, usa a mensagem geral da frente */
 const MSG={
-  casamento:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários.\nToda noiva que fecha com vocês pergunta “qual fotógrafo vocês indicam?”, e um evento lindo sem foto boa é propaganda que se perde.\nQueremos fotografar o espaço e a decoração de vocês para o Instagram e ficar como indicação de confiança, de mão dupla.\nVocês já têm fotos profissionais recentes dos eventos aí na ${n}?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`,
-  formatura:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários.\nFormatura é o dia que as famílias mais esperam, e foto ruim ou entrega atrasada vira reclamação para a escola.\nCuidamos da foto e da filmagem da turma, com tudo combinado direto com as famílias.\nQuem escolhe o fotógrafo da formatura aí na ${n}?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`,
-  festa:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários.\nA festa mais bonita do mês, sem foto e vídeo profissional, não vira propaganda para o próximo cliente.\nPodemos fazer uma parceria: pacote de fotos para os seus clientes e vídeos curtos da decoração para o Instagram de vocês.\nOs clientes aí na ${n} costumam perguntar por fotógrafo?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`,
-  empresa:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: foto e filmagem de eventos.\nInauguração, confraternização e Instagram com foto de celular passam uma imagem menor do que a empresa é.\nCobrimos os eventos de vocês e fazemos fotos e vídeos profissionais para o Instagram.\nTem algum evento ou campanha chegando aí na ${n}?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`};
+  casamento:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: fotografia e produção de vídeos, para momentos especiais e para divulgar negócios.\nToda noiva que fecha com vocês pergunta “qual fotógrafo vocês indicam?”, e um evento lindo sem foto boa é propaganda que se perde.\nQueremos fotografar o espaço e a decoração de vocês para o Instagram e ficar como indicação de confiança, de mão dupla.\nVocês já têm fotos profissionais recentes dos eventos aí na ${n}?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`,
+  formatura:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: fotografia e produção de vídeos, para momentos especiais e para divulgar negócios.\nFormatura é o dia que as famílias mais esperam, e foto ruim ou entrega atrasada vira reclamação para a escola.\nCuidamos da foto e da filmagem da turma, com tudo combinado direto com as famílias.\nQuem escolhe o fotógrafo da formatura aí na ${n}?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`,
+  festa:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: fotografia e produção de vídeos, para momentos especiais e para divulgar negócios.\nA festa mais bonita do mês, sem foto e vídeo profissional, não vira propaganda para o próximo cliente.\nPodemos fazer uma parceria: pacote de fotos para os seus clientes e vídeos curtos da decoração para o Instagram de vocês.\nOs clientes aí na ${n} costumam perguntar por fotógrafo?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`,
+  empresa:n=>`Olá, tudo bem? Somos a Duo Studio BK, de Botucatu: fotografia e produção de vídeos, para momentos especiais e para divulgar negócios.\nInauguração, confraternização e Instagram com foto de celular passam uma imagem menor do que a empresa é.\nCobrimos os eventos de vocês e fazemos fotos e vídeos profissionais para o Instagram.\nTem algum evento ou campanha chegando aí na ${n}?\n\nSe não fizer sentido para vocês, é só avisar que não mandamos mais.`};
 const msgDe=l=>typeof l.msg==="string"&&l.msg.trim()?l.msg:(MSG[l.f]||MSG.empresa)(l.n);
 /* Roteiro SPIN da ligação (Situação, Problema, Implicação, Necessidade) por frente e porte, terminando em reunião */
 const SPIN={
@@ -343,7 +344,7 @@ const spOk=l=>l.sp&&["S","P","I","N"].every(k=>Array.isArray(l.sp[k])&&l.sp[k].l
 function spinDe(l){const b=SPIN[l.f]||SPIN.empresa;return spOk(l)?{...b,S:l.sp.S.map(String),P:l.sp.P.map(String),I:l.sp.I.map(String),N:l.sp.N.map(String),proprio:true}:b}
 function spinTexto(l){
   const s=spinDe(l),L=(t,a)=>t+"\n"+a.map(x=>"• "+x).join("\n");
-  const ab=`Bom dia! Falo com quem cuida ${s.resp} da ${l.n}? Aqui é da Duo Studio BK, de Botucatu: foto e filmagem de casamentos, formaturas e aniversários. Posso fazer 3 ou 4 perguntas rápidas, coisa de 2 minutos?`;
+  const ab=`Bom dia! Falo com quem cuida ${s.resp} da ${l.n}? Aqui é da Duo Studio BK, de Botucatu: fotografia e produção de vídeos, para momentos especiais e para divulgar negócios. Posso fazer 3 ou 4 perguntas rápidas, coisa de 2 minutos?`;
   const fe=`Pelo que você me contou, [repita o que a pessoa disse]. Posso passar aí terça ou quinta à tarde para mostrar alguns trabalhos e conversar 15 minutos? Qual fica melhor?`;
   const t="ABERTURA\n"+ab+"\n\n"+L("S · SITUAÇÃO",s.S)+"\n\n"+L("P · PROBLEMA",s.P)+"\n\n"+L("I · IMPLICAÇÃO",s.I)+"\n\n"+L("N · NECESSIDADE",s.N);
   return {ab,fe,txt:t+"\n\nFECHAMENTO (marcar conversa)\n"+fe};
