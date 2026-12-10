@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Duo Studio BK · Passo a passo da prospecção</title>
+<link rel="icon" href="icone.png">
+<style>
+@font-face{font-family:Inter;src:url(../../fonts/inter-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(../../fonts/inter-600.woff2) format("woff2");font-weight:600 800}
+:root{--u:1cqw;--bg:#0b0d12;--card:#141823;--line:#262c3a;--ink:#f3f5f9;--mute:#9aa3b2;--a:#f0b46a;--b:#e06c8f;--g:#25d366}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#05060a;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+.deck{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;height:100%;scroll-snap-align:start;display:grid;place-items:center;padding:4vmin}
+.f{width:min(100%,calc((100vh - 8vmin)*16/9));aspect-ratio:16/9;background:var(--bg);border:1px solid var(--line);border-radius:2.2vmin;padding:5% 6%;display:flex;flex-direction:column;position:relative;overflow:hidden;container-type:inline-size}
+.f:before{content:"";position:absolute;right:-12%;top:-30%;width:45%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(224,108,143,.22),transparent 65%)}
+.top{display:flex;align-items:center;gap:calc(1.6*var(--u));font-size:calc(1.7*var(--u));color:var(--mute);font-weight:600;letter-spacing:.02em}
+.logo{width:calc(4.6*var(--u));aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:calc(1.7*var(--u));color:#fff;background:linear-gradient(135deg,var(--a),var(--b))}
+.n{margin-left:auto;font-variant-numeric:tabular-nums}
+.k{font-size:calc(1.9*var(--u));font-weight:700;color:var(--a);text-transform:uppercase;letter-spacing:.08em;margin-top:calc(5*var(--u))}
+h1{font-size:calc(5.4*var(--u));line-height:1.08;font-weight:800;margin-top:calc(1.2*var(--u))}
+h2{font-size:calc(4.2*var(--u));line-height:1.1;font-weight:800;margin-top:calc(1*var(--u))}
+.sub{font-size:calc(2.4*var(--u));color:var(--mute);margin-top:calc(2*var(--u));max-width:80%}
+ol,ul{list-style:none;padding:0;margin-top:calc(3*var(--u));display:grid;gap:calc(1.6*var(--u))}
+li{display:flex;gap:calc(2*var(--u));align-items:flex-start;font-size:calc(2.5*var(--u));line-height:1.35}
+li b{color:#fff}
+.num{flex:none;width:calc(4*var(--u));aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b));color:#14080c;font-weight:800;font-size:calc(2*var(--u))}
+.ic{flex:none;width:calc(4*var(--u));text-align:center;font-size:calc(2.6*var(--u))}
+.btn{display:inline-block;margin-top:calc(2.6*var(--u));padding:calc(1.5*var(--u)) calc(2.6*var(--u));border-radius:calc(1.4*var(--u));background:var(--g);color:#05230f;font-weight:800;font-size:calc(2.3*var(--u));text-decoration:none;align-self:flex-start}
+.btn.alt{background:linear-gradient(135deg,var(--a),var(--b));color:#14080c}
+.path{display:flex;flex-wrap:wrap;gap:calc(1*var(--u));align-items:center;margin-top:calc(3*var(--u));font-size:calc(2.3*var(--u));font-weight:700}
+.path span{background:var(--card);border:1px solid var(--line);border-radius:calc(1.2*var(--u));padding:calc(1.2*var(--u)) calc(1.8*var(--u))}
+.path i{color:var(--a);font-style:normal}
+.ok{margin-top:auto;font-size:calc(2.2*var(--u));color:var(--mute)}.ok b{color:var(--g)}
+.warn{margin-top:auto;border-left:.calc(5*var(--u)) solid var(--b);padding:calc(1.2*var(--u)) calc(2*var(--u));background:rgba(224,108,143,.08);border-radius:0 calc(1.2*var(--u)) calc(1.2*var(--u)) 0;font-size:calc(2.2*var(--u))}
+.cap h1{font-size:calc(6.6*var(--u));margin-top:auto}
+.cap .sub{margin-bottom:auto}
+.tag{margin-top:auto;font-size:calc(2*var(--u));color:var(--mute);font-style:italic}
+.nav{position:fixed;bottom:2vmin;left:50%;transform:translateX(-50%);display:flex;gap:1.2vmin;z-index:2}
+.nav button{border:0;background:#1b2030;color:#fff;font:600 15px Inter,system-ui;padding:10px 16px;border-radius:999px;cursor:pointer}
+@media print{@page{size:1280px 720px;margin:0}html,body{background:var(--bg)}.deck{display:block;overflow:visible;height:auto}.s{height:720px;width:1280px;padding:0;page-break-after:always;break-after:page}.f{width:1280px;height:720px;border:0;border-radius:0}.nav{display:none}}
+@media (orientation:portrait){.s{padding:3vmin}.f{aspect-ratio:auto;width:100%;height:calc(100% - 64px);align-self:start;padding:9% 7%;--u:2.15cqw}.f:before{width:90%}.btn{padding:calc(2*var(--u)) calc(3*var(--u))}}
+</style></head><body>
+<main class="deck" id="deck">
+
+<section class="s"><div class="f cap">
+ <div class="top"><div class="logo">DS</div>Duo Studio BK<span class="n">1/6</span></div>
+ <h1>Prospecção automática<br>no WhatsApp da Duo</h1>
+ <p class="sub">Passo a passo rápido: conectar o WhatsApp, abrir o app e entender como funciona.</p>
+ <p class="tag">Registrando momentos, eternizando histórias.</p>
+</div></section>
+
+<section class="s"><div class="f">
+ <div class="top"><div class="logo">DS</div>Duo Studio BK<span class="n">2/6</span></div>
+ <p class="k">Passo 1 · só uma vez</p>
+ <h2>Gere o código de conexão</h2>
+ <ol>
+  <li><span class="num">1</span><span>Pegue o celular do WhatsApp <b>(14) 99659-6289</b>.</span></li>
+  <li><span class="num">2</span><span>Abra nesse celular o <b>link de conexão</b> que o Keller mandou no WhatsApp.</span></li>
+  <li><span class="num">3</span><span>Toque em <b>Gerar código</b>. Aparece um código de 8 letras.</span></li>
+ </ol>
+</div></section>
+
+<section class="s"><div class="f">
+ <div class="top"><div class="logo">DS</div>Duo Studio BK<span class="n">3/6</span></div>
+ <p class="k">Passo 2 · no WhatsApp</p>
+ <h2>Digite o código</h2>
+ <div class="path"><span>WhatsApp</span><i>›</i><span>Aparelhos conectados</span><i>›</i><span>Conectar um aparelho</span><i>›</i><span>Conectar com número de telefone</span></div>
+ <ul>
+  <li><span class="ic">⌨️</span><span>Digite o código que apareceu no link.</span></li>
+  <li><span class="ic">⏱️</span><span>Ele vale poucos minutos. Venceu? Toque em <b>Gerar outro código</b>.</span></li>
+ </ul>
+ <p class="ok">Pronto quando a página mostrar <b>✅ WhatsApp conectado</b>.</p>
+</div></section>
+
+<section class="s"><div class="f">
+ <div class="top"><div class="logo">DS</div>Duo Studio BK<span class="n">4/6</span></div>
+ <p class="k">Passo 3</p>
+ <h2>Abra o app de prospecção</h2>
+ <ol>
+  <li><span class="num">1</span><span>Abra o link do app.</span></li>
+  <li><span class="num">2</span><span>Entre com o <b>e-mail e a senha</b> que o Keller mandar.</span></li>
+  <li><span class="num">3</span><span>No celular, toque em <b>Adicionar à tela inicial</b>: vira um app.</span></li>
+ </ol>
+ <a class="btn alt" href="https://kellercamilodeoliveira-del.github.io/apps/prospeccao-duostudio/" target="_blank" rel="noopener">Abrir o app</a>
+</div></section>
+
+<section class="s"><div class="f">
+ <div class="top"><div class="logo">DS</div>Duo Studio BK<span class="n">5/6</span></div>
+ <p class="k">Como funciona</p>
+ <h2>O sistema trabalha sozinho</h2>
+ <ul>
+  <li><span class="ic">🔎</span><span>Todo dia entram <b>empresas novas</b> da região: cerimonial, espaços de casamento, escolas, buffets e empresas.</span></li>
+  <li><span class="ic">📤</span><span>Seg a sex, 8h às 18h, a mensagem sai <b>sozinha</b> pelo WhatsApp da Duo: até 30 por dia.</span></li>
+  <li><span class="ic">📩</span><span>Alguém respondeu? Chega um aviso na conversa <b>“Você”</b> do WhatsApp, com o nome da empresa e a mensagem.</span></li>
+  <li><span class="ic">📞</span><span>No app, cada empresa tem <b>Mandar mensagem</b> e o <b>roteiro</b> para ligar.</span></li>
+ </ul>
+</div></section>
+
+<section class="s"><div class="f">
+ <div class="top"><div class="logo">DS</div>Duo Studio BK<span class="n">6/6</span></div>
+ <p class="k">Importante</p>
+ <h2>Para não parar</h2>
+ <ul>
+  <li><span class="ic">🚫</span><span><b>Não remova</b> o aparelho em “Aparelhos conectados”: o envio para.</span></li>
+  <li><span class="ic">💬</span><span>Responda a empresa <b>direto na conversa</b> dela, no WhatsApp da Duo.</span></li>
+  <li><span class="ic">🙋</span><span>Dúvidas: Keller · <b>(14) 98832-4456</b>.</span></li>
+ </ul>
+ <p class="warn">Pronto! A partir daqui, é só acompanhar as respostas e fechar os trabalhos. 📸</p>
+</div></section>
+
+</main>
+<div class="nav"><button id="p">‹ Voltar</button><button id="nx">Avançar ›</button></div>
+<script>
+const d=document.getElementById("deck"),go=k=>d.scrollBy({left:k*d.clientWidth,behavior:"smooth"});
+document.getElementById("p").onclick=()=>go(-1);document.getElementById("nx").onclick=()=>go(1);
+addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," "].includes(e.key))go(1);if(["ArrowLeft","PageUp"].includes(e.key))go(-1)});
+</script>
+</body></html>
