@@ -122,6 +122,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <button class="ic2" data-f="oficina" aria-pressed="false" title="Oficinas de caminhão" aria-label="Oficinas de caminhão"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></button>
   <button class="ic2" data-f="logistica" aria-pressed="false" title="Transporte e logística" aria-label="Transporte e logística"><svg viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
   <button class="ic2" data-f="estoque" aria-pressed="false" title="Estoque e almoxarifado" aria-label="Estoque e almoxarifado"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
+  <button class="ic2" data-f="foto" aria-pressed="false" title="Foto e filmagem de eventos" aria-label="Foto e filmagem de eventos"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  <button class="ic2" data-f="restaurante" aria-pressed="false" title="Restaurantes" aria-label="Restaurantes"><svg viewBox="0 0 24 24"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.5 1.5-3.5 5-3 9h3"/></svg></button>
+  <button class="ic2" data-f="odonto" aria-pressed="false" title="Dentistas" aria-label="Dentistas"><svg viewBox="0 0 24 24"><path d="M8 3C4.5 3 3.5 6.5 4.5 9.5c.8 2.3.9 4.5 1.6 7.5.9 4 2.9 4.5 3.6.8L10.5 14h3l.8 3.8c.7 3.7 2.7 3.2 3.6-.8.7-3 .8-5.2 1.6-7.5C20.5 6.5 19.5 3 16 3c-1.8 0-2.6.8-4 .8S9.8 3 8 3z"/></svg></button>
+  <button class="ic2" data-f="salao" aria-pressed="false" title="Salões e cabeleireiros" aria-label="Salões e cabeleireiros"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2 20 20M8.2 15.8 20 4"/></svg></button>
   <button class="ic2" data-go="painel" aria-pressed="false" title="Painel da busca" aria-label="Painel da busca"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
   <button class="ic2" data-go="roteiro" aria-pressed="false" title="Roteiro de abordagem" aria-label="Roteiro de abordagem"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/></svg></button>
   <div class="navR">
@@ -133,7 +137,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <div class="wrap">
   <header class="hd">
     <h1 id="title">Empresas para contatar</h1>
-    <p>Areiópolis, Botucatu, Bauru e região · oficinas de caminhão, transporte e logística, estoque e almoxarifado · empresas pequenas e grandes. As quentes aparecem primeiro, com o motivo da nota. Quando alguém chama no WhatsApp, no direct ou liga, a empresa sai da lista de todos.</p>
+    <p>Areiópolis, Botucatu, Bauru e região · oficinas de caminhão, transporte e logística, estoque e almoxarifado · foto e filmagem de eventos, restaurantes, dentistas e salões · empresas pequenas e grandes. As quentes aparecem primeiro, com o motivo da nota. Quando alguém chama no WhatsApp, no direct ou liga, a empresa sai da lista de todos.</p>
     <div class="pills"><div class="pill"><i></i> atualizado há <b id="ago">–</b></div><div class="pill" id="state">Carregando…</div></div>
   </header>
 
@@ -152,7 +156,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 
   <section class="card" id="painel">
     <h2>Painel da busca automática</h2>
-    <div class="pills" style="margin-bottom:12px"><div class="pill"><i></i> Ligada · seg a sáb às 7h41</div><div class="pill">Próxima: <b id="pNext">–</b></div><div class="pill">Última: <b id="pLast">–</b></div><div class="pill" id="pAutoP" hidden>📤 Envio automático: <b id="pAuto">–</b></div></div>
+    <div class="pills" style="margin-bottom:12px"><div class="pill"><i></i> Ligada · seg a sáb às 7h12 (serviços) e 7h41 (indústria)</div><div class="pill">Próxima: <b id="pNext">–</b></div><div class="pill">Última: <b id="pLast">–</b></div><div class="pill" id="pAutoP" hidden>📤 Envio automático: <b id="pAuto">–</b></div></div>
     <div class="pk">
       <div><b id="pSem">–</b><span>encontradas nos últimos 7 dias</span></div>
       <div><b id="pQ" style="color:#ff8a55">–</b><span>quentes nos últimos 7 dias</span></div>
@@ -185,7 +189,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <details><summary>+ Adicionar empresa</summary>
       <form class="form" id="addForm">
         <input name="n" placeholder="Nome da empresa" required>
-        <select name="f"><option value="oficina">Oficina de caminhão</option><option value="logistica">Transporte / logística</option><option value="estoque">Estoque / almoxarifado</option></select>
+        <select name="f"><option value="oficina">Oficina de caminhão</option><option value="logistica">Transporte / logística</option><option value="estoque">Estoque / almoxarifado</option><option value="foto">Foto e filmagem de eventos</option><option value="restaurante">Restaurante</option><option value="odonto">Dentista</option><option value="salao">Salão / cabeleireiro</option></select>
         <input name="c" placeholder="Cidade" required>
         <input name="e" placeholder="Endereço">
         <input name="t" placeholder="Telefone">
@@ -213,6 +217,26 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
         <p class="of2" style="margin:0">1. “Qual a diferença entre o sistema e o físico no último inventário?”<br>2. “O que ainda roda em papel ou planilha no almoxarifado?”<br>3. “Quem cobra esse número de você?”<br>Palavras dele: acuracidade, inventário rotativo, endereçamento, FIFO, rastreabilidade.</p>
         <div class="x">Fechamento: “Não troco nada do seu sistema. Piloto de 30 dias em uma área, medimos antes e depois, e você leva o resultado para a diretoria.”</div>
       </div>
+    </div>
+    <h2 style="margin-top:22px">Roteiro de abordagem · foto, restaurante, dentista e salão</h2>
+    <p class="addr" style="margin:0 0 14px">Aqui não fale de Embraer. Comece assim: “Sou o Keller, de Areiópolis. Monto atendentes de IA para o WhatsApp de empresas da região.” A dor é sempre dinheiro que escorre no atendimento.</p>
+    <div class="list" style="margin-top:0">
+      <div class="c"><div class="meta"><span class="tag hi">Foto e filmagem</span></div>
+        <h3>Orçamento que esfria</h3>
+        <p class="addr" style="margin:0"><b>Dor:</b> noiva ou formando pede orçamento no WhatsApp e fecha com quem respondeu primeiro. Um casamento perdido já é dinheiro grande.</p>
+        <p class="of2" style="margin:0">Oferta: atendente que responde na hora (pacotes, data livre) + Checklist de Briefing do evento, com assinatura.</p></div>
+      <div class="c"><div class="meta"><span class="tag hi">Restaurante</span></div>
+        <h3>Pedido perdido no pico</h3>
+        <p class="addr" style="margin:0"><b>Dor:</b> mensagem sem resposta na hora do movimento vira pedido no concorrente; pedido anotado errado volta.</p>
+        <p class="of2" style="margin:0">Oferta: atendente que anota pedido e reserva sozinho e manda pronto para a cozinha.</p></div>
+      <div class="c"><div class="meta"><span class="tag hi">Dentista</span></div>
+        <h3>Cadeira vazia</h3>
+        <p class="addr" style="margin:0"><b>Dor:</b> paciente que falta sem avisar; recepção presa no WhatsApp; retorno de 6 meses que ninguém lembra.</p>
+        <p class="of2" style="margin:0">Oferta: atendente que agenda, confirma na véspera e oferece o horário vago para outro paciente.</p></div>
+      <div class="c"><div class="meta"><span class="tag hi">Salão</span></div>
+        <h3>Horário vago e cliente que some</h3>
+        <p class="addr" style="margin:0"><b>Dor:</b> cliente que não aparece; mensagem respondida no meio do atendimento; cliente que não volta e ninguém chama.</p>
+        <p class="of2" style="margin:0">Oferta: agenda pelo WhatsApp com lembrete na véspera e aviso para quem sumiu há mais de 40 dias.</p></div>
     </div>
     <p class="addr" style="margin:14px 0 0"><b>Objeções:</b> “Já temos sistema” → “Não é para trocar, é para a parte que ainda roda no papel.” · “Está caro” → pequena: teste grátis; grande: piloto pequeno. · “Sem tempo” → “São 15 minutos, mostro no seu celular.” · “Meu pessoal não sabe mexer” → “Botões grandes, poucas telas, eu treino a equipe.”</p>
   </section>
@@ -244,7 +268,9 @@ const firebaseConfig={apiKey:'AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE',authDomai
 const OF_PADRAO='keller-ia-prospeccao';
 const app=initializeApp(firebaseConfig);const auth=getAuth(app);const fs=getFirestore(app);
 
-const FR={oficina:["Oficina de caminhão","of"],logistica:["Transporte / logística","lo"],estoque:["Estoque / almoxarifado","es"]};
+const FR={oficina:["Oficina de caminhão","of"],logistica:["Transporte / logística","lo"],estoque:["Estoque / almoxarifado","es"],foto:["Foto e filmagem de eventos","fo"],restaurante:["Restaurante","re"],odonto:["Dentista","od"],salao:["Salão / cabeleireiro","sa"]};
+/* Frentes de serviço (atendente de IA no WhatsApp): a abordagem não fala de Embraer nem de almoxarifado */
+const SERV=["foto","restaurante","odonto","salao"];const serv=l=>SERV.includes(l.f);
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const dig=v=>String(v||"").replace(/\D/g,"");
@@ -311,10 +337,15 @@ const QZ={
   oficina:["Hoje como vocês registram o serviço de cada caminhão (a OS)? Papel, planilha ou sistema?","Quando o caminhão volta, vocês conseguem ver rápido o que já foi feito nele (histórico pela placa)?","Já faltou peça na hora do serviço, ou compraram uma peça que já tinha no estoque?","Mais ou menos quantos caminhões passam pela oficina por mês?","Se você pudesse resolver UMA coisa amanhã na oficina, qual seria?"],
   logistica:["Quantos caminhões ou veículos tem na frota hoje?","O checklist do caminhão antes de sair é feito como? Papel, WhatsApp ou não é feito?","Vocês sabem quanto cada placa gasta de diesel por mês (km por litro)?","Já teve caminhão parado por manutenção que dava para prever (pneu, óleo, revisão)?","Se você pudesse resolver UMA coisa amanhã na frota, qual seria?"],
   estoque:["Hoje como vocês sabem o que tem no estoque? Caderno, planilha, sistema ou de cabeça?","Já faltou produto bem na hora que o cliente pediu?","Já compraram algo que ainda tinha guardado no estoque?","Mais ou menos quantos itens diferentes vocês têm em estoque?","Se você pudesse resolver UMA coisa amanhã no estoque, qual seria?"],
+  foto:["Como chegam os pedidos de orçamento hoje: WhatsApp, Instagram ou indicação?","Quanto tempo, mais ou menos, vocês levam para responder um orçamento?","Já perderam um casamento ou formatura porque outro respondeu antes?","Como vocês anotam o briefing do evento (horários, lista de fotos, contatos)?","Se você pudesse resolver UMA coisa amanhã no atendimento, qual seria?"],
+  restaurante:["Quantos pedidos ou reservas chegam pelo WhatsApp num dia de movimento?","Quem responde o WhatsApp na hora do pico?","Já perderam pedido porque a mensagem ficou sem resposta?","Já saiu pedido errado por anotação (endereço, item, troco)?","Se você pudesse resolver UMA coisa amanhã no atendimento, qual seria?"],
+  odonto:["Como os pacientes marcam hoje: telefone, WhatsApp ou na recepção?","Quantos pacientes faltam por semana, mais ou menos?","Vocês confirmam a consulta na véspera? Quem faz isso?","Os retornos de limpeza e manutenção são lembrados como?","Se você pudesse resolver UMA coisa amanhã na agenda, qual seria?"],
+  salao:["Como os clientes marcam hoje: WhatsApp, Instagram, telefone ou chegam direto?","Quantos horários ficam vagos por semana por falta ou desmarcação?","Quem responde o WhatsApp enquanto vocês estão atendendo?","Vocês sabem quais clientes não voltam há mais de um mês?","Se você pudesse resolver UMA coisa amanhã na agenda, qual seria?"],
   grande:["No último inventário, qual foi a diferença entre o sistema e o físico?","O que ainda roda em papel ou planilha no almoxarifado ou na frota (checklist, EPI, ferramental, requisição)?","Quantos itens (ou veículos) vocês controlam?","Quem cobra esse número de vocês: diretoria, auditoria ou cliente?","Topariam um piloto de 30 dias em uma área, sem trocar o sistema da empresa, medindo antes e depois?"]};
 function questionario(l){
-  const g=porte(l)==="grande",ps=g?QZ.grande:(QZ[l.f]||QZ.estoque);
-  const ola=g?`Olá! Aqui é o Keller, de Areiópolis. Trabalhei 15 anos na logística e no almoxarifado da Embraer e hoje monto sistemas simples de almoxarifado e frota para empresas da região. Gostaria de falar com o supervisor de almoxarifado, logística ou manutenção da ${l.n}. Se for você, posso fazer 5 perguntas rápidas?`
+  const g=porte(l)==="grande"&&!serv(l),ps=g?QZ.grande:(QZ[l.f]||QZ.estoque);
+  const ola=serv(l)?`Olá! Aqui é o Keller, de Areiópolis. Monto atendentes de IA para o WhatsApp de empresas da região. Posso fazer 5 perguntas rápidas para entender onde o atendimento aí na ${l.n} mais dá trabalho? Pode responder curtinho 🙂`
+    :g?`Olá! Aqui é o Keller, de Areiópolis. Trabalhei 15 anos na logística e no almoxarifado da Embraer e hoje monto sistemas simples de almoxarifado e frota para empresas da região. Gostaria de falar com o supervisor de almoxarifado, logística ou manutenção da ${l.n}. Se for você, posso fazer 5 perguntas rápidas?`
     :`Olá! Aqui é o Keller, de Areiópolis. Trabalhei 15 anos na logística e no almoxarifado da Embraer e hoje monto sistemas simples para empresas da região. Posso fazer 5 perguntas rápidas para entender o que mais dá dor de cabeça aí na ${l.n}? Pode responder curtinho, só com o número 🙂`;
   return ola+"\n\n"+ps.map((p,i)=>(i+1)+". "+p).join("\n")+"\n\n"+(g?"Com as respostas eu mostro em 15 minutos como ficaria o piloto, sem compromisso.":"Com as respostas eu te mostro em 15 minutos, no seu celular, como ficaria. Sem compromisso.");
 }
@@ -323,14 +354,19 @@ const SPIN={
   oficina:{area:"a oficina",S:["Quantos caminhões vocês atendem por mês, mais ou menos?","Como abrem a OS hoje: papel, planilha ou sistema?","Quem controla as peças do estoque e como sabe o que tem?"],P:["Já aconteceu de o caminhão voltar e ninguém lembrar o que foi trocado nele?","Já faltou peça na hora do serviço, ou compraram uma peça que já tinha?","Já perderam ficha de serviço ou cobraram a menos por esquecer de anotar?"],I:["Quanto tempo o caminhão do cliente fica parado esperando peça? Quanto isso custa no mês?","Quanto dinheiro está parado em peça que ninguém sabe que tem?","Quando um frotista pede o histórico do caminhão e vocês não têm, o que acontece com esse cliente?"],N:["Ajudaria abrir a OS no celular e ver o histórico do caminhão pela placa em segundos?","Que diferença faria o estoque baixar sozinho quando a peça sai na OS e avisar antes de acabar?","Se isso funcionasse sem contratar ninguém, valeria 15 minutos para ver?"]},
   logistica:{area:"a frota",S:["Quantos caminhões e motoristas vocês têm hoje?","Como é feito o checklist antes de sair: papel, WhatsApp ou não tem?","Como vocês controlam o abastecimento de cada placa?"],P:["Já saiu caminhão com problema que um checklist teria pegado?","Já desconfiaram de consumo de diesel fora do normal e não tinham como provar?","Já passou revisão, troca de óleo ou pneu do prazo por falta de controle?"],I:["Quanto custa um dia de caminhão parado na estrada: frete perdido, guincho, atraso?","Quanto diesel pode estar sumindo por mês sem controle por placa?","Num acidente ou fiscalização, vocês conseguem provar que o veículo foi inspecionado?"],N:["Ajudaria o motorista fazer o checklist no celular, com foto, e você ver na hora?","Que diferença faria saber o km por litro de cada placa todo mês?","Faria sentido testar com 2 ou 3 caminhões por 30 dias?"]},
   estoque:{area:"o estoque",S:["Quantos itens diferentes vocês têm, mais ou menos?","Como sabem o que tem hoje: caderno, planilha, sistema ou de cabeça?","Quem faz as compras e como decide quanto comprar?"],P:["Já faltou produto na hora que o cliente pediu?","Já compraram algo que ainda tinha guardado?","O saldo da planilha ou do sistema bate com a prateleira?"],I:["Quantas vendas por mês vocês perdem por falta de produto?","Quanto dinheiro está parado em item que não gira?","Se o responsável sai de férias, alguém consegue tocar o estoque?"],N:["Ajudaria o celular avisar quando o item chegar no mínimo?","Que diferença faria ver o estoque de qualquer lugar, na hora?","Se eu deixar funcionando em poucos dias e você testar de graça, vale 15 minutos?"]},
+  foto:{area:"os orçamentos",resp:"pelos orçamentos e pela agenda de eventos",S:["Como chegam os pedidos de orçamento hoje: WhatsApp, Instagram ou indicação?","Quem responde, e quanto tempo leva, mais ou menos?","Como vocês anotam o briefing de cada evento?"],P:["Já perderam um casamento ou formatura porque outro respondeu antes?","Já chegou orçamento de noite ou no fim de semana, no meio de um evento, e ficou para depois?","Já faltou alguma informação do evento no dia (horário, lista de fotos, contato)?"],I:["Um casamento perdido assim é quanto em dinheiro para vocês?","Se 2 orçamentos esfriam por mês por demora, quanto isso dá no ano?","Quanto tempo por semana vai só em responder as mesmas perguntas de preço e pacote?"],N:["Se todo orçamento fosse respondido na hora, até de madrugada, quantos a mais vocês acham que fechariam?","Que diferença faria o cliente já chegar na conversa com a data, o local e o pacote escolhidos?","Se o briefing do evento viesse preenchido e assinado pelo cliente, ajudaria no dia?"]},
+  restaurante:{area:"os pedidos",resp:"pelos pedidos e pelo WhatsApp",S:["Quantos pedidos ou reservas chegam pelo WhatsApp num dia de movimento?","Quem responde o WhatsApp na hora do pico?","Como o pedido chega na cozinha hoje?"],P:["Já ficou mensagem sem resposta na hora do movimento e o cliente desistiu?","Já saiu pedido errado por anotação (item, endereço, troco)?","Já perderam reserva ou encomenda por esquecer de anotar?"],I:["Se 3 pedidos se perdem numa noite cheia, quanto isso dá no fim do mês?","Quanto custa um pedido que volta errado: o prato, a entrega e o cliente?","Quanto tempo de alguém da equipe vai só no WhatsApp por dia?"],N:["Se todo pedido fosse respondido na hora e anotado completo, quanto a mais entraria por mês?","Que diferença faria o pedido chegar na cozinha já pronto, sem ninguém digitar?","Ajudaria liberar a pessoa do WhatsApp para atender no salão?"]},
+  odonto:{area:"a agenda",resp:"pela agenda dos pacientes",S:["Como os pacientes marcam hoje: telefone, WhatsApp ou na recepção?","Vocês confirmam a consulta na véspera? Quem faz isso?","Como são lembrados os retornos de limpeza e manutenção?"],P:["Quantos pacientes faltam por semana, mais ou menos?","Já ficou mensagem de paciente sem resposta à noite ou no fim de semana?","Paciente de retorno some porque ninguém lembrou?"],I:["Se faltam 2 pacientes por semana numa consulta de R$ 200, são uns R$ 1.600 por mês: isso parece longe ou perto daí?","Quanto tempo a recepção gasta por dia só confirmando e remarcando?","Quantos tratamentos param no meio porque o paciente não voltou?"],N:["Se toda falta virasse um horário oferecido para outro paciente, quanto a mais entraria por mês?","Que diferença faria a confirmação da véspera acontecer sozinha?","Ajudaria o paciente de retorno ser chamado na data certa, sem ninguém lembrar?"]},
+  salao:{area:"a agenda",resp:"pela agenda do salão",S:["Como os clientes marcam hoje: WhatsApp, Instagram, telefone ou chegam direto?","Quem responde o WhatsApp enquanto vocês estão atendendo?","Vocês lembram o cliente do horário na véspera?"],P:["Quantos horários ficam vagos por semana por falta ou desmarcação?","Já perderam cliente porque a mensagem ficou horas sem resposta?","Tem cliente que não volta há mais de um mês e ninguém chamou?"],I:["Se ficam 3 horários de R$ 80 vagos por semana, são quase R$ 1.000 por mês: está longe ou perto daí?","Quanto um cliente fiel deixa no salão por ano? E quantos sumiram assim?","Quanto atendimento é interrompido para responder mensagem?"],N:["Se a agenda enchesse sozinha pelo WhatsApp, quanto a mais entraria por mês?","Que diferença faria um lembrete automático na véspera?","Ajudaria o cliente que sumiu ser chamado de volta sozinho, com um horário livre?"]},
   gEstoque:{area:"o almoxarifado",S:["Quantos itens e endereços tem o almoxarifado, e quantas pessoas operam?","Qual sistema vocês usam e o que ainda fica fora dele: papel ou planilha?","Como é feito o inventário: anual ou rotativo?"],P:["No último inventário, qual foi a diferença entre o sistema e o físico?","Já parou manutenção ou produção por item que o sistema dizia ter?","Ferramental, EPI e requisição ainda rodam no papel?"],I:["Quanto custou a última parada por falta de item?","Quanto a diretoria ou a auditoria cobra de acuracidade, e quanto vocês têm hoje?","Quanto tempo a equipe gasta procurando item ou recontando?"],N:["Ajudaria fazer inventário rotativo no celular, com endereço e foto, sem trocar o sistema da empresa?","Que diferença faria mostrar para a diretoria a acuracidade subindo em 30 dias?","Faria sentido um piloto de 30 dias em uma área, medindo antes e depois?"]},
   gLogistica:{area:"a frota",S:["Quantos veículos são próprios e quantos terceiros?","Como o checklist e o abastecimento chegam até vocês: papel, planilha ou sistema?","Quem cuida da manutenção preventiva da frota?"],P:["Checklist de papel se perde ou chega atrasado?","Já encontraram diferença de consumo de diesel que não souberam explicar?","Quanto da manutenção hoje é corretiva, depois que quebra?"],I:["Quanto custa um veículo parado numa operação de usina ou floresta?","Se o cliente ou a auditoria pedir a prova da inspeção de um veículo, vocês têm?","Quanto tempo o time gasta juntando papel para fechar o mês?"],N:["Ajudaria ter checklist com foto e abastecimento por placa no celular, sem trocar o sistema da empresa?","Que diferença faria ver o km por litro e as pendências de cada placa num painel?","Faria sentido um piloto de 30 dias com parte da frota, medindo antes e depois?"]}};
 /* l.sp = perguntas feitas pela busca para o perfil desta empresa; sem l.sp, usa o roteiro geral da frente */
 const spOk=l=>l.sp&&["S","P","I","N"].every(k=>Array.isArray(l.sp[k])&&l.sp[k].length);
-function spinDe(l){const g=porte(l)==="grande",b=g?(l.f==="logistica"?SPIN.gLogistica:SPIN.gEstoque):(SPIN[l.f]||SPIN.estoque);return spOk(l)?{...b,S:l.sp.S.map(String),P:l.sp.P.map(String),I:l.sp.I.map(String),N:l.sp.N.map(String),proprio:true}:b}
+function spinDe(l){const g=porte(l)==="grande"&&!serv(l),b=g?(l.f==="logistica"?SPIN.gLogistica:SPIN.gEstoque):(SPIN[l.f]||SPIN.estoque);return spOk(l)?{...b,S:l.sp.S.map(String),P:l.sp.P.map(String),I:l.sp.I.map(String),N:l.sp.N.map(String),proprio:true}:b}
 function spinTexto(l){
-  const s=spinDe(l),g=porte(l)==="grande",L=(t,a)=>t+"\n"+a.map(x=>"• "+x).join("\n");
-  const ab=g?`Bom dia! Falo com o supervisor de almoxarifado, logística ou manutenção da ${l.n}? Meu nome é Keller, de Areiópolis. Trabalhei 15 anos na logística e no almoxarifado da Embraer e hoje ajudo empresas da região a organizar ${s.area} sem trocar o sistema da empresa. Posso fazer 3 ou 4 perguntas rápidas?`
+  const s=spinDe(l),g=porte(l)==="grande"&&!serv(l),sv=serv(l),L=(t,a)=>t+"\n"+a.map(x=>"• "+x).join("\n");
+  const ab=sv?`Bom dia! Falo com quem cuida ${s.resp} da ${l.n}? Meu nome é Keller, de Areiópolis. Monto atendentes de IA para o WhatsApp de empresas da região: respondem na hora, marcam e lembram o cliente sozinhos. Posso fazer 3 ou 4 perguntas rápidas, coisa de 2 minutos?`
+    :g?`Bom dia! Falo com o supervisor de almoxarifado, logística ou manutenção da ${l.n}? Meu nome é Keller, de Areiópolis. Trabalhei 15 anos na logística e no almoxarifado da Embraer e hoje ajudo empresas da região a organizar ${s.area} sem trocar o sistema da empresa. Posso fazer 3 ou 4 perguntas rápidas?`
     :`Bom dia! Falo com o responsável pel${s.area.startsWith("a ")?"a":"o"} ${s.area.slice(2)} da ${l.n}? Meu nome é Keller, de Areiópolis. Trabalhei 15 anos na logística e no almoxarifado da Embraer e hoje ajudo empresas da região a controlar ${s.area} sem planilha. Posso fazer 3 ou 4 perguntas rápidas, coisa de 2 minutos?`;
   const fe=g?`Pelo que você me contou, [repita a dor com as palavras dele]. Posso passar aí terça às 9h ou quinta às 14h para mostrar o piloto de 30 dias para você e quem mais decide? Qual fica melhor?`
     :`Pelo que você me contou, [repita a dor com as palavras dele]. Posso passar aí terça às 9h ou quinta às 14h e te mostrar em 15 minutos, no celular, como ficaria? Qual fica melhor?`;
@@ -374,11 +410,11 @@ function card(l){
    ${typeof l.s==="string"&&l.s.startsWith("https://")?`<div class="src">Fonte: <a href="${esc(l.s)}" target="_blank" rel="noopener">${esc(l.s.split("/")[2].replace("www.",""))}</a></div>`:""}
   </article>`;
 }
-function proxima(){const d=new Date();for(let i=0;i<8;i++){const x=new Date(d);x.setDate(d.getDate()+i);x.setHours(7,41,0,0);if(x.getDay()!==0&&x>d)return x}return null}
+function proxima(){const d=new Date();for(let i=0;i<8;i++)for(const m of [12,41]){const x=new Date(d);x.setDate(d.getDate()+i);x.setHours(7,m,0,0);if(x.getDay()!==0&&x>d)return x}return null}
 const dm=s=>s?s.slice(8,10)+"/"+s.slice(5,7):"";
 function renderPainel(){
   if(ENVR){$("#pAutoP").hidden=false;$("#pAuto").textContent=(ENVR.ligado===false?"pausado · ":"")+(+ENVR.enviadosHoje||0)+"/"+(+ENVR.limite||50)+" hoje · "+(+ENVR.naFila||0)+" na fila"}
-  const nx=proxima();$("#pNext").textContent=nx?(nx.toDateString()===new Date().toDateString()?"hoje":nx.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))+" 7h41":"–";
+  const nx=proxima();$("#pNext").textContent=nx?(nx.toDateString()===new Date().toDateString()?"hoje":nx.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}))+" 7h"+String(nx.getMinutes()).padStart(2,"0"):"–";
   const wk=weekAgo(),nov=CAT.filter(l=>l.ad&&l.ad>=wk);
   $("#pSem").textContent=nov.length;$("#pQ").textContent=nov.filter(l=>nota(l)==="A").length;
   $("#pIg").textContent=leads.filter(l=>igH(l)).length;
@@ -478,7 +514,7 @@ $("#csv").addEventListener("click",async()=>{
 });
 $("#addForm").addEventListener("submit",async e=>{
   e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));
-  const of={oficina:"Ficha/OS do caminhão + Controle de Estoque",logistica:"Checklist de Frota + abastecimento por placa",estoque:"Controle de Estoque/Almoxarifado com mínimo e alerta"};
+  const of={oficina:"Ficha/OS do caminhão + Controle de Estoque",logistica:"Checklist de Frota + abastecimento por placa",estoque:"Controle de Estoque/Almoxarifado com mínimo e alerta",foto:"Atendente de IA no WhatsApp que responde orçamento na hora + Checklist de Briefing do evento",restaurante:"Atendente de IA no WhatsApp que anota pedido e reserva e manda pronto para a cozinha",odonto:"Atendente de IA no WhatsApp que agenda, confirma na véspera e preenche horário vago",salao:"Agenda pelo WhatsApp com atendente de IA: marca, lembra na véspera e chama de volta quem sumiu"};
   const d={n:fd.n.trim(),f:fd.f,c:fd.c.trim(),e:fd.e.trim(),t:fd.t.trim(),w:fd.w.trim(),x:"",p:2,o:of[fd.f],s:"",ad:iso(new Date()),por:USER.email};
   if(!d.n||!d.c)return;
   try{await addDoc(collection(fs,"os_oficinas",OF,"extras"),d);e.target.reset();toast("Empresa adicionada")}catch(er){toast(erroTxt(er))}
