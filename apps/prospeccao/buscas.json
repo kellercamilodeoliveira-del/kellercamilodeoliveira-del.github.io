@@ -6,5 +6,6 @@
 {"data": "2026-12-09", "hora": "07:58", "novas": 50, "A": 2, "B": 45, "C": 3, "ig": 1, "cidades": "Bauru, Botucatu, São Manuel, Agudos, Pederneiras, Macatuba, Barra Bonita, Jaú"},
 {"data": "2026-12-10", "hora": "07:54", "novas": 48, "A": 4, "B": 44, "C": 0, "ig": 4, "cidades": "Botucatu, Bauru, Jaú, Lençóis Paulista, Barra Bonita, Pederneiras, Agudos, São Manuel"},
 {"data": "2026-12-11", "hora": "06:58", "novas": 30, "A": 15, "B": 15, "C": 0, "ig": 10, "cidades": "Botucatu, Bauru", "linha": "servicos"},
-{"data": "2026-12-11", "hora": "08:01", "novas": 45, "A": 16, "B": 29, "C": 0, "ig": 3, "cidades": "Barra Bonita, Macatuba, São Manuel, Agudos, Bauru, Pederneiras, Jaú, Lençóis Paulista, Botucatu, Areiópolis"}
+{"data": "2026-12-11", "hora": "08:01", "novas": 45, "A": 16, "B": 29, "C": 0, "ig": 3, "cidades": "Barra Bonita, Macatuba, São Manuel, Agudos, Bauru, Pederneiras, Jaú, Lençóis Paulista, Botucatu, Areiópolis"},
+{"data": "2026-12-12", "hora": "06:55", "novas": 24, "A": 14, "B": 10, "C": 0, "ig": 5, "cidades": "Lençóis Paulista, Bauru, São Manuel, Botucatu", "linha": "servicos"}
 ]
