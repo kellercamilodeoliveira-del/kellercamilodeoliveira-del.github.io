@@ -168,3 +168,16 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Dados ficam só no aparelho (localStorage `notinha-facil-v1`), com cópia de segurança em ⚙️ Minha empresa. Não mudar essa chave sem passar pelo Keller.
 - Botão "Só quero ver um exemplo" na primeira tela, para demonstração ao cliente.
 - PWA: `sw.js` com `PREFIXO='notinha-'`. A cada publicação subir APP_VERSAO (index.html), VERSAO (sw.js) e version.json com o mesmo valor.
+
+## Caixa Livre — autoatendimento para supermercado (produto Keller IA, dez/2026)
+- App: https://kellercamilodeoliveira-del.github.io/apps/caixa-livre/ (arquivo único `apps/caixa-livre/index.html`).
+- Para os dias de folga da equipe (fim da 6x1): o cliente passa os produtos, paga no Pix (QR gerado na tela, direto na chave do mercado) ou na maquininha, e leva o comprovante.
+- Leitor de código de barras USB/Bluetooth (tipo teclado) funciona sem configurar; também lê pela câmera (`html5-qrcode.min.js`, copiado do npm 2.3.9) e tem "Digitar código". QR do Pix: `qrcode.js` (qrcode-generator 2.0.4).
+- Etiqueta da balança (começa com 2): código e valor configuráveis (padrão 2 + código 5 dígitos + 0 + valor 5 dígitos + dígito).
+- Regras: limite de itens, produto com "fiscal" (bebida) ou acima do valor configurado precisa da senha do fiscal; "Chamar fiscal" toca alerta e mostra faixa até o fiscal digitar a senha.
+- Funcionamento: sempre ligado ou só nos dias/horários de folga (Configurações), com botão "Liberar hoje".
+- Área do gerente (engrenagem, senha inicial 1234): resumo do dia, produtos (cadastro + importar CSV `código;nome;preço;código_balança;fiscal`), vendas (exportar CSV), ocorrências, configurações, cópia de segurança.
+- Modo demonstração (ligado por padrão): produtos de teste e pagamento aprovado sozinho em 6 s. Sem chave Pix cadastrada, o QR sai com chave inválida e o selo "EXEMPLO · NÃO PAGUE".
+- Dados ficam só no aparelho (localStorage `caixalivre.*.v1`). Não mudar essas chaves sem passar pelo Keller.
+- Ainda não tem: confirmação automática do Pix pelo banco (hoje o fiscal confirma; próxima etapa via motor + API do banco/PSP), integração da maquininha (TEF) e emissão de NFC-e (comprovante atual não é documento fiscal; próxima etapa via DuaPi.NFe).
+- PWA (`sw.js`, `PREFIXO='caixalivre-'`). A cada publicação: subir APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor); o totem atualiza sozinho quando está na tela inicial.

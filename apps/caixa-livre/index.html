@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caixa Livre · Autoatendimento</title>
+<meta name="description" content="Caixa de autoatendimento para supermercados: o cliente passa as compras, paga no Pix ou no cartão e leva o comprovante.">
+<meta name="theme-color" content="#0f6b45">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--pri:#0f6b45;--pri2:#13894f;--escuro:#12263a;--fundo:#f3f5f2;--texto:#1b2430;--suave:#5c6878;--borda:#d9e0d8;--acento:#f2a33a;--vermelho:#c8382c;--amarelo:#fff4d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:19px;color:var(--texto);background:var(--fundo);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;width:100%;padding:12px 14px;border:2px solid var(--borda);border-radius:12px;background:#fff;color:var(--texto)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri2);box-shadow:0 0 0 3px #13894f33}
+label{display:block;font-weight:700;margin:14px 0 0;font-size:16px}
+label input,label select,label textarea{margin-top:6px;font-weight:400}
+label small{display:block;font-weight:400;color:var(--suave);margin-top:4px}
+.oculto{display:none!important}
+
+/* topo */
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--escuro);color:#fff;position:sticky;top:0;z-index:5}
+header .marca{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+header .marca img{width:42px;height:42px;border-radius:10px}
+header .marca b{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .marca span{display:block;font-size:14px;color:#b9c7d6}
+.btn-ajuda{background:var(--acento);color:#1b1205;font-weight:800;padding:12px 18px;border-radius:12px;font-size:18px}
+.btn-eng{width:46px;height:46px;border-radius:12px;color:#b9c7d6;font-size:24px}
+.btn-eng:hover{background:#ffffff14}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 22px;border-radius:14px;font-weight:800;font-size:20px;background:#e6ebe4;color:var(--texto)}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.pri:active{background:#0b5636}
+.btn.verm{background:var(--vermelho);color:#fff}
+.btn.cla{background:#fff;border:2px solid var(--borda)}
+.btn.grande{font-size:26px;padding:24px 28px;border-radius:18px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* telas */
+main{max-width:1280px;margin:0 auto;padding:20px}
+.tela{min-height:calc(100vh - 110px)}
+
+/* início */
+#tela-inicio{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px}
+#tela-inicio h1{font-size:46px;line-height:1.1;margin:0;color:var(--escuro)}
+#tela-inicio p.sub{font-size:24px;color:var(--suave);margin:0;max-width:760px}
+.leitor-anim{width:240px;height:150px;border-radius:22px;background:#fff;border:3px dashed var(--pri2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.leitor-anim .barras{font-family:monospace;font-size:64px;letter-spacing:-6px;color:var(--escuro)}
+.leitor-anim .laser{position:absolute;left:8%;right:8%;height:4px;background:#e53935;border-radius:2px;box-shadow:0 0 12px #e53935;animation:laser 1.6s ease-in-out infinite alternate}
+@keyframes laser{from{top:18%}to{top:78%}}
+.passos{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.passos div{background:#fff;border:2px solid var(--borda);border-radius:16px;padding:14px 18px;font-size:19px;min-width:200px}
+.passos b{display:block;font-size:28px;color:var(--pri)}
+
+/* compra */
+#tela-compra{display:grid;grid-template-columns:1fr 400px;gap:20px;align-items:start}
+.lista-wrap{grid-column:1;grid-row:1}
+#tela-compra .lado{grid-column:2;grid-row:1/span 2}
+#teste-compra{grid-column:1;grid-row:2;margin-top:0}
+.lista-box{background:#fff;border-radius:18px;border:2px solid var(--borda);overflow:hidden}
+.lista-topo{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:2px solid var(--borda)}
+.lista-topo h2{margin:0;font-size:24px}
+.lista-topo .cont{color:var(--suave);font-size:18px}
+#itens{max-height:calc(100vh - 330px);min-height:260px;overflow:auto}
+.item{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:14px 20px;border-bottom:1px solid #edf0ec}
+.item.novo{animation:novo 1.2s ease-out}
+@keyframes novo{from{background:#dff5e8}to{background:#fff}}
+.item .nome{font-weight:700;font-size:20px}
+.item .det{color:var(--suave);font-size:16px;margin-top:2px}
+.item .tag{display:inline-block;background:var(--amarelo);color:#7a4b00;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700;margin-left:6px}
+.item .qtd{display:flex;align-items:center;gap:6px}
+.item .qtd button{width:44px;height:44px;border-radius:12px;background:#eef2ec;font-size:24px;font-weight:800}
+.item .qtd span{min-width:34px;text-align:center;font-weight:800;font-size:20px}
+.item .val{font-weight:800;font-size:21px;min-width:110px;text-align:right}
+.vazio{padding:40px 20px;text-align:center;color:var(--suave);font-size:20px}
+.lado{display:flex;flex-direction:column;gap:14px;position:sticky;top:90px}
+.total-box{background:var(--escuro);color:#fff;border-radius:18px;padding:22px}
+.total-box span{font-size:18px;color:#b9c7d6}
+.total-box b{display:block;font-size:52px;line-height:1.1;margin-top:4px}
+.total-box small{display:block;color:#b9c7d6;font-size:16px;margin-top:6px}
+.aviso-leitor{background:#fff;border:2px dashed var(--pri2);border-radius:16px;padding:14px 16px;font-size:18px;color:var(--escuro);display:flex;gap:10px;align-items:center}
+.aviso-leitor .ponto{width:14px;height:14px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 0 #2ecc7199;animation:pulso 1.6s infinite;flex:0 0 14px}
+@keyframes pulso{70%{box-shadow:0 0 0 12px #2ecc7100}100%{box-shadow:0 0 0 0 #2ecc7100}}
+.linha-btn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.teste-box{margin-top:18px;background:#fff;border-radius:18px;border:2px dashed #c9d3c6;padding:14px 18px}
+.teste-box h3{margin:0 0 4px;font-size:18px}
+.teste-box p{margin:0 0 10px;color:var(--suave);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#eef2ec;border-radius:999px;padding:9px 14px;font-size:16px;font-weight:600}
+
+/* pagamento */
+#tela-pagamento,#tela-fim,#tela-fechado{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;padding-top:10px}
+.pag-total{font-size:24px;color:var(--suave)}
+.pag-total b{display:block;font-size:64px;color:var(--escuro)}
+.opcoes{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;max-width:820px}
+.opcao{background:#fff;border:3px solid var(--borda);border-radius:22px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.opcao:active{border-color:var(--pri2)}
+.opcao .ic{font-size:56px}
+.opcao b{font-size:28px}
+.opcao span{color:var(--suave);font-size:17px}
+.pix-box{background:#fff;border-radius:22px;border:2px solid var(--borda);padding:22px;display:flex;gap:26px;align-items:center;max-width:860px;text-align:left}
+.pix-box .qr{width:300px;flex:0 0 300px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pix-box .qr svg{width:300px;height:300px}
+.pix-box .demo-selo{background:var(--vermelho);color:#fff;font-weight:800;font-size:14px;padding:4px 10px;border-radius:8px}
+.pix-box ol{margin:8px 0 0;padding-left:22px;font-size:19px;line-height:1.5}
+.copia{margin-top:12px;display:flex;gap:8px}
+.copia input{font-size:13px}
+.espera{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700;color:var(--pri)}
+.spin{width:26px;height:26px;border-radius:50%;border:4px solid #cfe8da;border-top-color:var(--pri);animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.maq{font-size:110px;line-height:1}
+
+/* fim */
+.ok-circ{width:130px;height:130px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:80px;font-weight:800}
+#tela-fim h1,#tela-fechado h1{font-size:44px;margin:0;color:var(--escuro)}
+#tela-fim p,#tela-fechado p{font-size:22px;color:var(--suave);margin:0;max-width:760px}
+.cupom-prev{background:#fff;border:2px solid var(--borda);border-radius:16px;padding:16px 22px;width:100%;max-width:520px;text-align:left;font-size:17px}
+.cupom-prev .l{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.cupom-prev .tot{border-top:2px dashed var(--borda);margin-top:8px;padding-top:8px;font-weight:800;font-size:22px}
+.fechado-ic{font-size:96px}
+
+/* modal */
+.fundo-modal{position:fixed;inset:0;background:#0b1622b3;display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+.modal{background:#fff;border-radius:22px;max-width:560px;width:100%;padding:26px;max-height:92vh;overflow:auto}
+.modal h2{margin:0 0 8px;font-size:28px}
+.modal p{margin:0 0 14px;color:var(--suave);font-size:19px}
+.modal .acoes{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.modal .acoes .btn{flex:1}
+.pin-in{font-size:34px;text-align:center;letter-spacing:12px}
+#leitor-camera{width:100%;border-radius:14px;overflow:hidden;background:#000;min-height:240px}
+.ajuda-faixa{position:fixed;left:0;right:0;bottom:0;background:var(--acento);color:#1b1205;font-weight:800;font-size:22px;text-align:center;padding:14px;z-index:40;animation:piscar 1.2s ease-in-out infinite alternate}
+@keyframes piscar{from{background:#f2a33a}to{background:#ffc874}}
+.toast{position:fixed;left:50%;top:96px;transform:translateX(-50%);background:var(--escuro);color:#fff;padding:14px 22px;border-radius:14px;font-size:19px;font-weight:700;z-index:60;box-shadow:0 10px 30px #0004;max-width:92vw;text-align:center}
+.toast.erro{background:var(--vermelho)}
+
+/* gerente */
+#tela-gerente h1{margin:0 0 6px;font-size:32px}
+.abas{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.abas button{padding:12px 18px;border-radius:12px;background:#e6ebe4;font-weight:700;font-size:17px}
+.abas button.on{background:var(--escuro);color:#fff}
+.cartao{background:#fff;border:2px solid var(--borda);border-radius:16px;padding:18px;margin-bottom:14px}
+.cartao h3{margin:0 0 10px;font-size:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:#fff;border:2px solid var(--borda);border-radius:16px;padding:16px}
+.kpi span{color:var(--suave);font-size:15px}
+.kpi b{display:block;font-size:30px;margin-top:4px}
+table.tab{width:100%;border-collapse:collapse;font-size:16px}
+table.tab th{text-align:left;background:#eef2ec;padding:10px;font-size:15px}
+table.tab td{padding:10px;border-bottom:1px solid #edf0ec;vertical-align:top}
+table.tab td.num{text-align:right;white-space:nowrap}
+.mini{padding:8px 12px;font-size:15px;border-radius:10px;font-weight:700;background:#eef2ec}
+.mini.verm{background:#fbe4e1;color:var(--vermelho)}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;margin-top:12px}
+.check input{width:24px;height:24px}
+.dias{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dias label{margin:0;display:flex;align-items:center;gap:6px;background:#eef2ec;border-radius:10px;padding:8px 12px;font-weight:600}
+.dias input{width:20px;height:20px;margin:0}
+.ajuda-txt{color:var(--suave);font-size:16px;margin:6px 0 0}
+.versao{color:var(--suave);font-size:14px;margin-top:20px}
+
+@media (max-width:900px){
+  #tela-compra{grid-template-columns:1fr}
+  .lista-wrap,#tela-compra .lado,#teste-compra{grid-column:1;grid-row:auto}
+  .lado{position:static}
+  #itens{max-height:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .grade2{grid-template-columns:1fr}
+  .pix-box{flex-direction:column;text-align:center}
+  .pix-box ol{text-align:left}
+  #tela-inicio h1{font-size:34px}
+}
+@media (max-width:560px){
+  body{font-size:17px}
+  .opcoes{grid-template-columns:1fr}
+  .total-box b{font-size:42px}
+  .item{grid-template-columns:1fr auto;}
+  .item .val{grid-column:1/-1;text-align:left}
+  header .marca span{display:none}
+  .btn-ajuda{padding:10px 12px;font-size:16px}
+}
+
+/* comprovante impresso (bobina 80 mm) */
+#cupom-print{display:none}
+@media print{
+  @page{size:80mm auto;margin:3mm}
+  body{background:#fff}
+  body>*:not(#cupom-print){display:none!important}
+  #cupom-print{display:block;font-family:monospace;font-size:12px;color:#000;width:74mm}
+  #cupom-print .c{text-align:center}
+  #cupom-print .l{display:flex;justify-content:space-between;gap:4px}
+  #cupom-print hr{border:0;border-top:1px dashed #000}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">
+    <img src="icone-192.png" alt="">
+    <div><b id="nome-mercado">Mercado</b><span>Caixa Livre · autoatendimento</span></div>
+  </div>
+  <button class="btn-ajuda" id="btn-ajuda" aria-label="Chamar o fiscal">🙋 Chamar fiscal</button>
+  <button class="btn-eng" id="btn-gerente" aria-label="Área do gerente" title="Área do gerente">⚙</button>
+</header>
+
+<main>
+  <!-- INÍCIO -->
+  <section class="tela" id="tela-inicio">
+    <div class="leitor-anim" aria-hidden="true"><span class="barras">|||||||||</span><span class="laser"></span></div>
+    <h1>Passe o primeiro produto no leitor</h1>
+    <p class="sub">Você mesmo registra, paga no Pix ou no cartão e leva o comprovante. É rápido.</p>
+    <div class="passos">
+      <div><b>1</b>Passe os produtos</div>
+      <div><b>2</b>Confira o total</div>
+      <div><b>3</b>Pague e pronto</div>
+    </div>
+    <button class="btn pri grande" id="btn-comecar">Começar compra</button>
+    <div class="teste-box oculto" id="teste-inicio" style="max-width:900px;width:100%"></div>
+  </section>
+
+  <!-- COMPRA -->
+  <section class="tela oculto" id="tela-compra">
+    <div class="lista-wrap">
+      <div class="lista-box">
+        <div class="lista-topo"><h2>Sua compra</h2><span class="cont" id="cont-itens">0 itens</span></div>
+        <div id="itens"></div>
+      </div>
+    </div>
+    <div class="lado">
+      <div class="total-box"><span>Total a pagar</span><b id="total">R$ 0,00</b><small id="limite-txt"></small></div>
+      <div class="aviso-leitor"><span class="ponto"></span><span>Leitor pronto: passe o próximo produto</span></div>
+      <div class="linha-btn">
+        <button class="btn cla" id="btn-camera">📷 Usar câmera</button>
+        <button class="btn cla" id="btn-digitar">⌨ Digitar código</button>
+      </div>
+      <button class="btn pri grande" id="btn-finalizar" disabled>Finalizar e pagar</button>
+      <button class="btn cla" id="btn-cancelar">Cancelar compra</button>
+    </div>
+    <div class="teste-box oculto" id="teste-compra"></div>
+  </section>
+
+  <!-- PAGAMENTO -->
+  <section class="tela oculto" id="tela-pagamento">
+    <div class="pag-total">Total a pagar<b id="pag-total">R$ 0,00</b></div>
+    <div class="opcoes" id="pag-opcoes">
+      <button class="opcao" id="opt-pix"><span class="ic">⚡</span><b>Pix</b><span>Aponte a câmera do celular para o QR Code</span></button>
+      <button class="opcao" id="opt-cartao"><span class="ic">💳</span><b>Cartão</b><span>Débito ou crédito na maquininha ao lado</span></button>
+    </div>
+    <div id="pag-area"></div>
+    <button class="btn cla" id="btn-voltar-compra">← Voltar para a compra</button>
+  </section>
+
+  <!-- FIM -->
+  <section class="tela oculto" id="tela-fim">
+    <div class="ok-circ">✓</div>
+    <h1>Compra concluída. Obrigado!</h1>
+    <p id="fim-txt">Pegue suas sacolas e o comprovante.</p>
+    <div class="cupom-prev" id="cupom-prev"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <button class="btn cla" id="btn-imprimir">🖨 Imprimir comprovante</button>
+      <button class="btn pri" id="btn-nova">Nova compra</button>
+    </div>
+    <p id="fim-contagem" style="font-size:17px"></p>
+  </section>
+
+  <!-- FECHADO -->
+  <section class="tela oculto" id="tela-fechado">
+    <div class="fechado-ic">🕒</div>
+    <h1>Autoatendimento fechado agora</h1>
+    <p id="fechado-txt"></p>
+  </section>
+
+  <!-- GERENTE -->
+  <section class="tela oculto" id="tela-gerente">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><h1>Área do gerente</h1><span class="ajuda-txt" id="ger-sub"></span></div>
+      <button class="btn pri" id="btn-sair-gerente">Voltar ao caixa</button>
+    </div>
+    <div class="abas" id="abas">
+      <button data-aba="resumo" class="on">Resumo do dia</button>
+      <button data-aba="produtos">Produtos</button>
+      <button data-aba="vendas">Vendas</button>
+      <button data-aba="ocorr">Ocorrências</button>
+      <button data-aba="config">Configurações</button>
+      <button data-aba="instalar">Instalar no totem</button>
+    </div>
+    <div id="aba-conteudo"></div>
+    <p class="versao" id="versao-txt"></p>
+  </section>
+</main>
+
+<div id="cupom-print"></div>
+
+<script src="qrcode.js"></script>
+<script>
+/* =========================================================
+   CAIXA LIVRE · autoatendimento para supermercado (Keller IA)
+   Arquivo único. Dados ficam neste aparelho (localStorage).
+   A cada publicação: mudar APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor).
+   ========================================================= */
+const APP_VERSAO='c1';
+const K={cfg:'caixalivre.cfg.v1',prod:'caixalivre.produtos.v1',vendas:'caixalivre.vendas.v1',ocorr:'caixalivre.ocorrencias.v1'};
+
+const CFG_PADRAO={
+  mercado:'Mercado Exemplo',cidade:'AREIOPOLIS',cnpj:'',
+  chavePix:'',nomeRecebedor:'MERCADO EXEMPLO',
+  limiteItens:20,valorFiscal:15000, // centavos: item acima disso pede liberação
+  cancelaFiscal:false,pinGerente:'1234',pinFiscal:'0000',
+  balCod:5,balVal:5,
+  horario:{modo:'sempre',dias:[0,6],inicio:'07:00',fim:'22:00'},abertoHoje:'',
+  demo:true,impressaoAuto:false,seq:0
+};
+const DEMO_PRODUTOS=[
+ ['7890000000017','Arroz tipo 1 5 kg',2690],['7890000000024','Feijão carioca 1 kg',849],['7890000000031','Açúcar cristal 5 kg',2190],
+ ['7890000000048','Café torrado e moído 500 g',1890],['7890000000055','Óleo de soja 900 ml',799],['7890000000062','Leite integral 1 L',499],
+ ['7890000000079','Macarrão espaguete 500 g',429],['7890000000086','Farinha de trigo 1 kg',549],['7890000000093','Sal refinado 1 kg',299],
+ ['7890000000109','Molho de tomate 340 g',279],['7890000000116','Biscoito recheado 130 g',299],['7890000000123','Refrigerante cola 2 L',999],
+ ['7890000000130','Água mineral 1,5 L',299],['7890000000147','Sabão em pó 1,6 kg',1990],['7890000000154','Detergente 500 ml',249],
+ ['7890000000161','Papel higiênico 12 rolos',2190],['7890000000178','Creme dental 90 g',499],['7890000000185','Sabonete 85 g',249],
+ ['7890000000192','Pão de forma 500 g',899],['7890000000208','Cerveja lata 350 ml',399,'',true]
+];
+const DEMO_BALANCA=[['00001','Banana nanica (kg)',599],['00002','Tomate (kg)',864],['00010','Carne moída (kg)',3990],['00020','Queijo muçarela (kg)',4990]];
+const DEMO_ETIQUETAS=['2000010005994','2000020004321','2000100023907','2000200018759'];
+
+/* ---------- armazenamento ---------- */
+function ler(k,p){try{const v=JSON.parse(localStorage.getItem(k));return v??p;}catch(_){return p;}}
+function gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){toast('Memória do aparelho cheia: exporte e limpe as vendas antigas.',true);return false;}}
+let CFG=Object.assign({},CFG_PADRAO,ler(K.cfg,{}));CFG.horario=Object.assign({},CFG_PADRAO.horario,CFG.horario||{});
+let PRODUTOS=ler(K.prod,null);
+if(!PRODUTOS){PRODUTOS=[];for(const p of DEMO_PRODUTOS)PRODUTOS.push({ean:p[0],nome:p[1],preco:p[2],balanca:'',fiscal:!!p[4],demo:true});for(const b of DEMO_BALANCA)PRODUTOS.push({ean:'',nome:b[1],preco:b[2],balanca:b[0],fiscal:false,demo:true});gravar(K.prod,PRODUTOS);}
+let VENDAS=ler(K.vendas,[]);let OCORR=ler(K.ocorr,[]);
+const salvaCfg=()=>gravar(K.cfg,CFG),salvaProd=()=>gravar(K.prod,PRODUTOS);
+function salvaVendas(){if(VENDAS.length>5000)VENDAS=VENDAS.slice(-5000);gravar(K.vendas,VENDAS);}
+function ocorrencia(tipo,texto){OCORR.push({ts:Date.now(),tipo,texto});if(OCORR.length>3000)OCORR=OCORR.slice(-3000);gravar(K.ocorr,OCORR);}
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reais=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const soDig=s=>String(s||'').replace(/\D/g,'');
+const semZero=s=>String(s||'').replace(/^0+/,'');
+const semKg=n=>String(n).replace(/\s*\(kg\)\s*$/i,'');
+const hojeStr=()=>new Date().toLocaleDateString('sv-SE');
+const hora=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const dataHora=ts=>new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function precoDe(t){t=String(t||'').trim().replace(/[R$\s]/g,'');if(!t)return NaN;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');const n=Number(t);return isFinite(n)?Math.round(n*100):NaN;}
+function toast(t,erro){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast'+(erro?' erro':'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),erro?4200:2600);}
+
+/* ---------- sons ---------- */
+let AC=null;
+function bip(f=1600,d=.09,v=.25,tipo='square'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02);}catch(_){}}
+const somOk=()=>bip(1650,.08);
+const somErro=()=>{bip(300,.25,.3,'sawtooth');setTimeout(()=>bip(220,.3,.3,'sawtooth'),260);};
+const somAlerta=()=>{[0,350,700].forEach(t=>setTimeout(()=>bip(880,.22,.3,'triangle'),t));};
+
+/* ---------- telas ---------- */
+let telaAtual='inicio';
+function mostra(t){telaAtual=t;for(const id of ['inicio','compra','pagamento','fim','fechado','gerente'])$('#tela-'+id).classList.toggle('oculto',id!==t);window.scrollTo(0,0);}
+
+/* ---------- horário do autoatendimento ---------- */
+const DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
+function caixaAberto(){
+  const h=CFG.horario;if(h.modo==='sempre')return true;
+  if(CFG.abertoHoje===hojeStr())return true;
+  const d=new Date(),min=d.getHours()*60+d.getMinutes();
+  const [hi,mi]=h.inicio.split(':').map(Number),[hf,mf]=h.fim.split(':').map(Number);
+  return h.dias.includes(d.getDay())&&min>=hi*60+mi&&min<hf*60+mf;
+}
+function textoHorario(){const h=CFG.horario;if(h.modo==='sempre')return 'todos os dias';const ds=h.dias.slice().sort().map(i=>DIAS[i]).join(', ');return `${ds}, das ${h.inicio} às ${h.fim}`;}
+function telaInicial(){
+  if(!caixaAberto()){$('#fechado-txt').textContent=`O autoatendimento funciona ${textoHorario()}. Agora, use o caixa com atendente.`;mostra('fechado');}
+  else mostra('inicio');
+}
+
+/* ---------- carrinho ---------- */
+let CARRINHO=[];let ultimoMov=Date.now();
+const qtdTotal=()=>CARRINHO.reduce((s,i)=>s+(i.peso?1:i.qtd),0);
+const totalCompra=()=>CARRINHO.reduce((s,i)=>s+i.total,0);
+const pendentes=()=>CARRINHO.filter(i=>i.pendente);
+
+function achaProduto(codigo){const c=semZero(codigo);return PRODUTOS.find(p=>p.ean&&semZero(p.ean)===c);}
+function lerEtiquetaBalanca(codigo){
+  if(codigo.length!==13||codigo[0]!=='2')return null;
+  const cod=semZero(codigo.substr(1,CFG.balCod));
+  const val=parseInt(codigo.substr(12-CFG.balVal,CFG.balVal),10);
+  const p=PRODUTOS.find(x=>x.balanca&&semZero(x.balanca)===cod);
+  if(!p||!(val>0))return null;
+  return {p,val};
+}
+
+function bipar(bruto){
+  const codigo=soDig(bruto);if(!codigo)return;
+  if(telaAtual==='gerente'||telaAtual==='fim'||telaAtual==='pagamento')return;
+  if(!caixaAberto()){telaInicial();return;}
+  ultimoMov=Date.now();
+  if(telaAtual!=='compra')mostra('compra');
+  const bal=lerEtiquetaBalanca(codigo);
+  let p=bal?bal.p:achaProduto(codigo);
+  if(!p){somErro();ocorrencia('nao_cadastrado','Código '+codigo+' não cadastrado');
+    abreModal(`<h2>Produto não encontrado</h2><p>O código <b>${esc(codigo)}</b> não está cadastrado. Deixe o produto de lado ou chame o fiscal.</p><div class="acoes"><button class="btn cla" data-fecha>Continuar</button><button class="btn pri" id="m-ajuda">Chamar fiscal</button></div>`);
+    $('#m-ajuda').onclick=()=>{fechaModal();chamarFiscal('Produto não cadastrado: '+codigo);};return;}
+  if(qtdTotal()>=CFG.limiteItens){somErro();abreModal(`<h2>Limite de ${CFG.limiteItens} itens</h2><p>O autoatendimento é para compras rápidas. Finalize esta compra e passe o restante em outra, ou use o caixa com atendente.</p><div class="acoes"><button class="btn pri" data-fecha>Entendi</button></div>`);return;}
+  const exige=p.fiscal||(bal?bal.val:p.preco)>CFG.valorFiscal;
+  if(bal){CARRINHO.push({id:Date.now()+Math.random(),ean:codigo,nome:p.nome,preco:p.preco,qtd:1,peso:Math.round(bal.val/p.preco*1000)/1000,total:bal.val,pendente:exige,novo:true});}
+  else{
+    const ult=CARRINHO[CARRINHO.length-1];
+    if(ult&&!ult.peso&&ult.ean===p.ean){ult.qtd++;ult.total=ult.qtd*ult.preco;ult.novo=true;if(exige)ult.pendente=true;}
+    else CARRINHO.push({id:Date.now()+Math.random(),ean:p.ean,nome:p.nome,preco:p.preco,qtd:1,total:p.preco,pendente:exige,novo:true});
+  }
+  somOk();desenhaCarrinho();
+  if(exige){
+    const motivo=p.fiscal?'Este produto precisa de liberação do fiscal (por exemplo, bebida alcoólica).':'Produto de valor alto: o fiscal precisa liberar.';
+    abreModal(`<h2>Liberação do fiscal</h2><p><b>${esc(p.nome)}</b><br>${motivo} Pode continuar passando os outros produtos.</p><div class="acoes"><button class="btn cla" data-fecha>Continuar</button><button class="btn pri" id="m-chama">Chamar fiscal agora</button></div>`);
+    $('#m-chama').onclick=()=>{fechaModal();chamarFiscal('Liberar: '+p.nome);};
+  }
+}
+
+function desenhaCarrinho(){
+  const box=$('#itens');
+  if(!CARRINHO.length){box.innerHTML='<div class="vazio">Nenhum produto ainda.<br>Passe o código de barras no leitor.</div>';}
+  else box.innerHTML=CARRINHO.slice().reverse().map(i=>`
+    <div class="item${i.novo?' novo':''}" data-id="${i.id}">
+      <div><div class="nome">${esc(i.peso?semKg(i.nome):i.nome)}${i.pendente?'<span class="tag">aguardando fiscal</span>':''}</div>
+      <div class="det">${i.peso?`${i.peso.toLocaleString('pt-BR',{minimumFractionDigits:3})} kg × ${reais(i.preco)}/kg`:`${reais(i.preco)} cada`}</div></div>
+      <div class="qtd">${i.peso?'<button data-acao="rem" aria-label="Tirar item">🗑</button>':`<button data-acao="menos" aria-label="Diminuir">−</button><span>${i.qtd}</span><button data-acao="mais" aria-label="Aumentar">+</button>`}</div>
+      <div class="val">${reais(i.total)}</div>
+    </div>`).join('');
+  CARRINHO.forEach(i=>i.novo=false);
+  const q=qtdTotal();
+  $('#cont-itens').textContent=q+(q===1?' item':' itens');
+  $('#total').textContent=reais(totalCompra());
+  $('#limite-txt').textContent=`${q} de ${CFG.limiteItens} itens · ${pendentes().length?'tem item aguardando o fiscal':'tudo certo'}`;
+  $('#btn-finalizar').disabled=!CARRINHO.length;
+}
+$('#itens').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-acao]');if(!b)return;ultimoMov=Date.now();
+  const id=Number(b.closest('.item').dataset.id);const it=CARRINHO.find(x=>x.id===id);if(!it)return;
+  const acao=b.dataset.acao;
+  if(acao==='mais'){if(qtdTotal()>=CFG.limiteItens){somErro();toast('Limite de '+CFG.limiteItens+' itens',true);return;}it.qtd++;it.total=it.qtd*it.preco;desenhaCarrinho();return;}
+  if(acao==='menos'&&it.qtd>1){if(!(await podeCancelar(it)))return;it.qtd--;it.total=it.qtd*it.preco;ocorrencia('cancelamento','−1 '+it.nome);desenhaCarrinho();return;}
+  if(!(await podeCancelar(it)))return;
+  CARRINHO=CARRINHO.filter(x=>x.id!==id);ocorrencia('cancelamento','Tirou '+it.nome+' ('+reais(it.total)+')');desenhaCarrinho();
+});
+async function podeCancelar(it){
+  if(!CFG.cancelaFiscal)return true;
+  return pedirPin('Tirar produto','Para tirar <b>'+esc(it.nome)+'</b> da compra, o fiscal precisa digitar a senha.');
+}
+
+/* ---------- leitor (USB/teclado) ---------- */
+let buf='',bufT=0;
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('.fundo-modal'))return;
+  const el=document.activeElement;if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'))return;
+  const agora=Date.now();if(agora-bufT>120)buf='';bufT=agora;
+  if(e.key==='Enter'){if(buf.length>=6){bipar(buf);e.preventDefault();}buf='';return;}
+  if(/^[0-9]$/.test(e.key))buf+=e.key;
+});
+
+/* ---------- câmera ---------- */
+let scanner=null,ultimoCam='',ultimoCamT=0;
+function carregaLeitorCamera(){return new Promise((ok,erro)=>{if(window.Html5Qrcode)return ok();const s=document.createElement('script');s.src='html5-qrcode.min.js';s.onload=ok;s.onerror=erro;document.head.appendChild(s);});}
+async function abreCamera(){
+  abreModal(`<h2>Leitor pela câmera</h2><p>Mostre o código de barras para a câmera.</p><div id="leitor-camera"></div><div class="acoes"><button class="btn pri" id="m-fecha-cam">Pronto</button></div>`,fechaCamera);
+  $('#m-fecha-cam').onclick=()=>fechaModal();
+  try{
+    await carregaLeitorCamera();
+    const F=window.Html5QrcodeSupportedFormats;
+    scanner=new Html5Qrcode('leitor-camera',{verbose:false,formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128],experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
+    await scanner.start({facingMode:'environment'},{fps:12,qrbox:{width:300,height:140}},txt=>{
+      const t=Date.now();if(txt===ultimoCam&&t-ultimoCamT<1800)return;ultimoCam=txt;ultimoCamT=t;
+      const m=document.querySelector('.fundo-modal');bipar(txt);
+      if(document.querySelectorAll('.fundo-modal').length>1&&m)m.style.display='none';
+    });
+  }catch(err){const box=$('#leitor-camera');if(box)box.innerHTML='<div class="vazio" style="color:#fff">Não deu para abrir a câmera. Libere a câmera no navegador ou use o leitor / “Digitar código”.</div>';}
+}
+function fechaCamera(){if(scanner){const s=scanner;scanner=null;s.stop().catch(()=>{}).finally(()=>{try{s.clear();}catch(_){}});}}
+
+/* ---------- modal ---------- */
+function abreModal(html,aoFechar){
+  const f=document.createElement('div');f.className='fundo-modal';f.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  f._aoFechar=aoFechar;document.body.appendChild(f);
+  f.addEventListener('click',e=>{if(e.target.matches('[data-fecha]'))fechaModal(f);});
+  const inp=f.querySelector('input');if(inp)setTimeout(()=>inp.focus(),60);
+  return f;
+}
+function fechaModal(f){f=f||[...document.querySelectorAll('.fundo-modal')].pop();if(!f)return;if(f._aoFechar)f._aoFechar();f.remove();const outro=document.querySelector('.fundo-modal');if(outro)outro.style.display='';}
+
+function pedirPin(titulo,texto,soGerente){
+  return new Promise(ok=>{
+    const f=abreModal(`<h2>${titulo}</h2><p>${texto}</p><input class="pin-in" id="m-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••"><div class="acoes"><button class="btn cla" id="m-nao">Cancelar</button><button class="btn pri" id="m-sim">Confirmar</button></div>`);
+    let feito=false;const fim=v=>{if(feito)return;feito=true;fechaModal(f);ok(v);};
+    const confere=()=>{const v=$('#m-pin').value;if(v===CFG.pinGerente||(!soGerente&&v===CFG.pinFiscal))fim(true);else{somErro();$('#m-pin').value='';toast('Senha errada',true);}};
+    $('#m-sim').onclick=confere;$('#m-nao').onclick=()=>fim(false);
+    $('#m-pin').addEventListener('keydown',e=>{if(e.key==='Enter')confere();});
+  });
+}
+
+function abreDigitar(){
+  const f=abreModal(`<h2>Digitar código</h2><p>Digite os números que ficam embaixo do código de barras.</p><input id="m-cod" inputmode="numeric" autocomplete="off" placeholder="Ex.: 7891234567890"><div class="acoes"><button class="btn cla" data-fecha>Cancelar</button><button class="btn pri" id="m-ok">Adicionar</button></div>`);
+  const vai=()=>{const v=$('#m-cod').value;fechaModal(f);bipar(v);};
+  $('#m-ok').onclick=vai;$('#m-cod').addEventListener('keydown',e=>{if(e.key==='Enter')vai();});
+}
+
+/* ---------- ajuda do fiscal ---------- */
+let faixaAjuda=null;
+function chamarFiscal(motivo){
+  somAlerta();ocorrencia('ajuda',motivo||'Cliente pediu ajuda');
+  if(!faixaAjuda){faixaAjuda=document.createElement('button');faixaAjuda.className='ajuda-faixa';faixaAjuda.innerHTML='🙋 Fiscal chamado · aguarde, já vem alguém. <u>Fiscal: toque aqui</u>';document.body.appendChild(faixaAjuda);
+    faixaAjuda.onclick=atendeFiscal;}
+  faixaAjuda._motivo=motivo;
+  toast('Fiscal chamado. Aguarde um instante.');
+  clearInterval(chamarFiscal.t);chamarFiscal.t=setInterval(()=>{if(faixaAjuda)somAlerta();else clearInterval(chamarFiscal.t);},20000);
+}
+async function atendeFiscal(){
+  const pend=pendentes();
+  const ok=await pedirPin('Atendimento do fiscal',pend.length?`Senha do fiscal para encerrar o chamado e <b>liberar ${pend.length} produto(s)</b> que precisam de conferência (ex.: idade para bebida).`:'Senha do fiscal para encerrar o chamado.');
+  if(!ok)return;
+  pend.forEach(i=>i.pendente=false);if(pend.length){ocorrencia('liberacao','Fiscal liberou: '+pend.map(i=>i.nome).join(', '));desenhaCarrinho();}
+  if(faixaAjuda){faixaAjuda.remove();faixaAjuda=null;}clearInterval(chamarFiscal.t);
+  toast('Chamado encerrado');
+}
+$('#btn-ajuda').onclick=()=>{if(telaAtual==='gerente')return;if(faixaAjuda)atendeFiscal();else chamarFiscal('Cliente pediu ajuda');};
+
+/* ---------- pagamento ---------- */
+let pagTimer=null,pagForma='';
+function irPagamento(){
+  if(!CARRINHO.length)return;
+  if(pendentes().length){somErro();abreModal(`<h2>Falta a liberação do fiscal</h2><p>${pendentes().map(i=>'<b>'+esc(i.nome)+'</b>').join(', ')} precisa(m) ser liberado(s) pelo fiscal antes do pagamento.</p><div class="acoes"><button class="btn cla" data-fecha>Voltar</button><button class="btn pri" id="m-ch">Chamar fiscal</button></div>`);$('#m-ch').onclick=()=>{fechaModal();chamarFiscal('Liberar produtos para pagamento');};return;}
+  $('#pag-total').textContent=reais(totalCompra());$('#pag-area').innerHTML='';$('#pag-opcoes').classList.remove('oculto');
+  mostra('pagamento');
+}
+function limpaPag(){clearTimeout(pagTimer);clearInterval(pagTimer);pagTimer=null;}
+$('#btn-voltar-compra').onclick=()=>{limpaPag();mostra('compra');};
+
+/* Pix copia e cola (BR Code, padrão do Banco Central) */
+function tlv(id,v){v=String(v);return id+String(v.length).padStart(2,'0')+v;}
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++){c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF;}}return c.toString(16).toUpperCase().padStart(4,'0');}
+const asc=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 ]/g,'').toUpperCase().trim();
+function brCode(chave,valorC,nome,cidade,txid){
+  const p=tlv('00','01')+tlv('26',tlv('00','br.gov.bcb.pix')+tlv('01',chave))+tlv('52','0000')+tlv('53','986')+tlv('54',(valorC/100).toFixed(2))+tlv('58','BR')+tlv('59',asc(nome).slice(0,25)||'MERCADO')+tlv('60',asc(cidade).slice(0,15)||'BRASIL')+tlv('62',tlv('05',(txid||'***').replace(/[^A-Za-z0-9]/g,'').slice(0,25)||'***'))+'6304';
+  return p+crc16(p);
+}
+function qrSvg(txt){const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true});}
+
+$('#opt-pix').onclick=()=>{
+  pagForma='pix';limpaPag();ultimoMov=Date.now();$('#pag-opcoes').classList.add('oculto');
+  const total=totalCompra();const semChave=!CFG.chavePix;
+  const txid='CL'+(CFG.seq+1)+Date.now().toString(36).toUpperCase();
+  const codigo=brCode(semChave?'00000000000':CFG.chavePix,total,CFG.nomeRecebedor||CFG.mercado,CFG.cidade,txid);
+  $('#pag-area').innerHTML=`<div class="pix-box"><div class="qr">${qrSvg(codigo)}${semChave?'<span class="demo-selo">EXEMPLO · NÃO PAGUE</span>':''}</div>
+    <div><h2 style="margin:0;font-size:30px">Pague ${reais(total)} no Pix</h2><ol><li>Abra o app do seu banco</li><li>Escolha <b>Pix › Ler QR Code</b></li><li>Aponte para o código e confirme</li></ol>
+    <div class="copia"><input id="pix-cc" readonly value="${esc(codigo)}" aria-label="Pix copia e cola"><button class="mini" id="pix-copiar">Copiar</button></div>
+    <div style="margin-top:16px" id="pix-status"></div></div></div>`;
+  $('#pix-copiar').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(codigo).then(()=>toast('Código copiado'));};
+  esperaConfirmacao('#pix-status','pix');
+};
+$('#opt-cartao').onclick=()=>{
+  pagForma='cartao';limpaPag();ultimoMov=Date.now();$('#pag-opcoes').classList.add('oculto');
+  $('#pag-area').innerHTML=`<div class="pix-box" style="flex-direction:column;text-align:center"><div class="maq">💳</div><h2 style="margin:0;font-size:30px">Use a maquininha ao lado</h2><p style="font-size:20px;color:var(--suave);margin:6px 0 0">Valor: <b>${reais(totalCompra())}</b> · insira ou aproxime o cartão</p><div style="margin-top:16px" id="cartao-status"></div></div>`;
+  esperaConfirmacao('#cartao-status','cartao');
+};
+function esperaConfirmacao(sel,forma){
+  const box=$(sel);
+  if(CFG.demo){
+    let n=6;box.innerHTML=`<div class="espera"><span class="spin"></span><span id="cd-txt">Aguardando pagamento… (demonstração: aprova em ${n}s)</span></div>`;
+    pagTimer=setInterval(()=>{n--;const t=$('#cd-txt');if(t)t.textContent=`Aguardando pagamento… (demonstração: aprova em ${n}s)`;if(n<=0){limpaPag();concluir(forma,'demonstração');}},1000);
+  }else{
+    box.innerHTML=`<div class="espera"><span class="spin"></span><span>Aguardando a confirmação do pagamento…</span></div><button class="btn pri" style="margin-top:14px" id="b-conf">Fiscal: confirmar pagamento recebido</button>`;
+    $('#b-conf').onclick=async()=>{if(await pedirPin('Confirmar pagamento','Confira no '+(forma==='pix'?'extrato do Pix':'visor da maquininha')+' que o valor de <b>'+reais(totalCompra())+'</b> entrou e digite a senha.'))concluir(forma,'fiscal');};
+  }
+}
+function concluir(forma,conferido){
+  CFG.seq=(CFG.seq||0)+1;salvaCfg();
+  const v={id:CFG.seq,ts:Date.now(),itens:CARRINHO.map(i=>({ean:i.ean,nome:i.nome,qtd:i.qtd,peso:i.peso||0,preco:i.preco,total:i.total})),total:totalCompra(),forma,conferido};
+  VENDAS.push(v);salvaVendas();somOk();setTimeout(somOk,140);
+  montaCupom(v);CARRINHO=[];desenhaCarrinho();
+  mostra('fim');if(CFG.impressaoAuto)setTimeout(()=>window.print(),400);
+  let n=20;const c=$('#fim-contagem');c.textContent=`Voltando ao início em ${n}s`;
+  clearInterval(concluir.t);concluir.t=setInterval(()=>{n--;c.textContent=`Voltando ao início em ${n}s`;if(n<=0){clearInterval(concluir.t);telaInicial();}},1000);
+}
+function linhasCupom(v){return v.itens.map(i=>({a:(i.peso?`${i.peso.toLocaleString('pt-BR',{minimumFractionDigits:3})} kg `:`${i.qtd}x `)+(i.peso?semKg(i.nome):i.nome),b:reais(i.total)}));}
+function montaCupom(v){
+  const ls=linhasCupom(v);
+  $('#cupom-prev').innerHTML=`<div style="color:var(--suave);font-size:15px">Compra nº ${v.id} · ${dataHora(v.ts)} · ${v.forma==='pix'?'Pix':'Cartão'}</div>`+ls.map(l=>`<div class="l"><span>${esc(l.a)}</span><span>${l.b}</span></div>`).join('')+`<div class="l tot"><span>Total</span><span>${reais(v.total)}</span></div>`;
+  $('#cupom-print').innerHTML=`<div class="c"><b>${esc(CFG.mercado)}</b>${CFG.cnpj?'<br>CNPJ '+esc(CFG.cnpj):''}<br>Autoatendimento · Caixa Livre</div><hr>`+
+    `<div>Compra nº ${v.id}<br>${dataHora(v.ts)}</div><hr>`+ls.map(l=>`<div class="l"><span>${esc(l.a)}</span><span>${l.b}</span></div>`).join('')+
+    `<hr><div class="l"><b>TOTAL</b><b>${reais(v.total)}</b></div><div>Pagamento: ${v.forma==='pix'?'Pix':'Cartão'}</div><hr><div class="c">Comprovante de compra<br>(não é documento fiscal)<br>Obrigado e volte sempre!</div>`;
+}
+$('#btn-imprimir').onclick=()=>window.print();
+$('#btn-nova').onclick=()=>{clearInterval(concluir.t);telaInicial();};
+
+/* ---------- botões da compra ---------- */
+$('#btn-comecar').onclick=()=>{if(!caixaAberto())return telaInicial();ultimoMov=Date.now();mostra('compra');desenhaCarrinho();};
+$('#btn-finalizar').onclick=irPagamento;
+$('#btn-camera').onclick=abreCamera;
+$('#btn-digitar').onclick=abreDigitar;
+$('#btn-cancelar').onclick=()=>{
+  if(!CARRINHO.length){telaInicial();return;}
+  const f=abreModal(`<h2>Cancelar a compra?</h2><p>Todos os produtos passados serão retirados.</p><div class="acoes"><button class="btn cla" data-fecha>Não, continuar</button><button class="btn verm" id="m-cc">Sim, cancelar</button></div>`);
+  $('#m-cc').onclick=async()=>{fechaModal(f);if(CFG.cancelaFiscal&&!(await pedirPin('Cancelar compra','O fiscal precisa digitar a senha para cancelar.')))return;ocorrencia('cancelamento','Compra cancelada ('+reais(totalCompra())+', '+qtdTotal()+' itens)');CARRINHO=[];desenhaCarrinho();telaInicial();};
+};
+
+/* ---------- produtos de teste (modo demonstração) ---------- */
+function desenhaTeste(){
+  const html=`<h3>Produtos de teste</h3><p>Modo demonstração: toque para simular o leitor de código de barras.</p><div class="chips">`+
+    PRODUTOS.filter(p=>p.ean).slice(0,20).map(p=>`<button data-cod="${p.ean}">${esc(p.nome)}</button>`).join('')+
+    DEMO_ETIQUETAS.map(c=>{const r=lerEtiquetaBalanca(c);return r?`<button data-cod="${c}">⚖ ${esc(r.p.nome.replace(' (kg)',''))} ${reais(r.val)}</button>`:'';}).join('')+
+    `<button data-cod="7899999999999">❓ Código sem cadastro</button></div>`;
+  for(const id of ['#teste-inicio','#teste-compra']){const b=$(id);b.classList.toggle('oculto',!CFG.demo);b.innerHTML=CFG.demo?html:'';}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.teste-box button[data-cod]');if(b)bipar(b.dataset.cod);});
+
+/* ---------- cliente parado ---------- */
+setInterval(()=>{
+  if(telaAtual!=='compra'||!CARRINHO.length||document.querySelector('.fundo-modal'))return;
+  if(Date.now()-ultimoMov>180000){
+    const f=abreModal(`<h2>Ainda está aí?</h2><p>Toque em continuar para não perder sua compra.</p><div class="acoes"><button class="btn pri" id="m-sigo">Continuar comprando</button></div>`);
+    const t=setTimeout(()=>{if(document.body.contains(f)){fechaModal(f);ocorrencia('abandono','Compra abandonada ('+reais(totalCompra())+', '+qtdTotal()+' itens)');CARRINHO=[];desenhaCarrinho();telaInicial();}},45000);
+    $('#m-sigo').onclick=()=>{clearTimeout(t);ultimoMov=Date.now();fechaModal(f);};
+  }
+},10000);
+setInterval(()=>{if(telaAtual==='inicio'||telaAtual==='fechado')telaInicial();},60000);
+
+/* =========================================================
+   ÁREA DO GERENTE
+   ========================================================= */
+let abaAtual='resumo';
+$('#btn-gerente').onclick=async()=>{
+  if(telaAtual==='gerente')return;
+  if(CARRINHO.length&&telaAtual!=='inicio'){toast('Finalize ou cancele a compra antes de abrir a área do gerente.',true);return;}
+  if(!(await pedirPin('Área do gerente','Digite a senha do gerente.'+(CFG.pinGerente==='1234'?' <br><small>(Senha inicial: 1234. Troque em Configurações.)</small>':''),true)))return;
+  mostra('gerente');abreAba(abaAtual);
+};
+$('#btn-sair-gerente').onclick=()=>{desenhaTeste();aplicaMarca();telaInicial();};
+$('#abas').addEventListener('click',e=>{const b=e.target.closest('button[data-aba]');if(b)abreAba(b.dataset.aba);});
+function abreAba(a){
+  abaAtual=a;document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('on',b.dataset.aba===a));
+  $('#ger-sub').textContent=`${CFG.mercado} · autoatendimento ${caixaAberto()?'aberto agora':'fechado agora'} (${textoHorario()})`;
+  ({resumo:abaResumo,produtos:abaProdutos,vendas:abaVendas,ocorr:abaOcorr,config:abaConfig,instalar:abaInstalar})[a]();
+}
+const doDia=(arr,d)=>arr.filter(x=>new Date(x.ts).toLocaleDateString('sv-SE')===(d||hojeStr()));
+
+function abaResumo(){
+  const v=doDia(VENDAS),o=doDia(OCORR);const tot=v.reduce((s,x)=>s+x.total,0);
+  const pix=v.filter(x=>x.forma==='pix').reduce((s,x)=>s+x.total,0),cart=tot-pix;
+  const cont=t=>o.filter(x=>x.tipo===t).length;
+  $('#aba-conteudo').innerHTML=`
+  <div class="kpis"><div class="kpi"><span>Vendido hoje</span><b>${reais(tot)}</b></div><div class="kpi"><span>Compras</span><b>${v.length}</b></div><div class="kpi"><span>Ticket médio</span><b>${reais(v.length?Math.round(tot/v.length):0)}</b></div><div class="kpi"><span>Pix · Cartão</span><b style="font-size:20px">${reais(pix)}<br>${reais(cart)}</b></div></div>
+  <div class="cartao" style="margin-top:14px"><h3>Atenção do dia</h3>
+  <table class="tab"><tr><th>O que aconteceu</th><th class="num">Vezes</th></tr>
+  <tr><td>Chamadas do fiscal</td><td class="num">${cont('ajuda')}</td></tr>
+  <tr><td>Produtos tirados ou compras canceladas</td><td class="num">${cont('cancelamento')}</td></tr>
+  <tr><td>Liberações do fiscal (bebida, valor alto)</td><td class="num">${cont('liberacao')}</td></tr>
+  <tr><td>Códigos sem cadastro</td><td class="num">${cont('nao_cadastrado')}</td></tr>
+  <tr><td>Compras abandonadas</td><td class="num">${cont('abandono')}</td></tr></table>
+  <p class="ajuda-txt">Muitos cancelamentos ou códigos sem cadastro? Veja a aba Ocorrências.</p></div>
+  ${CFG.demo?'<div class="cartao" style="background:var(--amarelo)"><b>Modo demonstração ligado.</b> O pagamento é aprovado sozinho e aparecem produtos de teste. Para usar de verdade, desligue em Configurações e cadastre a chave Pix.</div>':''}`;
+}
+
+function abaProdutos(){
+  $('#aba-conteudo').innerHTML=`
+  <div class="cartao"><h3>Cadastrar ou alterar produto</h3>
+    <div class="grade2">
+      <label>Código de barras<input id="p-ean" inputmode="numeric" placeholder="Passe no leitor ou digite"><small>Deixe vazio se for vendido na balança.</small></label>
+      <label>Nome<input id="p-nome" placeholder="Ex.: Arroz tipo 1 5 kg"></label>
+      <label>Preço (R$)<input id="p-preco" inputmode="decimal" placeholder="Ex.: 26,90"><small>Na balança: preço por kg.</small></label>
+      <label>Código na balança<input id="p-bal" inputmode="numeric" placeholder="Só para produtos pesados"><small>O mesmo código programado na balança etiquetadora.</small></label>
+    </div>
+    <label class="check"><input type="checkbox" id="p-fiscal"> Pede liberação do fiscal (bebida alcoólica, cigarro…)</label>
+    <div class="acoes" style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="p-salvar">Salvar produto</button><button class="btn cla" id="p-limpar">Limpar</button></div>
+  </div>
+  <div class="cartao"><h3>Importar planilha</h3>
+    <p class="ajuda-txt">Cole as linhas (ou escolha um arquivo .csv) no formato: <b>código;nome;preço</b>. Opcional: <b>;código da balança;fiscal</b>. Exemplo: <code>7891234567890;Arroz 5 kg;26,90</code></p>
+    <textarea id="imp-txt" rows="4" placeholder="código;nome;preço"></textarea>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="imp-ok">Importar</button><label class="btn cla" style="margin:0">Escolher arquivo<input type="file" id="imp-arq" accept=".csv,.txt" class="oculto"></label><button class="btn cla" id="exp-prod">Exportar produtos</button>${PRODUTOS.some(p=>p.demo)?'<button class="btn verm" id="apaga-demo">Apagar produtos de teste</button>':''}</div>
+  </div>
+  <div class="cartao"><h3>Produtos cadastrados (${PRODUTOS.length})</h3><input id="p-busca" placeholder="Buscar por nome ou código"><div id="p-lista" style="margin-top:10px"></div></div>`;
+  const lista=()=>{const q=$('#p-busca').value.trim().toLowerCase();const arr=PRODUTOS.filter(p=>!q||p.nome.toLowerCase().includes(q)||(p.ean||'').includes(q)||(p.balanca||'').includes(q)).slice(0,300);
+    $('#p-lista').innerHTML=arr.length?`<table class="tab"><tr><th>Produto</th><th>Código</th><th class="num">Preço</th><th></th></tr>`+arr.map(p=>`<tr><td>${esc(p.nome)}${p.fiscal?' <span class="tag" style="background:var(--amarelo);border-radius:6px;padding:1px 6px;font-size:13px">fiscal</span>':''}</td><td>${p.ean?esc(p.ean):'⚖ balança '+esc(p.balanca)}</td><td class="num">${reais(p.preco)}${p.balanca?'/kg':''}</td><td class="num"><button class="mini" data-ed="${PRODUTOS.indexOf(p)}">Editar</button> <button class="mini verm" data-del="${PRODUTOS.indexOf(p)}">Apagar</button></td></tr>`).join('')+'</table>':'<p class="ajuda-txt">Nenhum produto.</p>';};
+  lista();$('#p-busca').oninput=lista;
+  let editando=-1;
+  const limpa=()=>{editando=-1;['p-ean','p-nome','p-preco','p-bal'].forEach(i=>$('#'+i).value='');$('#p-fiscal').checked=false;};
+  $('#p-limpar').onclick=limpa;
+  $('#p-lista').onclick=e=>{const ed=e.target.closest('[data-ed]'),dl=e.target.closest('[data-del]');
+    if(ed){const p=PRODUTOS[+ed.dataset.ed];editando=+ed.dataset.ed;$('#p-ean').value=p.ean||'';$('#p-nome').value=p.nome;$('#p-preco').value=(p.preco/100).toFixed(2).replace('.',',');$('#p-bal').value=p.balanca||'';$('#p-fiscal').checked=!!p.fiscal;window.scrollTo({top:0,behavior:'smooth'});}
+    if(dl){const p=PRODUTOS[+dl.dataset.del];if(confirm('Apagar '+p.nome+'?')){PRODUTOS.splice(+dl.dataset.del,1);salvaProd();abaProdutos();}}};
+  $('#p-salvar').onclick=()=>{
+    const ean=soDig($('#p-ean').value),nome=$('#p-nome').value.trim(),preco=precoDe($('#p-preco').value),bal=soDig($('#p-bal').value),fiscal=$('#p-fiscal').checked;
+    if(!nome)return toast('Coloque o nome do produto',true);if(!(preco>0))return toast('Preço inválido',true);if(!ean&&!bal)return toast('Coloque o código de barras ou o código da balança',true);
+    const dup=PRODUTOS.findIndex((p,i)=>i!==editando&&((ean&&p.ean&&semZero(p.ean)===semZero(ean))||(bal&&p.balanca&&semZero(p.balanca)===semZero(bal))));
+    if(dup>=0)return toast('Já existe um produto com esse código: '+PRODUTOS[dup].nome,true);
+    const obj={ean,nome,preco,balanca:bal,fiscal};
+    if(editando>=0)PRODUTOS[editando]=obj;else PRODUTOS.push(obj);salvaProd();toast('Produto salvo');abaProdutos();
+  };
+  $('#p-ean').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const p=achaProduto($('#p-ean').value);if(p){editando=PRODUTOS.indexOf(p);$('#p-nome').value=p.nome;$('#p-preco').value=(p.preco/100).toFixed(2).replace('.',',');$('#p-fiscal').checked=!!p.fiscal;}$('#p-nome').focus();}});
+  $('#imp-ok').onclick=()=>importar($('#imp-txt').value);
+  $('#imp-arq').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importar(String(r.result));r.readAsText(f,'utf-8');};
+  $('#exp-prod').onclick=()=>baixar('produtos-caixa-livre.csv','codigo;nome;preco;codigo_balanca;fiscal\n'+PRODUTOS.map(p=>[p.ean,p.nome,(p.preco/100).toFixed(2).replace('.',','),p.balanca||'',p.fiscal?'sim':''].join(';')).join('\n'));
+  const ad=$('#apaga-demo');if(ad)ad.onclick=()=>{if(confirm('Apagar os produtos de teste?')){PRODUTOS=PRODUTOS.filter(p=>!p.demo);salvaProd();abaProdutos();}};
+}
+function importar(txt){
+  let n=0,err=0;
+  for(let linha of String(txt||'').split(/\r?\n/)){
+    linha=linha.trim();if(!linha)continue;
+    const sep=linha.includes(';')?';':(linha.includes('\t')?'\t':',');
+    const c=linha.split(sep).map(x=>x.trim().replace(/^"|"$/g,''));
+    const ean=soDig(c[0]),nome=c[1],preco=precoDe(c[2]),bal=soDig(c[3]||''),fiscal=/^(s|sim|1|x)$/i.test(c[4]||'');
+    if(!nome||!(preco>0)||(!ean&&!bal)){err++;continue;}
+    const i=PRODUTOS.findIndex(p=>(ean&&p.ean&&semZero(p.ean)===semZero(ean))||(bal&&p.balanca&&semZero(p.balanca)===semZero(bal)));
+    const obj={ean,nome,preco,balanca:bal,fiscal};if(i>=0)PRODUTOS[i]=obj;else PRODUTOS.push(obj);n++;
+  }
+  salvaProd();toast(`${n} produto(s) importado(s)`+(err?` · ${err} linha(s) ignorada(s)`:''),!n);abaProdutos();
+}
+function baixar(nome,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv;charset=utf-8'}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+
+function abaVendas(){
+  $('#aba-conteudo').innerHTML=`<div class="cartao"><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label style="margin:0;flex:1;min-width:200px">Dia<input type="date" id="v-dia" value="${hojeStr()}"></label><button class="btn cla" id="v-exp">Exportar vendas do dia</button><button class="btn cla" id="v-exp-tudo">Exportar todas</button></div><div id="v-lista" style="margin-top:14px"></div></div>`;
+  const lista=()=>{const v=doDia(VENDAS,$('#v-dia').value).slice().reverse();const tot=v.reduce((s,x)=>s+x.total,0);
+    $('#v-lista').innerHTML=v.length?`<p><b>${v.length} compra(s) · ${reais(tot)}</b></p><table class="tab"><tr><th>Nº</th><th>Hora</th><th>Itens</th><th>Pagamento</th><th class="num">Total</th></tr>`+v.map(x=>`<tr><td>${x.id}</td><td>${hora(x.ts)}</td><td>${x.itens.map(i=>esc((i.peso?i.peso.toLocaleString('pt-BR')+'kg ':i.qtd+'x ')+i.nome)).join('<br>')}</td><td>${x.forma==='pix'?'Pix':'Cartão'}${x.conferido==='demonstração'?'<br><small>(demonstração)</small>':''}</td><td class="num">${reais(x.total)}</td></tr>`).join('')+'</table>':'<p class="ajuda-txt">Nenhuma venda neste dia.</p>';};
+  lista();$('#v-dia').onchange=lista;
+  const csv=arr=>'numero;data;hora;pagamento;total;itens\n'+arr.map(x=>[x.id,new Date(x.ts).toLocaleDateString('pt-BR'),hora(x.ts),x.forma,(x.total/100).toFixed(2).replace('.',','),x.itens.map(i=>(i.peso?i.peso+'kg ':i.qtd+'x ')+i.nome).join(' | ')].join(';')).join('\n');
+  $('#v-exp').onclick=()=>baixar('vendas-'+$('#v-dia').value+'.csv',csv(doDia(VENDAS,$('#v-dia').value)));
+  $('#v-exp-tudo').onclick=()=>baixar('vendas-caixa-livre.csv',csv(VENDAS));
+}
+
+function abaOcorr(){
+  const nomes={ajuda:'Chamada do fiscal',cancelamento:'Cancelamento',liberacao:'Liberação',nao_cadastrado:'Sem cadastro',abandono:'Abandono'};
+  const o=OCORR.slice().reverse().slice(0,300);
+  $('#aba-conteudo').innerHTML=`<div class="cartao"><h3>Últimas ocorrências</h3>${o.length?`<table class="tab"><tr><th>Quando</th><th>Tipo</th><th>Detalhe</th></tr>`+o.map(x=>`<tr><td>${dataHora(x.ts)}</td><td>${nomes[x.tipo]||x.tipo}</td><td>${esc(x.texto)}</td></tr>`).join('')+'</table>':'<p class="ajuda-txt">Nenhuma ocorrência ainda.</p>'}</div>`;
+}
+
+function abaConfig(){
+  const h=CFG.horario;
+  $('#aba-conteudo').innerHTML=`
+  <div class="cartao"><h3>Mercado</h3><div class="grade2">
+    <label>Nome do mercado<input id="c-mercado" value="${esc(CFG.mercado)}"></label>
+    <label>CNPJ (aparece no comprovante)<input id="c-cnpj" value="${esc(CFG.cnpj)}"></label></div></div>
+  <div class="cartao"><h3>Pix</h3><div class="grade2">
+    <label>Chave Pix do mercado<input id="c-chave" value="${esc(CFG.chavePix)}" placeholder="CNPJ, e-mail, celular ou chave aleatória"><small>Celular no formato +5514999999999. CNPJ só os números.</small></label>
+    <label>Nome do recebedor<input id="c-nomer" value="${esc(CFG.nomeRecebedor)}"><small>Como está no banco (até 25 letras).</small></label>
+    <label>Cidade<input id="c-cidade" value="${esc(CFG.cidade)}"></label></div>
+    <p class="ajuda-txt">O cliente paga direto na conta do mercado. Nesta versão, o fiscal confirma o Pix recebido no extrato; a confirmação automática pelo banco é a próxima etapa.</p></div>
+  <div class="cartao"><h3>Quando o autoatendimento funciona</h3>
+    <label>Funcionamento<select id="c-modo"><option value="sempre"${h.modo==='sempre'?' selected':''}>Sempre ligado</option><option value="folga"${h.modo==='folga'?' selected':''}>Só nos dias e horários escolhidos (folgas)</option></select></label>
+    <div id="c-folga" class="${h.modo==='folga'?'':'oculto'}">
+      <label>Dias</label><div class="dias">${DIAS.map((d,i)=>`<label><input type="checkbox" data-dia="${i}"${h.dias.includes(i)?' checked':''}>${d}</label>`).join('')}</div>
+      <div class="grade2"><label>Abre às<input type="time" id="c-ini" value="${h.inicio}"></label><label>Fecha às<input type="time" id="c-fim" value="${h.fim}"></label></div>
+      <button class="btn cla" id="c-hoje" style="margin-top:12px">${CFG.abertoHoje===hojeStr()?'✓ Liberado hoje (toque para desfazer)':'Liberar hoje (feriado ou folga extra)'}</button>
+    </div></div>
+  <div class="cartao"><h3>Segurança e regras</h3><div class="grade2">
+    <label>Limite de itens por compra<input id="c-lim" type="number" min="1" value="${CFG.limiteItens}"></label>
+    <label>Item acima de (R$) pede fiscal<input id="c-vf" inputmode="decimal" value="${(CFG.valorFiscal/100).toFixed(2).replace('.',',')}"></label>
+    <label>Senha do fiscal<input id="c-pinf" inputmode="numeric" value="${esc(CFG.pinFiscal)}"></label>
+    <label>Senha do gerente<input id="c-ping" inputmode="numeric" value="${esc(CFG.pinGerente)}"></label></div>
+    <label class="check"><input type="checkbox" id="c-cancf"${CFG.cancelaFiscal?' checked':''}> Tirar produto ou cancelar compra pede a senha do fiscal</label></div>
+  <div class="cartao"><h3>Etiqueta da balança</h3><div class="grade2">
+    <label>Dígitos do código do produto<select id="c-bcod"><option${CFG.balCod==4?' selected':''}>4</option><option${CFG.balCod==5?' selected':''}>5</option><option${CFG.balCod==6?' selected':''}>6</option></select></label>
+    <label>Dígitos do valor (em centavos)<select id="c-bval"><option${CFG.balVal==5?' selected':''}>5</option><option${CFG.balVal==6?' selected':''}>6</option></select></label></div>
+    <p class="ajuda-txt">Etiquetas que começam com 2. Padrão mais comum: 2 + código (5) + 0 + valor (5) + dígito. Teste passando uma etiqueta real.</p></div>
+  <div class="cartao"><h3>Outros</h3>
+    <label class="check"><input type="checkbox" id="c-imp"${CFG.impressaoAuto?' checked':''}> Imprimir o comprovante sozinho no fim da compra</label>
+    <label class="check"><input type="checkbox" id="c-demo"${CFG.demo?' checked':''}> Modo demonstração (pagamento aprova sozinho e aparecem produtos de teste)</label></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri grande" id="c-salvar">Salvar configurações</button><button class="btn cla" id="c-backup">Baixar cópia de segurança</button><label class="btn cla" style="margin:0">Restaurar cópia<input type="file" id="c-rest" accept=".json" class="oculto"></label></div>`;
+  $('#c-modo').onchange=e=>$('#c-folga').classList.toggle('oculto',e.target.value!=='folga');
+  $('#c-hoje').onclick=()=>{CFG.abertoHoje=CFG.abertoHoje===hojeStr()?'':hojeStr();salvaCfg();abaConfig();toast(CFG.abertoHoje?'Autoatendimento liberado hoje':'Liberação de hoje desfeita');};
+  $('#c-salvar').onclick=()=>{
+    const vf=precoDe($('#c-vf').value),lim=parseInt($('#c-lim').value,10);
+    const pinf=soDig($('#c-pinf').value),ping=soDig($('#c-ping').value);
+    if(pinf.length<4||ping.length<4)return toast('As senhas precisam ter pelo menos 4 números',true);
+    if(pinf===ping)return toast('A senha do fiscal e a do gerente precisam ser diferentes',true);
+    Object.assign(CFG,{mercado:$('#c-mercado').value.trim()||'Mercado',cnpj:$('#c-cnpj').value.trim(),chavePix:$('#c-chave').value.trim(),nomeRecebedor:$('#c-nomer').value.trim(),cidade:$('#c-cidade').value.trim(),
+      limiteItens:lim>0?lim:20,valorFiscal:vf>0?vf:15000,pinFiscal:pinf,pinGerente:ping,cancelaFiscal:$('#c-cancf').checked,
+      balCod:+$('#c-bcod').value,balVal:+$('#c-bval').value,impressaoAuto:$('#c-imp').checked,demo:$('#c-demo').checked});
+    CFG.horario={modo:$('#c-modo').value,dias:[...document.querySelectorAll('[data-dia]')].filter(x=>x.checked).map(x=>+x.dataset.dia),inicio:$('#c-ini').value||'07:00',fim:$('#c-fim').value||'22:00'};
+    salvaCfg();aplicaMarca();desenhaTeste();toast('Configurações salvas');abreAba('config');
+  };
+  $('#c-backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({CFG,PRODUTOS,VENDAS,OCORR})],{type:'application/json'}));a.download='caixa-livre-copia-'+hojeStr()+'.json';a.click();};
+  $('#c-rest').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.CFG||!Array.isArray(d.PRODUTOS))throw 0;if(!confirm('Substituir os dados deste aparelho pela cópia?'))return;CFG=Object.assign({},CFG_PADRAO,d.CFG);PRODUTOS=d.PRODUTOS;VENDAS=d.VENDAS||[];OCORR=d.OCORR||[];salvaCfg();salvaProd();salvaVendas();gravar(K.ocorr,OCORR);aplicaMarca();desenhaTeste();toast('Cópia restaurada');abreAba('config');}catch(_){toast('Arquivo inválido',true);}};r.readAsText(f);};
+}
+
+let eventoInstalar=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();eventoInstalar=e;});
+function abaInstalar(){
+  $('#aba-conteudo').innerHTML=`<div class="cartao"><h3>Como montar o totem</h3>
+  <ol style="line-height:1.7;margin:0;padding-left:22px"><li><b>Aparelho:</b> tablet Android de 10" ou computador com tela, preso num suporte.</li><li><b>Leitor de código de barras USB ou Bluetooth</b> (tipo “teclado”): é só conectar, o sistema já entende. Sem leitor, dá para usar a câmera.</li><li><b>Pagamento:</b> QR do Pix na tela + maquininha do próprio mercado ao lado.</li><li><b>Impressora térmica 80 mm</b> (opcional) para o comprovante.</li><li>Instale como aplicativo (botão abaixo) e deixe em tela cheia.</li></ol>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" id="i-inst">Instalar como aplicativo</button><button class="btn cla" id="i-tela">Tela cheia</button></div>
+  <p class="ajuda-txt">No Android, para travar o tablet só neste app: Configurações › Segurança › Fixar app.</p></div>
+  <div class="cartao"><h3>Importante</h3><p class="ajuda-txt" style="font-size:17px">Os produtos, as vendas e as configurações ficam guardados neste aparelho. Baixe uma cópia de segurança de vez em quando (aba Configurações). O comprovante desta versão não é documento fiscal: a emissão da NFC-e é a próxima etapa.</p></div>`;
+  $('#i-inst').onclick=async()=>{if(eventoInstalar){eventoInstalar.prompt();eventoInstalar=null;}else toast('No Chrome: menu ⋮ › Instalar aplicativo / Adicionar à tela inicial');};
+  $('#i-tela').onclick=()=>{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d);};
+}
+
+/* ---------- marca ---------- */
+function aplicaMarca(){$('#nome-mercado').textContent=CFG.mercado;document.title=CFG.mercado+' · Caixa Livre';}
+$('#versao-txt').textContent=`Caixa Livre · versão ${APP_VERSAO} · Keller IA · (14) 98832-4456`;
+
+/* ---------- atualização automática ---------- */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let versaoNova='';
+function talvezAtualizar(){if(versaoNova&&(telaAtual==='inicio'||telaAtual==='fechado')&&!document.querySelector('.fundo-modal')){const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(()=>setTimeout(go,300));else go();}}
+async function checaVersao(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_VERSAO){versaoNova=j.v;talvezAtualizar();}}catch(_){}}
+setInterval(checaVersao,30*60*1000);setInterval(talvezAtualizar,60000);setTimeout(checaVersao,8000);
+
+/* ---------- começar ---------- */
+aplicaMarca();desenhaTeste();desenhaCarrinho();telaInicial();
+</script>
+</body>
+</html>
