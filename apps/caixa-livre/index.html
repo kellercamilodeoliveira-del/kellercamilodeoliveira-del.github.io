@@ -306,7 +306,8 @@ table.tab td.num{text-align:right;white-space:nowrap}
    Arquivo único. Dados ficam neste aparelho (localStorage).
    A cada publicação: mudar APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor).
    ========================================================= */
-const APP_VERSAO='c1';
+const APP_VERSAO='c2';
+const MOTOR='https://motor-whatsapp-keller-ia.onrender.com';
 const K={cfg:'caixalivre.cfg.v1',prod:'caixalivre.produtos.v1',vendas:'caixalivre.vendas.v1',ocorr:'caixalivre.ocorrencias.v1'};
 
 const CFG_PADRAO={
@@ -316,7 +317,8 @@ const CFG_PADRAO={
   cancelaFiscal:false,pinGerente:'1234',pinFiscal:'0000',
   balCod:5,balVal:5,
   horario:{modo:'sempre',dias:[0,6],inicio:'07:00',fim:'22:00'},abertoHoje:'',
-  demo:true,impressaoAuto:false,seq:0
+  demo:true,impressaoAuto:false,seq:0,
+  mp:null // Pix automático: {loja,chave,conta,teste} (o token do Mercado Pago fica só no motor)
 };
 const DEMO_PRODUTOS=[
  ['7890000000017','Arroz tipo 1 5 kg',2690],['7890000000024','Feijão carioca 1 kg',849],['7890000000031','Açúcar cristal 5 kg',2190],
@@ -353,6 +355,19 @@ const hora=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2
 const dataHora=ts=>new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 function precoDe(t){t=String(t||'').trim().replace(/[R$\s]/g,'');if(!t)return NaN;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');const n=Number(t);return isFinite(n)?Math.round(n*100):NaN;}
 function toast(t,erro){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast'+(erro?' erro':'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),erro?4200:2600);}
+
+/* ---------- servidor do Pix automático (motor da Keller IA) ---------- */
+async function api(rota,corpo,ms=70000){
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(MOTOR+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo),signal:c.signal});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const e=new Error(j.erro||('Erro '+r.status));e.desconectar=!!j.desconectar;throw e;}
+    return j;}
+  catch(e){if(e.name==='AbortError')throw new Error('O servidor do Pix demorou para responder. Tente de novo.');if(e instanceof TypeError)throw new Error('Sem conexão com o servidor do Pix. Confira a internet do caixa.');throw e;}
+  finally{clearTimeout(t);}
+}
+function acordaMotor(){if(CFG.mp)fetch(MOTOR+'/caixa/saude',{cache:'no-store'}).catch(()=>{});}
+setInterval(()=>{if(caixaAberto())acordaMotor();},10*60*1000);
 
 /* ---------- sons ---------- */
 let AC=null;
@@ -415,6 +430,7 @@ function bipar(bruto){
     if(ult&&!ult.peso&&ult.ean===p.ean){ult.qtd++;ult.total=ult.qtd*ult.preco;ult.novo=true;if(exige)ult.pendente=true;}
     else CARRINHO.push({id:Date.now()+Math.random(),ean:p.ean,nome:p.nome,preco:p.preco,qtd:1,total:p.preco,pendente:exige,novo:true});
   }
+  if(CARRINHO.length===1&&(CARRINHO[0].qtd===1))acordaMotor();
   somOk();desenhaCarrinho();
   if(exige){
     const motivo=p.fiscal?'Este produto precisa de liberação do fiscal (por exemplo, bebida alcoólica).':'Produto de valor alto: o fiscal precisa liberar.';
@@ -538,7 +554,13 @@ function irPagamento(){
   mostra('pagamento');
 }
 function limpaPag(){clearTimeout(pagTimer);clearInterval(pagTimer);pagTimer=null;}
-$('#btn-voltar-compra').onclick=()=>{limpaPag();mostra('compra');};
+$('#btn-voltar-compra').onclick=async()=>{
+  limpaPag();
+  if(pixAtual){const id=pixAtual.id;pixAtual=null;$('#pag-area').innerHTML='<div class="espera"><span class="spin"></span><span>Cancelando o Pix…</span></div>';
+    const r=await api('/caixa/pix/cancelar',{loja:CFG.mp.loja,chave:CFG.mp.chave,id},20000).catch(()=>null);
+    if(r&&r.aprovado){concluir('pix','mercadopago',id);return;}}
+  mostra('compra');
+};
 
 /* Pix copia e cola (BR Code, padrão do Banco Central) */
 function tlv(id,v){v=String(v);return id+String(v.length).padStart(2,'0')+v;}
@@ -552,6 +574,7 @@ function qrSvg(txt){const q=qrcode(0,'M');q.addData(txt);q.make();return q.creat
 
 $('#opt-pix').onclick=()=>{
   pagForma='pix';limpaPag();ultimoMov=Date.now();$('#pag-opcoes').classList.add('oculto');
+  if(CFG.mp)return pixAutomatico();
   const total=totalCompra();const semChave=!CFG.chavePix;
   const txid='CL'+(CFG.seq+1)+Date.now().toString(36).toUpperCase();
   const codigo=brCode(semChave?'00000000000':CFG.chavePix,total,CFG.nomeRecebedor||CFG.mercado,CFG.cidade,txid);
@@ -567,6 +590,56 @@ $('#opt-cartao').onclick=()=>{
   $('#pag-area').innerHTML=`<div class="pix-box" style="flex-direction:column;text-align:center"><div class="maq">💳</div><h2 style="margin:0;font-size:30px">Use a maquininha ao lado</h2><p style="font-size:20px;color:var(--suave);margin:6px 0 0">Valor: <b>${reais(totalCompra())}</b> · insira ou aproxime o cartão</p><div style="margin-top:16px" id="cartao-status"></div></div>`;
   esperaConfirmacao('#cartao-status','cartao');
 };
+/* Pix automático: cobrança no Mercado Pago do mercado, fecha sozinho quando o dinheiro cai */
+let pixAtual=null;
+async function pixAutomatico(){
+  const total=totalCompra();
+  $('#pag-area').innerHTML=`<div class="pix-box"><div class="qr" id="mp-qr"><div class="espera"><span class="spin"></span></div></div>
+    <div><h2 style="margin:0;font-size:30px">Pague ${reais(total)} no Pix</h2><ol><li>Abra o app do seu banco</li><li>Escolha <b>Pix › Ler QR Code</b></li><li>Aponte para o código e confirme</li></ol>
+    <div class="copia oculto" id="mp-copia"><input id="pix-cc" readonly aria-label="Pix copia e cola"><button class="mini" id="pix-copiar">Copiar</button></div>
+    <div style="margin-top:16px" id="pix-status"><div class="espera"><span class="spin"></span><span>Gerando o Pix…</span></div></div></div></div>`;
+  const ref='CL'+((CFG.seq||0)+1)+'T'+Date.now().toString(36);
+  try{
+    const r=await api('/caixa/pix',{loja:CFG.mp.loja,chave:CFG.mp.chave,valor:total,ref,descricao:'Compra no '+CFG.mercado});
+    if(telaAtual!=='pagamento'||pagForma!=='pix'){api('/caixa/pix/cancelar',{loja:CFG.mp.loja,chave:CFG.mp.chave,id:r.id}).catch(()=>{});return;}
+    pixAtual={id:r.id,valor:total,inicio:Date.now()};
+    $('#mp-qr').innerHTML=qrSvg(r.qr);
+    $('#mp-copia').classList.remove('oculto');$('#pix-cc').value=r.qr;
+    $('#pix-copiar').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(r.qr).then(()=>toast('Código copiado'));};
+    $('#pix-status').innerHTML='<div class="espera"><span class="spin"></span><span>Aguardando o pagamento… a compra fecha sozinha quando o Pix cair.</span></div>';
+    consultaPix();
+  }catch(e){
+    if(e.desconectar){CFG.mp=null;salvaCfg();}
+    somErro();ocorrencia('ajuda','Pix automático com erro: '+e.message);
+    $('#pag-area').innerHTML=`<div class="cartao" style="max-width:700px"><h3>Não deu para gerar o Pix</h3><p class="ajuda-txt" style="font-size:18px">${esc(e.message)}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button class="btn pri" id="pix-denovo">Tentar de novo</button><button class="btn cla" id="pix-cartao">Pagar no cartão</button><button class="btn cla" id="pix-fiscal">Chamar fiscal</button></div></div>`;
+    $('#pix-denovo').onclick=()=>$('#opt-pix').onclick();$('#pix-cartao').onclick=()=>$('#opt-cartao').onclick();$('#pix-fiscal').onclick=()=>chamarFiscal('Problema no Pix');
+  }
+}
+function consultaPix(){
+  clearTimeout(pagTimer);
+  pagTimer=setTimeout(async()=>{
+    if(!pixAtual||telaAtual!=='pagamento')return;
+    const atual=pixAtual;
+    try{
+      const s=await api('/caixa/pix/status',{loja:CFG.mp.loja,chave:CFG.mp.chave,id:atual.id},20000);
+      if(pixAtual!==atual)return;
+      if(s.aprovado&&s.valor===atual.valor){pixAtual=null;concluir('pix','mercadopago',atual.id);return;}
+      if(['cancelled','rejected','refunded','charged_back'].includes(s.status)){pixAtual=null;pixExpirou();return;}
+    }catch(e){if(e.desconectar){CFG.mp=null;salvaCfg();}}
+    if(pixAtual!==atual)return;
+    if(Date.now()-atual.inicio>25*60*1000){pixAtual=null;api('/caixa/pix/cancelar',{loja:CFG.mp.loja,chave:CFG.mp.chave,id:atual.id}).then(r=>{if(r&&r.aprovado)concluir('pix','mercadopago',atual.id);}).catch(()=>{});pixExpirou();return;}
+    consultaPix();
+  },3000);
+}
+function pixExpirou(){
+  somErro();
+  $('#pag-area').innerHTML=`<div class="cartao" style="max-width:700px"><h3>Este Pix não vale mais</h3><p class="ajuda-txt" style="font-size:18px">O tempo para pagar acabou ou o Pix foi cancelado. Gere um novo para continuar.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button class="btn pri" id="pix-novo">Gerar novo Pix</button><button class="btn cla" id="pix-cartao2">Pagar no cartão</button></div></div>`;
+  $('#pix-novo').onclick=()=>$('#opt-pix').onclick();$('#pix-cartao2').onclick=()=>$('#opt-cartao').onclick();
+  clearTimeout(pixExpirou.t);pixExpirou.t=setTimeout(()=>{if(telaAtual==='pagamento'&&!pixAtual&&CARRINHO.length){ocorrencia('abandono','Compra abandonada no pagamento ('+reais(totalCompra())+')');CARRINHO=[];desenhaCarrinho();telaInicial();}},120000);
+}
+
 function esperaConfirmacao(sel,forma){
   const box=$(sel);
   if(CFG.demo){
@@ -577,9 +650,10 @@ function esperaConfirmacao(sel,forma){
     $('#b-conf').onclick=async()=>{if(await pedirPin('Confirmar pagamento','Confira no '+(forma==='pix'?'extrato do Pix':'visor da maquininha')+' que o valor de <b>'+reais(totalCompra())+'</b> entrou e digite a senha.'))concluir(forma,'fiscal');};
   }
 }
-function concluir(forma,conferido){
+function concluir(forma,conferido,mpId){
+  limpaPag();pixAtual=null;clearTimeout(pixExpirou.t);
   CFG.seq=(CFG.seq||0)+1;salvaCfg();
-  const v={id:CFG.seq,ts:Date.now(),itens:CARRINHO.map(i=>({ean:i.ean,nome:i.nome,qtd:i.qtd,peso:i.peso||0,preco:i.preco,total:i.total})),total:totalCompra(),forma,conferido};
+  const v={id:CFG.seq,ts:Date.now(),itens:CARRINHO.map(i=>({ean:i.ean,nome:i.nome,qtd:i.qtd,peso:i.peso||0,preco:i.preco,total:i.total})),total:totalCompra(),forma,conferido,mpId:mpId||''};
   VENDAS.push(v);salvaVendas();somOk();setTimeout(somOk,140);
   montaCupom(v);CARRINHO=[];desenhaCarrinho();
   mostra('fim');if(CFG.impressaoAuto)setTimeout(()=>window.print(),400);
@@ -662,7 +736,8 @@ function abaResumo(){
   <tr><td>Códigos sem cadastro</td><td class="num">${cont('nao_cadastrado')}</td></tr>
   <tr><td>Compras abandonadas</td><td class="num">${cont('abandono')}</td></tr></table>
   <p class="ajuda-txt">Muitos cancelamentos ou códigos sem cadastro? Veja a aba Ocorrências.</p></div>
-  ${CFG.demo?'<div class="cartao" style="background:var(--amarelo)"><b>Modo demonstração ligado.</b> O pagamento é aprovado sozinho e aparecem produtos de teste. Para usar de verdade, desligue em Configurações e cadastre a chave Pix.</div>':''}`;
+  <div class="cartao"><b>Pix:</b> ${CFG.mp?'automático pelo Mercado Pago ('+esc(CFG.mp.conta||'')+') · fecha sozinho':'manual · o fiscal confirma (conecte o Pix automático em Configurações)'}</div>
+  ${CFG.demo?'<div class="cartao" style="background:var(--amarelo)"><b>Modo demonstração ligado.</b> Aparecem produtos de teste'+(CFG.mp?' e o cartão aprova sozinho (o Pix é de verdade, pelo Mercado Pago).':' e o pagamento aprova sozinho.')+' Para usar de verdade, desligue em Configurações.</div>':''}`;
 }
 
 function abaProdutos(){
@@ -724,7 +799,7 @@ function baixar(nome,txt){const a=document.createElement('a');a.href=URL.createO
 function abaVendas(){
   $('#aba-conteudo').innerHTML=`<div class="cartao"><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label style="margin:0;flex:1;min-width:200px">Dia<input type="date" id="v-dia" value="${hojeStr()}"></label><button class="btn cla" id="v-exp">Exportar vendas do dia</button><button class="btn cla" id="v-exp-tudo">Exportar todas</button></div><div id="v-lista" style="margin-top:14px"></div></div>`;
   const lista=()=>{const v=doDia(VENDAS,$('#v-dia').value).slice().reverse();const tot=v.reduce((s,x)=>s+x.total,0);
-    $('#v-lista').innerHTML=v.length?`<p><b>${v.length} compra(s) · ${reais(tot)}</b></p><table class="tab"><tr><th>Nº</th><th>Hora</th><th>Itens</th><th>Pagamento</th><th class="num">Total</th></tr>`+v.map(x=>`<tr><td>${x.id}</td><td>${hora(x.ts)}</td><td>${x.itens.map(i=>esc((i.peso?i.peso.toLocaleString('pt-BR')+'kg ':i.qtd+'x ')+i.nome)).join('<br>')}</td><td>${x.forma==='pix'?'Pix':'Cartão'}${x.conferido==='demonstração'?'<br><small>(demonstração)</small>':''}</td><td class="num">${reais(x.total)}</td></tr>`).join('')+'</table>':'<p class="ajuda-txt">Nenhuma venda neste dia.</p>';};
+    $('#v-lista').innerHTML=v.length?`<p><b>${v.length} compra(s) · ${reais(tot)}</b></p><table class="tab"><tr><th>Nº</th><th>Hora</th><th>Itens</th><th>Pagamento</th><th class="num">Total</th></tr>`+v.map(x=>`<tr><td>${x.id}</td><td>${hora(x.ts)}</td><td>${x.itens.map(i=>esc((i.peso?i.peso.toLocaleString('pt-BR')+'kg ':i.qtd+'x ')+i.nome)).join('<br>')}</td><td>${x.forma==='pix'?'Pix':'Cartão'}${x.conferido==='demonstração'?'<br><small>(demonstração)</small>':x.conferido==='mercadopago'?'<br><small>automático</small>':''}</td><td class="num">${reais(x.total)}</td></tr>`).join('')+'</table>':'<p class="ajuda-txt">Nenhuma venda neste dia.</p>';};
   lista();$('#v-dia').onchange=lista;
   const csv=arr=>'numero;data;hora;pagamento;total;itens\n'+arr.map(x=>[x.id,new Date(x.ts).toLocaleDateString('pt-BR'),hora(x.ts),x.forma,(x.total/100).toFixed(2).replace('.',','),x.itens.map(i=>(i.peso?i.peso+'kg ':i.qtd+'x ')+i.nome).join(' | ')].join(';')).join('\n');
   $('#v-exp').onclick=()=>baixar('vendas-'+$('#v-dia').value+'.csv',csv(doDia(VENDAS,$('#v-dia').value)));
@@ -743,11 +818,18 @@ function abaConfig(){
   <div class="cartao"><h3>Mercado</h3><div class="grade2">
     <label>Nome do mercado<input id="c-mercado" value="${esc(CFG.mercado)}"></label>
     <label>CNPJ (aparece no comprovante)<input id="c-cnpj" value="${esc(CFG.cnpj)}"></label></div></div>
-  <div class="cartao"><h3>Pix</h3><div class="grade2">
+  <div class="cartao"><h3>Pix automático (Mercado Pago)</h3>
+    ${CFG.mp?`<p style="margin:0 0 12px">✅ Conectado à conta Mercado Pago <b>${esc(CFG.mp.conta||'')}</b>${CFG.mp.teste?' <b>(conta de TESTE)</b>':''}. Cada compra gera um Pix próprio e o caixa fecha sozinho quando o dinheiro cai, sem fiscal.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn cla" id="mp-testar">Testar conexão</button><button class="btn verm" id="mp-desc">Desconectar</button></div>`
+    :`<p class="ajuda-txt" style="font-size:17px">Com a conta Mercado Pago do mercado, cada compra gera um Pix próprio e o caixa fecha sozinho quando o pagamento cai, sem precisar do fiscal. O dinheiro vai direto para a conta do mercado.</p>
+      <label>Access Token de produção<input id="mp-token" placeholder="APP_USR-..." autocomplete="off" spellcheck="false"><small>No Mercado Pago: mercadopago.com.br/developers › Suas integrações › Criar aplicação › Credenciais de produção › copie o “Access Token”. A conta precisa ter chave Pix cadastrada.</small></label>
+      <button class="btn pri" id="mp-con" style="margin-top:12px">Conectar Pix automático</button>`}
+  </div>
+  <div class="cartao"><h3>Pix manual (sem Mercado Pago)</h3><div class="grade2">
     <label>Chave Pix do mercado<input id="c-chave" value="${esc(CFG.chavePix)}" placeholder="CNPJ, e-mail, celular ou chave aleatória"><small>Celular no formato +5514999999999. CNPJ só os números.</small></label>
     <label>Nome do recebedor<input id="c-nomer" value="${esc(CFG.nomeRecebedor)}"><small>Como está no banco (até 25 letras).</small></label>
     <label>Cidade<input id="c-cidade" value="${esc(CFG.cidade)}"></label></div>
-    <p class="ajuda-txt">O cliente paga direto na conta do mercado. Nesta versão, o fiscal confirma o Pix recebido no extrato; a confirmação automática pelo banco é a próxima etapa.</p></div>
+    <p class="ajuda-txt">Usado só quando o Pix automático não está conectado: o cliente paga na chave do mercado e o fiscal confere o extrato e confirma com a senha.</p></div>
   <div class="cartao"><h3>Quando o autoatendimento funciona</h3>
     <label>Funcionamento<select id="c-modo"><option value="sempre"${h.modo==='sempre'?' selected':''}>Sempre ligado</option><option value="folga"${h.modo==='folga'?' selected':''}>Só nos dias e horários escolhidos (folgas)</option></select></label>
     <div id="c-folga" class="${h.modo==='folga'?'':'oculto'}">
@@ -769,6 +851,17 @@ function abaConfig(){
     <label class="check"><input type="checkbox" id="c-imp"${CFG.impressaoAuto?' checked':''}> Imprimir o comprovante sozinho no fim da compra</label>
     <label class="check"><input type="checkbox" id="c-demo"${CFG.demo?' checked':''}> Modo demonstração (pagamento aprova sozinho e aparecem produtos de teste)</label></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri grande" id="c-salvar">Salvar configurações</button><button class="btn cla" id="c-backup">Baixar cópia de segurança</button><label class="btn cla" style="margin:0">Restaurar cópia<input type="file" id="c-rest" accept=".json" class="oculto"></label></div>`;
+  const mc=$('#mp-con');if(mc)mc.onclick=async()=>{
+    const token=$('#mp-token').value.trim();if(!token)return toast('Cole o Access Token do Mercado Pago',true);
+    mc.disabled=true;mc.textContent='Conectando… (pode levar até 1 minuto)';
+    try{const r=await api('/caixa/conectar',{token,nome:CFG.mercado});CFG.mp={loja:r.loja,chave:r.chave,conta:r.conta,teste:r.teste};salvaCfg();toast('Pix automático conectado');abaConfig();}
+    catch(e){toast(e.message,true);mc.disabled=false;mc.textContent='Conectar Pix automático';}
+  };
+  const md=$('#mp-desc');if(md)md.onclick=async()=>{if(!confirm('Desconectar o Pix automático? O caixa volta a usar o Pix manual.'))return;await api('/caixa/desconectar',{loja:CFG.mp.loja,chave:CFG.mp.chave},20000).catch(()=>{});CFG.mp=null;salvaCfg();toast('Pix automático desconectado');abaConfig();};
+  const mt=$('#mp-testar');if(mt)mt.onclick=async()=>{mt.disabled=true;mt.textContent='Testando…';
+    try{const r=await api('/caixa/pix',{loja:CFG.mp.loja,chave:CFG.mp.chave,valor:100,ref:'TESTE',descricao:'Teste de conexao'});await api('/caixa/pix/cancelar',{loja:CFG.mp.loja,chave:CFG.mp.chave,id:r.id}).catch(()=>{});toast('Tudo certo: o Mercado Pago gerou um Pix de teste (já cancelado).');}
+    catch(e){toast(e.message,true);if(e.desconectar){CFG.mp=null;salvaCfg();abaConfig();return;}}
+    mt.disabled=false;mt.textContent='Testar conexão';};
   $('#c-modo').onchange=e=>$('#c-folga').classList.toggle('oculto',e.target.value!=='folga');
   $('#c-hoje').onclick=()=>{CFG.abertoHoje=CFG.abertoHoje===hojeStr()?'':hojeStr();salvaCfg();abaConfig();toast(CFG.abertoHoje?'Autoatendimento liberado hoje':'Liberação de hoje desfeita');};
   $('#c-salvar').onclick=()=>{
