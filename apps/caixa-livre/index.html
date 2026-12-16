@@ -171,6 +171,12 @@ table.tab{width:100%;border-collapse:collapse;font-size:16px}
 table.tab th{text-align:left;background:#eef2ec;padding:10px;font-size:15px}
 table.tab td{padding:10px;border-bottom:1px solid #edf0ec;vertical-align:top}
 table.tab td.num{text-align:right;white-space:nowrap}
+.rank-barra{height:8px;border-radius:6px;background:var(--pri2);margin-top:5px;min-width:3px}
+.rank-pos{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#eef2ec;align-items:center;justify-content:center;font-weight:800;margin-right:8px;flex:0 0 30px}
+.rank-pos.ouro{background:#f2a33a;color:#1b1205}
+.seg{display:inline-flex;background:#eef2ec;border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{padding:9px 14px;border-radius:9px;font-weight:700;font-size:16px;background:transparent}
+.seg button.on{background:#fff;box-shadow:0 1px 4px #0002}
 .mini{padding:8px 12px;font-size:15px;border-radius:10px;font-weight:700;background:#eef2ec}
 .mini.verm{background:#fbe4e1;color:var(--vermelho)}
 .grade2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
@@ -307,7 +313,7 @@ table.tab td.num{text-align:right;white-space:nowrap}
       <button class="btn pri" id="btn-sair-gerente">Voltar ao caixa</button>
     </div>
     <div class="abas" id="abas">
-      <button data-aba="resumo" class="on">Resumo do dia</button>
+      <button data-aba="resumo" class="on">Resumo e mais vendidos</button>
       <button data-aba="produtos">Produtos</button>
       <button data-aba="vendas">Vendas</button>
       <button data-aba="ocorr">Ocorrências</button>
@@ -328,7 +334,7 @@ table.tab td.num{text-align:right;white-space:nowrap}
    Arquivo único. Dados ficam neste aparelho (localStorage).
    A cada publicação: mudar APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor).
    ========================================================= */
-const APP_VERSAO='c3';
+const APP_VERSAO='c4';
 const MOTOR='https://motor-whatsapp-keller-ia.onrender.com';
 const K={cfg:'caixalivre.cfg.v1',prod:'caixalivre.produtos.v1',vendas:'caixalivre.vendas.v1',ocorr:'caixalivre.ocorrencias.v1'};
 
@@ -342,6 +348,7 @@ const CFG_PADRAO={
   demo:true,impressaoAuto:false,seq:0,
   zap:true,qrCupom:true,papel:80, // comprovante: WhatsApp do cliente, QR Code na tela, largura da bobina (mm)
   reg:null, // registro deste caixa no motor: {loja,chave}
+  relZap:'',relHora:'21:00',relDias:[], // relatório diário no WhatsApp do dono (relDias: dias já enviados)
   mp:null // Pix automático: {conta,teste} (o token do Mercado Pago fica só no motor)
 };
 const DEMO_PRODUTOS=[
@@ -826,6 +833,74 @@ function abreAba(a){
   ({resumo:abaResumo,produtos:abaProdutos,vendas:abaVendas,ocorr:abaOcorr,config:abaConfig,instalar:abaInstalar})[a]();
 }
 const doDia=(arr,d)=>arr.filter(x=>new Date(x.ts).toLocaleDateString('sv-SE')===(d||hojeStr()));
+const diaStr=(offset)=>{const d=new Date();d.setDate(d.getDate()+offset);return d.toLocaleDateString('sv-SE');};
+// Vendas dos últimos N dias (1 = só hoje)
+function doPeriodo(arr,dias){const ini=new Date();ini.setHours(0,0,0,0);ini.setDate(ini.getDate()-(dias-1));return arr.filter(x=>x.ts>=ini.getTime());}
+// Quais produtos mais saem: soma quantidade (un ou kg) e valor
+function ranking(vendas){
+  const m=new Map();
+  for(const v of vendas)for(const i of v.itens){
+    const kg=!!i.peso,nome=kg?semKg(i.nome):i.nome,k=kg?'kg|'+nome:'un|'+(i.ean||nome);
+    const a=m.get(k)||{nome,u:kg?'kg':'un',q:0,t:0,compras:0,cod:kg?'':i.ean};
+    a.q+=kg?i.peso:i.qtd;a.t+=i.total;a.compras++;a.nome=nome;m.set(k,a);}
+  return [...m.values()];
+}
+const qtdTxt=r=>r.u==='kg'?r.q.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})+' kg':Math.round(r.q)+' un';
+let rankDias=1,rankOrdem='q';
+function desenhaRanking(){
+  const box=$('#rank');if(!box)return;
+  const vendas=doPeriodo(VENDAS,rankDias),lista=ranking(vendas);
+  const totalGeral=lista.reduce((s,r)=>s+r.t,0)||1;
+  // quantidade: un e kg não se somam, então ordena pelo número de compras em que o produto apareceu e depois pela quantidade
+  lista.sort(rankOrdem==='t'?(a,b)=>b.t-a.t:(a,b)=>(b.compras-a.compras)||(b.q-a.q)||(b.t-a.t));
+  const top=lista.slice(0,15),max=Math.max(...top.map(r=>rankOrdem==='t'?r.t:r.compras),1);
+  box.innerHTML=!top.length?'<p class="ajuda-txt">Nenhuma venda neste período.</p>':
+    `<table class="tab"><tr><th>Produto</th><th class="num">Quantidade</th><th class="num">Vendido</th><th class="num">% do total</th></tr>`+
+    top.map((r,k)=>`<tr><td><div style="display:flex;align-items:center"><span class="rank-pos${k<3?' ouro':''}">${k+1}</span><div style="flex:1"><b>${esc(r.nome)}</b><div class="ajuda-txt" style="margin:0;font-size:14px">em ${r.compras} compra(s)</div><div class="rank-barra" style="width:${Math.round((rankOrdem==='t'?r.t:r.compras)/max*100)}%"></div></div></div></td><td class="num">${qtdTxt(r)}</td><td class="num">${reais(r.t)}</td><td class="num">${(r.t/totalGeral*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}%</td></tr>`).join('')+'</table>'+
+    (lista.length>15?`<p class="ajuda-txt">Mostrando os 15 primeiros de ${lista.length} produtos vendidos. “Exportar ranking” traz a lista completa.</p>`:'');
+  document.querySelectorAll('[data-rdias]').forEach(b=>b.classList.toggle('on',+b.dataset.rdias===rankDias));
+  document.querySelectorAll('[data-rordem]').forEach(b=>b.classList.toggle('on',b.dataset.rordem===rankOrdem));
+}
+function cartaoRanking(){return `<div class="cartao"><h3>🏆 Produtos que mais saem</h3>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div class="seg"><button data-rdias="1">Hoje</button><button data-rdias="7">7 dias</button><button data-rdias="30">30 dias</button></div>
+  <div class="seg"><button data-rordem="q">Mais vendidos</button><button data-rordem="t">Mais faturam</button></div>
+  <button class="btn cla" id="rank-exp" style="padding:10px 16px;font-size:16px">Exportar ranking</button></div><div id="rank"></div></div>`;}
+function ligaRanking(){
+  document.querySelectorAll('[data-rdias]').forEach(b=>b.onclick=()=>{rankDias=+b.dataset.rdias;desenhaRanking();});
+  document.querySelectorAll('[data-rordem]').forEach(b=>b.onclick=()=>{rankOrdem=b.dataset.rordem;desenhaRanking();});
+  $('#rank-exp').onclick=()=>{const l=ranking(doPeriodo(VENDAS,rankDias)).sort((a,b)=>(b.compras-a.compras)||(b.t-a.t));if(!l.length)return toast('Nenhuma venda neste período',true);
+    baixar(`mais-vendidos-${rankDias===1?hojeStr():rankDias+'-dias'}.csv`,'posicao;codigo;produto;quantidade;unidade;compras;valor\n'+l.map((r,k)=>[k+1,r.cod||'',r.nome,r.q.toFixed(r.u==='kg'?3:0).replace('.',','),r.u.toUpperCase(),r.compras,(r.t/100).toFixed(2).replace('.',',')].join(';')).join('\n'));};
+  desenhaRanking();
+}
+
+/* ---------- relatório diário no WhatsApp do dono ---------- */
+function montaRelatorio(dia){
+  const v=doDia(VENDAS,dia),o=doDia(OCORR,dia);const total=v.reduce((s,x)=>s+x.total,0),pix=v.filter(x=>x.forma==='pix').reduce((s,x)=>s+x.total,0);
+  const top=ranking(v).sort((a,b)=>(b.compras-a.compras)||(b.q-a.q)||(b.t-a.t)).slice(0,10).map(r=>({n:r.nome,q:r.u==='kg'?Math.round(r.q*1000)/1000:Math.round(r.q),u:r.u,t:r.t}));
+  const c=t=>o.filter(x=>x.tipo===t).length;
+  return {dia,total,compras:v.length,pix,cartao:total-pix,itens:top,ocorr:{tirados:c('cancelamento'),semCadastro:c('nao_cadastrado'),fiscal:c('ajuda'),abandono:c('abandono')}};
+}
+async function mandaRelatorio(dia){
+  if(!CFG.relZap)throw new Error('Coloque o WhatsApp do dono em Configurações.');
+  await garanteRegistro();
+  await api('/caixa/relatorio',{...cred(),telefone:CFG.relZap,relatorio:montaRelatorio(dia)},75000);
+  CFG.relDias=[...new Set([...(CFG.relDias||[]),dia])].slice(-15);salvaCfg();
+}
+let relOcupado=false;
+async function relatorioAutomatico(){
+  if(relOcupado||!CFG.relZap||CFG.demo)return;
+  const ja=d=>(CFG.relDias||[]).includes(d);
+  const agora=new Date(),hm=agora.toTimeString().slice(0,5);
+  const pend=[];
+  const ontem=diaStr(-1),hoje=hojeStr();
+  if(!ja(ontem)&&doDia(VENDAS,ontem).length)pend.push(ontem); // computador estava desligado na hora: manda o de ontem quando ligar
+  if(hm>=(CFG.relHora||'21:00')&&!ja(hoje)&&doDia(VENDAS,hoje).length)pend.push(hoje);
+  if(!pend.length)return;
+  relOcupado=true;
+  try{for(const d of pend){try{await mandaRelatorio(d);}catch(e){if(/Limite|inválid|não tem WhatsApp/i.test(e.message)){CFG.relDias=[...new Set([...(CFG.relDias||[]),d])].slice(-15);salvaCfg();ocorrencia('relatorio','Relatório de '+d+' não foi: '+e.message);}else break;}}}
+  finally{relOcupado=false;}
+}
+setInterval(relatorioAutomatico,10*60*1000);setTimeout(relatorioAutomatico,20000);
 
 function abaResumo(){
   const v=doDia(VENDAS),o=doDia(OCORR);const tot=v.reduce((s,x)=>s+x.total,0);
@@ -833,7 +908,8 @@ function abaResumo(){
   const cont=t=>o.filter(x=>x.tipo===t).length;
   $('#aba-conteudo').innerHTML=`
   <div class="kpis"><div class="kpi"><span>Vendido hoje</span><b>${reais(tot)}</b></div><div class="kpi"><span>Compras</span><b>${v.length}</b></div><div class="kpi"><span>Ticket médio</span><b>${reais(v.length?Math.round(tot/v.length):0)}</b></div><div class="kpi"><span>Pix · Cartão</span><b style="font-size:20px">${reais(pix)}<br>${reais(cart)}</b></div></div>
-  <div class="cartao" style="margin-top:14px"><h3>Atenção do dia</h3>
+  <div style="margin-top:14px">${cartaoRanking()}</div>
+  <div class="cartao"><h3>Atenção do dia</h3>
   <table class="tab"><tr><th>O que aconteceu</th><th class="num">Vezes</th></tr>
   <tr><td>Chamadas do fiscal</td><td class="num">${cont('ajuda')}</td></tr>
   <tr><td>Produtos tirados ou compras canceladas</td><td class="num">${cont('cancelamento')}</td></tr>
@@ -844,6 +920,7 @@ function abaResumo(){
   <div class="cartao"><b>Comprovante:</b> ${[CFG.zap?'WhatsApp':'',CFG.qrCupom?'QR Code no celular':'','papel '+(+CFG.papel===58?'58':'80')+' mm'].filter(Boolean).join(' · ')} · ${v.filter(x=>x.zap).length} enviado(s) no WhatsApp hoje</div>
   <div class="cartao"><b>Pix:</b> ${CFG.mp?'automático pelo Mercado Pago ('+esc(CFG.mp.conta||'')+') · fecha sozinho':'manual · o fiscal confirma (conecte o Pix automático em Configurações)'}</div>
   ${CFG.demo?'<div class="cartao" style="background:var(--amarelo)"><b>Modo demonstração ligado.</b> Aparecem produtos de teste'+(CFG.mp?' e o cartão aprova sozinho (o Pix é de verdade, pelo Mercado Pago).':' e o pagamento aprova sozinho.')+' Para usar de verdade, desligue em Configurações.</div>':''}`;
+  ligaRanking();
 }
 
 function abaProdutos(){
@@ -973,7 +1050,7 @@ function abaVendas(){
 }
 
 function abaOcorr(){
-  const nomes={ajuda:'Chamada do fiscal',cancelamento:'Cancelamento',liberacao:'Liberação',nao_cadastrado:'Sem cadastro',abandono:'Abandono'};
+  const nomes={ajuda:'Chamada do fiscal',cancelamento:'Cancelamento',liberacao:'Liberação',nao_cadastrado:'Sem cadastro',abandono:'Abandono',relatorio:'Relatório do dono'};
   const o=OCORR.slice().reverse().slice(0,300);
   $('#aba-conteudo').innerHTML=`<div class="cartao"><h3>Últimas ocorrências</h3>${o.length?`<table class="tab"><tr><th>Quando</th><th>Tipo</th><th>Detalhe</th></tr>`+o.map(x=>`<tr><td>${dataHora(x.ts)}</td><td>${nomes[x.tipo]||x.tipo}</td><td>${esc(x.texto)}</td></tr>`).join('')+'</table>':'<p class="ajuda-txt">Nenhuma ocorrência ainda.</p>'}</div>`;
 }
@@ -1013,6 +1090,12 @@ function abaConfig(){
     <label>Dígitos do código do produto<select id="c-bcod"><option${CFG.balCod==4?' selected':''}>4</option><option${CFG.balCod==5?' selected':''}>5</option><option${CFG.balCod==6?' selected':''}>6</option></select></label>
     <label>Dígitos do valor (em centavos)<select id="c-bval"><option${CFG.balVal==5?' selected':''}>5</option><option${CFG.balVal==6?' selected':''}>6</option></select></label></div>
     <p class="ajuda-txt">Etiquetas que começam com 2. Padrão mais comum: 2 + código (5) + 0 + valor (5) + dígito. Teste passando uma etiqueta real.</p></div>
+  <div class="cartao"><h3>Relatório diário no WhatsApp do dono</h3>
+    <p class="ajuda-txt" style="font-size:17px">Todo dia, no horário escolhido, chega no WhatsApp do dono: quanto vendeu, quantas compras, Pix e cartão, os 10 produtos que mais saíram e o que precisa de atenção. Se o computador estiver desligado na hora, o relatório vai quando ele ligar.</p>
+    <div class="grade2"><label>WhatsApp do dono (com DDD)<input id="c-relzap" inputmode="numeric" value="${esc(CFG.relZap?mascaraCel(CFG.relZap):'')}" placeholder="(14) 99999-9999"></label>
+    <label>Horário do relatório<input type="time" id="c-relhora" value="${esc(CFG.relHora||'21:00')}"></label></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn cla" id="c-relagora">Mandar o relatório de hoje agora</button></div>
+    ${CFG.demo?'<p class="ajuda-txt">No modo demonstração o relatório só vai pelo botão (o automático fica parado).</p>':''}</div>
   <div class="cartao"><h3>Comprovante</h3>
     <label class="check"><input type="checkbox" id="c-zap"${CFG.zap?' checked':''}> Oferecer o comprovante no WhatsApp do cliente (ele digita o número, que não fica guardado)</label>
     <label class="check"><input type="checkbox" id="c-qr"${CFG.qrCupom?' checked':''}> Mostrar QR Code para o cliente levar o comprovante no celular (funciona mesmo sem WhatsApp)</label>
@@ -1034,6 +1117,13 @@ function abaConfig(){
     catch(e){toast(e.message,true);if(e.desconectar){perdeuRegistro();abaConfig();return;}}
     mt.disabled=false;mt.textContent='Testar conexão';};
   $('#c-modo').onchange=e=>$('#c-folga').classList.toggle('oculto',e.target.value!=='folga');
+  $('#c-relagora').onclick=async e=>{const b=e.target;const rz=soDig($('#c-relzap').value);
+    if(!/^[1-9]{2}9?\d{8}$/.test(rz))return toast('Coloque o WhatsApp do dono (DDD + número) e salve',true);
+    if(rz!==CFG.relZap){CFG.relZap=rz;salvaCfg();}
+    if(!doDia(VENDAS).length)return toast('Ainda não tem venda hoje para mandar',true);
+    b.disabled=true;b.textContent='Mandando… (pode levar 1 minuto)';
+    try{await mandaRelatorio(hojeStr());toast('Relatório enviado para o WhatsApp do dono');}catch(err){toast(err.message,true);}
+    b.disabled=false;b.textContent='Mandar o relatório de hoje agora';};
   $('#c-tst-imp').onclick=()=>{CFG.papel=+$('#c-papel').value||80;montaCupom({id:0,ts:Date.now(),forma:'pix',total:1299,itens:[{nome:'Teste de impressão',qtd:1,peso:0,preco:1299,total:1299}]});imprimir();};
   $('#c-tst-zap').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Verificando… (pode levar 1 minuto)';
     try{const r=await fetch(MOTOR+'/caixa/whatsapp',{cache:'no-store'}).then(r=>r.json());toast(r.ligado?'WhatsApp ligado: o comprovante sai na hora':'O WhatsApp do motor está desligado agora. O cliente ainda pode imprimir ou usar o QR Code.',!r.ligado);}
@@ -1043,12 +1133,13 @@ function abaConfig(){
   $('#c-salvar').onclick=()=>{
     const vf=precoDe($('#c-vf').value),lim=parseInt($('#c-lim').value,10);
     const pinf=soDig($('#c-pinf').value),ping=soDig($('#c-ping').value);
+    const rz=soDig($('#c-relzap').value);if(rz&&!/^[1-9]{2}9?\d{8}$/.test(rz))return toast('WhatsApp do dono: coloque DDD + número',true);
     if(pinf.length<4||ping.length<4)return toast('As senhas precisam ter pelo menos 4 números',true);
     if(pinf===ping)return toast('A senha do fiscal e a do gerente precisam ser diferentes',true);
     Object.assign(CFG,{mercado:$('#c-mercado').value.trim()||'Mercado',cnpj:$('#c-cnpj').value.trim(),chavePix:$('#c-chave').value.trim(),nomeRecebedor:$('#c-nomer').value.trim(),cidade:$('#c-cidade').value.trim(),
       limiteItens:lim>0?lim:20,valorFiscal:vf>0?vf:15000,pinFiscal:pinf,pinGerente:ping,cancelaFiscal:$('#c-cancf').checked,
       balCod:+$('#c-bcod').value,balVal:+$('#c-bval').value,impressaoAuto:$('#c-imp').checked,demo:$('#c-demo').checked,
-      zap:$('#c-zap').checked,qrCupom:$('#c-qr').checked,papel:+$('#c-papel').value||80});
+      zap:$('#c-zap').checked,qrCupom:$('#c-qr').checked,papel:+$('#c-papel').value||80,relZap:soDig($('#c-relzap').value).slice(-11),relHora:$('#c-relhora').value||'21:00'});
     CFG.horario={modo:$('#c-modo').value,dias:[...document.querySelectorAll('[data-dia]')].filter(x=>x.checked).map(x=>+x.dataset.dia),inicio:$('#c-ini').value||'07:00',fim:$('#c-fim').value||'22:00'};
     salvaCfg();aplicaMarca();desenhaTeste();toast('Configurações salvas');abreAba('config');
     if(CFG.reg)api('/caixa/registrar',{nome:CFG.mercado,...cred()},20000).catch(()=>{}); // nome novo também no WhatsApp
