@@ -205,6 +205,7 @@ textarea.ruled:focus{background-color:#f5f8ff}
 .ctab{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}
 .ctab th{background:#161616;color:#f6c418;text-align:left;padding:6px;font-size:11.5px}
 .ctab td{border-bottom:1px solid #bbb;padding:6px;vertical-align:top;white-space:pre-line}
+.ctab{table-layout:fixed}.ctab td.cos{white-space:normal;font-size:11px}.ctab td.cos b{display:block;font-size:12.5px}.ctab td.cos span{display:block;color:#333}.ctab td.ctot{white-space:nowrap;font-weight:800;text-align:right}.ctab th:last-child{text-align:right}.ctab td.cdesc{font-size:11.5px}.ctab td{overflow-wrap:break-word}.ctab td.cdesc{white-space:normal}.ctab .ci{display:flex;gap:6px;justify-content:space-between;padding:1px 0;line-height:1.3}.ctab .ci span{flex:1;padding-left:9px;text-indent:-9px}.ctab .ci b{white-space:nowrap;font-weight:600}.ctab .csub{text-align:right;font-weight:800;margin-top:3px;border-top:1px solid #999;padding-top:2px}.ctab .ci span::before{content:'• '}.ctab td.cdesc .ci+.ci{border-top:1px dotted #ddd}
 .ctit{font-size:18px;font-weight:800;margin:4px 0 2px}
 /* impressão (A4 igual ao talão) */
 .paper{width:760px;background:#fff;color:#151515;font-family:Arial,Helvetica,sans-serif;padding:30px 36px 34px;font-size:13px;line-height:1.3}
@@ -973,6 +974,11 @@ function vCurriculo(){
     <div class="tlf">${totalFicha(f)?`<b style="color:#161616">R$ ${brl(totalFicha(f))}</b> · `:''}OS Nº ${esc(pad6(f.num))}${kmDe(f)?' · '+kmTxt(kmDe(f))+' km':''}${f.motorista?' · motorista '+esc(f.motorista):''}</div>
     ${ab?'':`<button class="ab" style="margin-top:8px" data-act="reabrirC" data-id="${f.id}">🔓 Reabrir esta ordem</button>`}</div>`;}).join('')}</div>`:'<div class="empty">Este caminhão ainda não tem ordem de serviço.</div>'}`;
 }
+// Itens da ficha para o currículo impresso: um item por linha (mão de obra e peças), pagamento em vermelho.
+function itensPrint(f,k){const a=itensDe(f,k).filter(x=>String(k==='pecas'?descPeca(x):x.d||'').trim()||money(x.v));const m=marcaPag(a),t=somaItens(a);
+  if(!a.length)return '';
+  return a.map((x,i)=>`<div class="ci${m[i]?' tlpag':''}"><span>${esc((k==='pecas'?descPeca(x):x.d).trim())}</span>${money(x.v)?`<b>R$ ${brl(money(x.v))}</b>`:''}</div>`).join('')
+    +(t?`<div class="csub">${k==='pecas'?'Total peças':'Total mão de obra'}: R$ ${brl(t)}</div>`:'');}
 function curriculoPrintHTML(p){
   const C=db.config,{c,v}=caminhaoInfo(p),l=fichasDoCaminhao(p).slice().reverse();
   const kmDe=f=>((f.veiculos||[]).find(x=>x.placa===p)||{}).km||0;
@@ -982,8 +988,8 @@ function curriculoPrintHTML(p){
     <div class="pnum"><span style="font-weight:700;font-size:14px">${C.fone?'Fone: '+esc(C.fone):''}</span><span style="font-size:15px;font-weight:700">Currículo do Veículo</span><span>${dt(hoje())}</span></div></div>
     <div class="prow"><label>Placa:</label><span class="v w2">${esc(p)}</span><label>Modelo:</label><span class="v grow">${esc(v.modelo||'')}</span><label>Chassi:</label><span class="v w2">${esc(v.chassi||'')}</span></div>
     <div class="prow"><label>Cliente:</label><span class="v grow">${esc(c.nome||'')}</span><label>Passagens:</label><span class="v w2">${l.length}</span></div>
-    <table class="ctab"><tr><th>Entrada</th><th>Finalizada</th><th>OS Nº</th><th>Km</th><th>Descrição do serviço</th><th>Descrição de peças</th><th>Total</th></tr>
-    ${l.map(f=>`<tr><td>${dt(f.data)}</td><td>${statusDe(f)==='finalizada'?dt(f.fechamento):'em aberto'}</td><td>${esc(pad6(f.num))}</td><td>${kmDe(f)?kmTxt(kmDe(f)):''}</td><td>${esc(linhas(f.servico).join('\n'))}</td><td>${esc(linhas(f.pecas).join('\n'))}</td><td>${totalFicha(f)?'R$ '+brl(totalFicha(f)):''}</td></tr>`).join('')}</table></div>`;
+    <table class="ctab"><colgroup><col style="width:13%"><col style="width:37%"><col style="width:37%"><col style="width:13%"></colgroup><tr><th>OS / Data</th><th>Descrição do serviço</th><th>Descrição de peças</th><th>Total</th></tr>
+    ${l.map(f=>`<tr><td class="cos"><b>OS ${esc(pad6(f.num))}</b><span>Entrada ${dt(f.data)}</span><span>${statusDe(f)==='finalizada'?'Finalizada '+dt(f.fechamento):'Em aberto'}</span>${kmDe(f)?`<span>Km ${kmTxt(kmDe(f))}</span>`:''}</td><td class="cdesc">${itensPrint(f,'servico')}</td><td class="cdesc">${itensPrint(f,'pecas')}</td><td class="ctot">${totalFicha(f)?'R$ '+brl(totalFicha(f)):''}</td></tr>`).join('')}</table></div>`;
 }
 
 /* ====== folha A4 ====== */
@@ -1502,7 +1508,7 @@ setTimeout(()=>{if(!pedidoInstalar&&!jaInstalado()&&!ehIOS)mostraBotaoInstalar()
 /* ====== atualização automática ======
    Cada publicação muda APP_VERSAO e o arquivo version.json. O sistema aberto confere de tempos em tempos
    e se recarrega sozinho; se houver uma ficha sendo preenchida, espera ela ser salva. */
-const APP_VERSAO='v40';
+const APP_VERSAO='v41';
 let attPendente=false;
 function temDigitacao(){
   if($('#modal').classList.contains('show'))return true;
