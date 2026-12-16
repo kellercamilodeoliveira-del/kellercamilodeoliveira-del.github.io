@@ -78,6 +78,11 @@ main{max-width:1280px;margin:0 auto;padding:20px}
 .item .qtd{display:flex;align-items:center;gap:6px}
 .item .qtd button{width:44px;height:44px;border-radius:12px;background:#eef2ec;font-size:24px;font-weight:800}
 .item .qtd span{min-width:34px;text-align:center;font-weight:800;font-size:20px}
+.item .qtd button:disabled{opacity:.35}
+.item .qtd button.tirar{width:auto;padding:0 14px;background:#fdecea;color:var(--vermelho);font-size:18px;margin-left:6px}
+.btn-ultimo{background:#fdecea;color:var(--vermelho);border-radius:12px;padding:10px 14px;font-weight:800;font-size:17px}
+.btn-ultimo:disabled{opacity:.4}
+.lista-topo .dir{display:flex;align-items:center;gap:12px}
 .item .val{font-weight:800;font-size:21px;min-width:110px;text-align:right}
 .vazio{padding:40px 20px;text-align:center;color:var(--suave);font-size:20px}
 .lado{display:flex;flex-direction:column;gap:14px;position:sticky;top:90px}
@@ -125,6 +130,17 @@ main{max-width:1280px;margin:0 auto;padding:20px}
 .cupom-prev .l{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 .cupom-prev .tot{border-top:2px dashed var(--borda);margin-top:8px;padding-top:8px;font-weight:800;font-size:22px}
 .fechado-ic{font-size:96px}
+.fim-grade{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start;width:100%}
+.fim-grade .cupom-prev{flex:1 1 360px;max-width:520px}
+.cupom-opcoes{flex:0 1 380px;display:flex;flex-direction:column;gap:12px}
+.cupom-opcoes h3{margin:0;font-size:22px;color:var(--escuro)}
+.cupom-opcoes .btn{width:100%;font-size:22px;padding:18px}
+.qr-cupom{background:#fff;border:2px solid var(--borda);border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center;text-align:left}
+.qr-cupom svg{width:130px;height:130px;flex:0 0 130px}
+.qr-cupom span{font-size:17px;color:var(--suave)}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.teclado button{height:62px;border-radius:12px;background:#eef2ec;font-size:28px;font-weight:800}
+.zap-in{font-size:30px;text-align:center;letter-spacing:1px;width:100%}
 
 /* modal */
 .fundo-modal{position:fixed;inset:0;background:#0b1622b3;display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
@@ -191,6 +207,7 @@ table.tab td.num{text-align:right;white-space:nowrap}
 #cupom-print{display:none}
 @media print{
   @page{size:80mm auto;margin:3mm}
+  body.papel58 #cupom-print{width:50mm!important;font-size:10.5px!important}
   body{background:#fff}
   body>*:not(#cupom-print){display:none!important}
   #cupom-print{display:block;font-family:monospace;font-size:12px;color:#000;width:74mm}
@@ -230,7 +247,7 @@ table.tab td.num{text-align:right;white-space:nowrap}
   <section class="tela oculto" id="tela-compra">
     <div class="lista-wrap">
       <div class="lista-box">
-        <div class="lista-topo"><h2>Sua compra</h2><span class="cont" id="cont-itens">0 itens</span></div>
+        <div class="lista-topo"><h2>Sua compra</h2><div class="dir"><span class="cont" id="cont-itens">0 itens</span><button class="btn-ultimo" id="btn-ultimo" disabled>↩ Passei errado</button></div></div>
         <div id="itens"></div>
       </div>
     </div>
@@ -263,10 +280,15 @@ table.tab td.num{text-align:right;white-space:nowrap}
     <div class="ok-circ">✓</div>
     <h1>Compra concluída. Obrigado!</h1>
     <p id="fim-txt">Pegue suas sacolas e o comprovante.</p>
-    <div class="cupom-prev" id="cupom-prev"></div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
-      <button class="btn cla" id="btn-imprimir">🖨 Imprimir comprovante</button>
-      <button class="btn pri" id="btn-nova">Nova compra</button>
+    <div class="fim-grade">
+      <div class="cupom-prev" id="cupom-prev"></div>
+      <div class="cupom-opcoes">
+        <h3>Como quer o comprovante?</h3>
+        <button class="btn pri" id="btn-zap">📱 Receber no WhatsApp</button>
+        <button class="btn cla" id="btn-imprimir">🖨 Imprimir no papel</button>
+        <div class="qr-cupom oculto" id="qr-cupom"></div>
+        <button class="btn cla" id="btn-nova">Não preciso · nova compra</button>
+      </div>
     </div>
     <p id="fim-contagem" style="font-size:17px"></p>
   </section>
@@ -306,7 +328,7 @@ table.tab td.num{text-align:right;white-space:nowrap}
    Arquivo único. Dados ficam neste aparelho (localStorage).
    A cada publicação: mudar APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor).
    ========================================================= */
-const APP_VERSAO='c2';
+const APP_VERSAO='c3';
 const MOTOR='https://motor-whatsapp-keller-ia.onrender.com';
 const K={cfg:'caixalivre.cfg.v1',prod:'caixalivre.produtos.v1',vendas:'caixalivre.vendas.v1',ocorr:'caixalivre.ocorrencias.v1'};
 
@@ -318,7 +340,9 @@ const CFG_PADRAO={
   balCod:5,balVal:5,
   horario:{modo:'sempre',dias:[0,6],inicio:'07:00',fim:'22:00'},abertoHoje:'',
   demo:true,impressaoAuto:false,seq:0,
-  mp:null // Pix automático: {loja,chave,conta,teste} (o token do Mercado Pago fica só no motor)
+  zap:true,qrCupom:true,papel:80, // comprovante: WhatsApp do cliente, QR Code na tela, largura da bobina (mm)
+  reg:null, // registro deste caixa no motor: {loja,chave}
+  mp:null // Pix automático: {conta,teste} (o token do Mercado Pago fica só no motor)
 };
 const DEMO_PRODUTOS=[
  ['7890000000017','Arroz tipo 1 5 kg',2690],['7890000000024','Feijão carioca 1 kg',849],['7890000000031','Açúcar cristal 5 kg',2190],
@@ -336,6 +360,7 @@ const DEMO_ETIQUETAS=['2000010005994','2000020004321','2000100023907','200020001
 function ler(k,p){try{const v=JSON.parse(localStorage.getItem(k));return v??p;}catch(_){return p;}}
 function gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){toast('Memória do aparelho cheia: exporte e limpe as vendas antigas.',true);return false;}}
 let CFG=Object.assign({},CFG_PADRAO,ler(K.cfg,{}));CFG.horario=Object.assign({},CFG_PADRAO.horario,CFG.horario||{});
+if(CFG.mp&&CFG.mp.loja&&!CFG.reg)CFG.reg={loja:CFG.mp.loja,chave:CFG.mp.chave}; // versão c2 guardava o registro junto do Mercado Pago
 let PRODUTOS=ler(K.prod,null);
 if(!PRODUTOS){PRODUTOS=[];for(const p of DEMO_PRODUTOS)PRODUTOS.push({ean:p[0],nome:p[1],preco:p[2],balanca:'',fiscal:!!p[4],demo:true});for(const b of DEMO_BALANCA)PRODUTOS.push({ean:'',nome:b[1],preco:b[2],balanca:b[0],fiscal:false,demo:true});gravar(K.prod,PRODUTOS);}
 let VENDAS=ler(K.vendas,[]);let OCORR=ler(K.ocorr,[]);
@@ -356,17 +381,23 @@ const dataHora=ts=>new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-d
 function precoDe(t){t=String(t||'').trim().replace(/[R$\s]/g,'');if(!t)return NaN;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');const n=Number(t);return isFinite(n)?Math.round(n*100):NaN;}
 function toast(t,erro){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast'+(erro?' erro':'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),erro?4200:2600);}
 
-/* ---------- servidor do Pix automático (motor da Keller IA) ---------- */
+/* ---------- servidor (motor da Keller IA): Pix automático e comprovante no WhatsApp ---------- */
 async function api(rota,corpo,ms=70000){
   const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
   try{const r=await fetch(MOTOR+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo),signal:c.signal});
     const j=await r.json().catch(()=>({}));
     if(!r.ok){const e=new Error(j.erro||('Erro '+r.status));e.desconectar=!!j.desconectar;throw e;}
     return j;}
-  catch(e){if(e.name==='AbortError')throw new Error('O servidor do Pix demorou para responder. Tente de novo.');if(e instanceof TypeError)throw new Error('Sem conexão com o servidor do Pix. Confira a internet do caixa.');throw e;}
+  catch(e){if(e.name==='AbortError')throw new Error('O servidor demorou para responder. Tente de novo.');if(e instanceof TypeError)throw new Error('Sem conexão com o servidor. Confira a internet do caixa.');throw e;}
   finally{clearTimeout(t);}
 }
-function acordaMotor(){if(CFG.mp)fetch(MOTOR+'/caixa/saude',{cache:'no-store'}).catch(()=>{});}
+function acordaMotor(){if(CFG.mp||CFG.zap)fetch(MOTOR+'/caixa/saude',{cache:'no-store'}).catch(()=>{});}
+const cred=()=>({loja:CFG.reg&&CFG.reg.loja,chave:CFG.reg&&CFG.reg.chave});
+function perdeuRegistro(){CFG.mp=null;CFG.reg=null;salvaCfg();}
+async function garanteRegistro(){
+  if(CFG.reg&&CFG.reg.loja)return CFG.reg;
+  const r=await api('/caixa/registrar',{nome:CFG.mercado});CFG.reg={loja:r.loja,chave:r.chave};salvaCfg();return CFG.reg;
+}
 setInterval(()=>{if(caixaAberto())acordaMotor();},10*60*1000);
 
 /* ---------- sons ---------- */
@@ -446,7 +477,7 @@ function desenhaCarrinho(){
     <div class="item${i.novo?' novo':''}" data-id="${i.id}">
       <div><div class="nome">${esc(i.peso?semKg(i.nome):i.nome)}${i.pendente?'<span class="tag">aguardando fiscal</span>':''}</div>
       <div class="det">${i.peso?`${i.peso.toLocaleString('pt-BR',{minimumFractionDigits:3})} kg × ${reais(i.preco)}/kg`:`${reais(i.preco)} cada`}</div></div>
-      <div class="qtd">${i.peso?'<button data-acao="rem" aria-label="Tirar item">🗑</button>':`<button data-acao="menos" aria-label="Diminuir">−</button><span>${i.qtd}</span><button data-acao="mais" aria-label="Aumentar">+</button>`}</div>
+      <div class="qtd">${i.peso?'':`<button data-acao="menos" aria-label="Diminuir"${i.qtd<2?' disabled':''}>−</button><span>${i.qtd}</span><button data-acao="mais" aria-label="Aumentar">+</button>`}<button class="tirar" data-acao="tirar" aria-label="Tirar este produto">✕ Tirar</button></div>
       <div class="val">${reais(i.total)}</div>
     </div>`).join('');
   CARRINHO.forEach(i=>i.novo=false);
@@ -455,6 +486,7 @@ function desenhaCarrinho(){
   $('#total').textContent=reais(totalCompra());
   $('#limite-txt').textContent=`${q} de ${CFG.limiteItens} itens · ${pendentes().length?'tem item aguardando o fiscal':'tudo certo'}`;
   $('#btn-finalizar').disabled=!CARRINHO.length;
+  $('#btn-ultimo').disabled=!CARRINHO.length;
 }
 $('#itens').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-acao]');if(!b)return;ultimoMov=Date.now();
@@ -462,9 +494,26 @@ $('#itens').addEventListener('click',async e=>{
   const acao=b.dataset.acao;
   if(acao==='mais'){if(qtdTotal()>=CFG.limiteItens){somErro();toast('Limite de '+CFG.limiteItens+' itens',true);return;}it.qtd++;it.total=it.qtd*it.preco;desenhaCarrinho();return;}
   if(acao==='menos'&&it.qtd>1){if(!(await podeCancelar(it)))return;it.qtd--;it.total=it.qtd*it.preco;ocorrencia('cancelamento','−1 '+it.nome);desenhaCarrinho();return;}
-  if(!(await podeCancelar(it)))return;
-  CARRINHO=CARRINHO.filter(x=>x.id!==id);ocorrencia('cancelamento','Tirou '+it.nome+' ('+reais(it.total)+')');desenhaCarrinho();
+  if(acao==='tirar')perguntaTirar(it);
 });
+/* Passou o produto errado: o próprio cliente tira, sem chamar ninguém (fica registrado em Ocorrências) */
+function perguntaTirar(it){
+  const nome=esc(it.peso?semKg(it.nome):it.nome);
+  const varias=!it.peso&&it.qtd>1;
+  const f=abreModal(`<h2>Tirar da compra?</h2><p><b>${nome}</b> · ${reais(it.total)}<br>Depois é só passar o produto certo no leitor.</p>
+    <div class="acoes">${varias?`<button class="btn cla" id="m-t1">Tirar 1 unidade</button><button class="btn verm" id="m-tt">Tirar as ${it.qtd}</button>`:`<button class="btn verm" id="m-tt">Sim, tirar</button>`}</div>
+    <div class="acoes" style="margin-top:8px"><button class="btn cla" data-fecha>Não, deixar</button></div>`);
+  const tira=async(qtd)=>{
+    fechaModal(f);if(!(await podeCancelar(it)))return;
+    if(!CARRINHO.includes(it))return;
+    if(qtd&&qtd<it.qtd){it.qtd-=qtd;it.total=it.qtd*it.preco;ocorrencia('cancelamento','Tirou 1 '+it.nome);}
+    else{CARRINHO=CARRINHO.filter(x=>x!==it);ocorrencia('cancelamento','Tirou '+(it.peso?'':it.qtd+'x ')+it.nome+' ('+reais(it.total)+')');}
+    ultimoMov=Date.now();desenhaCarrinho();toast('Pronto, tirado. Agora passe o produto certo.');
+  };
+  $('#m-tt').onclick=()=>tira(0);
+  const t1=$('#m-t1');if(t1)t1.onclick=()=>tira(1);
+}
+$('#btn-ultimo').onclick=()=>{const it=CARRINHO[CARRINHO.length-1];if(it){ultimoMov=Date.now();perguntaTirar(it);}};
 async function podeCancelar(it){
   if(!CFG.cancelaFiscal)return true;
   return pedirPin('Tirar produto','Para tirar <b>'+esc(it.nome)+'</b> da compra, o fiscal precisa digitar a senha.');
@@ -557,7 +606,7 @@ function limpaPag(){clearTimeout(pagTimer);clearInterval(pagTimer);pagTimer=null
 $('#btn-voltar-compra').onclick=async()=>{
   limpaPag();
   if(pixAtual){const id=pixAtual.id;pixAtual=null;$('#pag-area').innerHTML='<div class="espera"><span class="spin"></span><span>Cancelando o Pix…</span></div>';
-    const r=await api('/caixa/pix/cancelar',{loja:CFG.mp.loja,chave:CFG.mp.chave,id},20000).catch(()=>null);
+    const r=await api('/caixa/pix/cancelar',{...cred(),id},20000).catch(()=>null);
     if(r&&r.aprovado){concluir('pix','mercadopago',id);return;}}
   mostra('compra');
 };
@@ -600,8 +649,8 @@ async function pixAutomatico(){
     <div style="margin-top:16px" id="pix-status"><div class="espera"><span class="spin"></span><span>Gerando o Pix…</span></div></div></div></div>`;
   const ref='CL'+((CFG.seq||0)+1)+'T'+Date.now().toString(36);
   try{
-    const r=await api('/caixa/pix',{loja:CFG.mp.loja,chave:CFG.mp.chave,valor:total,ref,descricao:'Compra no '+CFG.mercado});
-    if(telaAtual!=='pagamento'||pagForma!=='pix'){api('/caixa/pix/cancelar',{loja:CFG.mp.loja,chave:CFG.mp.chave,id:r.id}).catch(()=>{});return;}
+    const r=await api('/caixa/pix',{...cred(),valor:total,ref,descricao:'Compra no '+CFG.mercado});
+    if(telaAtual!=='pagamento'||pagForma!=='pix'){api('/caixa/pix/cancelar',{...cred(),id:r.id}).catch(()=>{});return;}
     pixAtual={id:r.id,valor:total,inicio:Date.now()};
     $('#mp-qr').innerHTML=qrSvg(r.qr);
     $('#mp-copia').classList.remove('oculto');$('#pix-cc').value=r.qr;
@@ -609,7 +658,7 @@ async function pixAutomatico(){
     $('#pix-status').innerHTML='<div class="espera"><span class="spin"></span><span>Aguardando o pagamento… a compra fecha sozinha quando o Pix cair.</span></div>';
     consultaPix();
   }catch(e){
-    if(e.desconectar){CFG.mp=null;salvaCfg();}
+    if(e.desconectar)perdeuRegistro();
     somErro();ocorrencia('ajuda','Pix automático com erro: '+e.message);
     $('#pag-area').innerHTML=`<div class="cartao" style="max-width:700px"><h3>Não deu para gerar o Pix</h3><p class="ajuda-txt" style="font-size:18px">${esc(e.message)}</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button class="btn pri" id="pix-denovo">Tentar de novo</button><button class="btn cla" id="pix-cartao">Pagar no cartão</button><button class="btn cla" id="pix-fiscal">Chamar fiscal</button></div></div>`;
@@ -622,13 +671,13 @@ function consultaPix(){
     if(!pixAtual||telaAtual!=='pagamento')return;
     const atual=pixAtual;
     try{
-      const s=await api('/caixa/pix/status',{loja:CFG.mp.loja,chave:CFG.mp.chave,id:atual.id},20000);
+      const s=await api('/caixa/pix/status',{...cred(),id:atual.id},20000);
       if(pixAtual!==atual)return;
       if(s.aprovado&&s.valor===atual.valor){pixAtual=null;concluir('pix','mercadopago',atual.id);return;}
       if(['cancelled','rejected','refunded','charged_back'].includes(s.status)){pixAtual=null;pixExpirou();return;}
-    }catch(e){if(e.desconectar){CFG.mp=null;salvaCfg();}}
+    }catch(e){if(e.desconectar)perdeuRegistro();}
     if(pixAtual!==atual)return;
-    if(Date.now()-atual.inicio>25*60*1000){pixAtual=null;api('/caixa/pix/cancelar',{loja:CFG.mp.loja,chave:CFG.mp.chave,id:atual.id}).then(r=>{if(r&&r.aprovado)concluir('pix','mercadopago',atual.id);}).catch(()=>{});pixExpirou();return;}
+    if(Date.now()-atual.inicio>25*60*1000){pixAtual=null;api('/caixa/pix/cancelar',{...cred(),id:atual.id}).then(r=>{if(r&&r.aprovado)concluir('pix','mercadopago',atual.id);}).catch(()=>{});pixExpirou();return;}
     consultaPix();
   },3000);
 }
@@ -655,11 +704,18 @@ function concluir(forma,conferido,mpId){
   CFG.seq=(CFG.seq||0)+1;salvaCfg();
   const v={id:CFG.seq,ts:Date.now(),itens:CARRINHO.map(i=>({ean:i.ean,nome:i.nome,qtd:i.qtd,peso:i.peso||0,preco:i.preco,total:i.total})),total:totalCompra(),forma,conferido,mpId:mpId||''};
   VENDAS.push(v);salvaVendas();somOk();setTimeout(somOk,140);
-  montaCupom(v);CARRINHO=[];desenhaCarrinho();
-  mostra('fim');if(CFG.impressaoAuto)setTimeout(()=>window.print(),400);
-  let n=20;const c=$('#fim-contagem');c.textContent=`Voltando ao início em ${n}s`;
-  clearInterval(concluir.t);concluir.t=setInterval(()=>{n--;c.textContent=`Voltando ao início em ${n}s`;if(n<=0){clearInterval(concluir.t);telaInicial();}},1000);
+  montaCupom(v);CARRINHO=[];desenhaCarrinho();vendaFim=v;
+  mostra('fim');if(CFG.impressaoAuto)setTimeout(imprimir,400);
+  contagemFim(30);
 }
+let vendaFim=null;
+function contagemFim(seg){
+  let n=seg;const c=$('#fim-contagem');c.textContent=`Voltando ao início em ${n}s`;
+  clearInterval(concluir.t);concluir.t=setInterval(()=>{
+    if(document.querySelector('.fundo-modal'))return; // pausa enquanto o cliente digita o WhatsApp
+    n--;c.textContent=`Voltando ao início em ${n}s`;if(n<=0){clearInterval(concluir.t);telaInicial();}},1000);
+}
+function imprimir(){document.body.classList.toggle('papel58',+CFG.papel===58);window.print();}
 function linhasCupom(v){return v.itens.map(i=>({a:(i.peso?`${i.peso.toLocaleString('pt-BR',{minimumFractionDigits:3})} kg `:`${i.qtd}x `)+(i.peso?semKg(i.nome):i.nome),b:reais(i.total)}));}
 function montaCupom(v){
   const ls=linhasCupom(v);
@@ -667,9 +723,58 @@ function montaCupom(v){
   $('#cupom-print').innerHTML=`<div class="c"><b>${esc(CFG.mercado)}</b>${CFG.cnpj?'<br>CNPJ '+esc(CFG.cnpj):''}<br>Autoatendimento · Caixa Livre</div><hr>`+
     `<div>Compra nº ${v.id}<br>${dataHora(v.ts)}</div><hr>`+ls.map(l=>`<div class="l"><span>${esc(l.a)}</span><span>${l.b}</span></div>`).join('')+
     `<hr><div class="l"><b>TOTAL</b><b>${reais(v.total)}</b></div><div>Pagamento: ${v.forma==='pix'?'Pix':'Cartão'}</div><hr><div class="c">Comprovante de compra<br>(não é documento fiscal)<br>Obrigado e volte sempre!</div>`;
+  $('#btn-zap').classList.toggle('oculto',!CFG.zap);
+  const q=$('#qr-cupom');q.classList.add('oculto');q.innerHTML='';
+  if(CFG.qrCupom)linkCupom(v).then(url=>{if(!url||vendaFim!==v||url.length>1800)return;q.innerHTML=qrSvg(url)+'<span>Ou aponte a câmera do celular aqui e leve o comprovante no seu telefone.</span>';q.classList.remove('oculto');}).catch(()=>{});
 }
-$('#btn-imprimir').onclick=()=>window.print();
+$('#btn-imprimir').onclick=()=>{imprimir();contagemFim(15);};
 $('#btn-nova').onclick=()=>{clearInterval(concluir.t);telaInicial();};
+
+/* Comprovante pelo QR Code: os dados vão dentro do link (compactados), não passa por servidor */
+async function linkCupom(v){
+  const dados={m:CFG.mercado,c:CFG.cnpj||'',i:v.id,t:v.ts,f:v.forma,v:v.total,x:v.itens.map(i=>[i.peso?semKg(i.nome):i.nome,i.qtd,i.peso||0,i.total])};
+  const bytes=new TextEncoder().encode(JSON.stringify(dados));
+  let tipo='j',saida=bytes;
+  if(window.CompressionStream){try{saida=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());tipo='z';}catch(_){saida=bytes;tipo='j';}}
+  let bin='';saida.forEach(b=>bin+=String.fromCharCode(b));
+  const b64=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return new URL('comprovante.html',location.href).href.split('?')[0]+'#'+tipo+b64;
+}
+
+/* Comprovante no WhatsApp do cliente (o número não fica guardado) */
+const mascaraCel=d=>{d=d.slice(0,11);if(d.length<=2)return d?'('+d:'';if(d.length<=6)return `(${d.slice(0,2)}) ${d.slice(2)}`;if(d.length<=10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;};
+$('#btn-zap').onclick=()=>{
+  const v=vendaFim;if(!v)return;
+  let num='';
+  const f=abreModal(`<h2>Receber no WhatsApp</h2><p>Digite seu celular com DDD. O comprovante chega em instantes.</p>
+    <input class="zap-in" id="zap-num" inputmode="numeric" autocomplete="off" placeholder="(14) 99999-9999">
+    <div class="teclado">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-t="${n}">${n}</button>`).join('')}<button data-t="limpa" aria-label="Limpar">C</button><button data-t="0">0</button><button data-t="apaga" aria-label="Apagar">⌫</button></div>
+    <div id="zap-msg" style="margin-top:12px"></div>
+    <div class="acoes"><button class="btn cla" data-fecha>Voltar</button><button class="btn pri" id="zap-env">Enviar</button></div>`);
+  const ent=$('#zap-num'),msg=$('#zap-msg'),env=$('#zap-env');
+  if(matchMedia('(pointer:coarse)').matches)ent.setAttribute('inputmode','none'); // tela de toque: usa o teclado grande da tela
+  const mostraNum=()=>{ent.value=mascaraCel(num);};
+  ent.oninput=()=>{num=soDig(ent.value).slice(0,11);mostraNum();};
+  f.querySelector('.teclado').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
+    if(t==='apaga')num=num.slice(0,-1);else if(t==='limpa')num='';else if(num.length<11)num+=t;mostraNum();};
+  ent.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();env.click();}};
+  env.onclick=async()=>{
+    if(!/^[1-9]{2}9?\d{8}$/.test(num)){msg.innerHTML='<p style="color:var(--vermelho);margin:0">Confira o número: DDD + celular (11 números).</p>';return;}
+    env.disabled=true;env.textContent='Enviando…';msg.innerHTML='<div class="espera"><span class="spin"></span><span>Mandando o comprovante…</span></div>';
+    try{
+      await garanteRegistro();
+      await api('/caixa/comprovante',{...cred(),telefone:num,venda:{id:v.id,ts:v.ts,total:v.total,forma:v.forma,itens:v.itens.map(i=>({n:i.peso?semKg(i.nome):i.nome,q:i.qtd,p:i.peso||0,t:i.total}))}},75000);
+      v.zap=true;salvaVendas();
+      f.querySelector('.modal').innerHTML=`<h2>✅ Enviado!</h2><p>O comprovante foi para o WhatsApp <b>${esc(mascaraCel(num))}</b>.</p><div class="acoes"><button class="btn pri" data-fecha>Ok</button></div>`;
+      contagemFim(10);
+    }catch(e){
+      if(e.desconectar)CFG.reg=null,salvaCfg();
+      env.disabled=false;env.textContent='Tentar de novo';
+      msg.innerHTML=`<p style="color:var(--vermelho);margin:0">${esc(e.message)}</p><p style="margin:6px 0 0;font-size:17px">Você também pode imprimir${CFG.qrCupom?' ou ler o QR Code da tela':''}.</p>`;
+    }
+  };
+  setTimeout(()=>ent.focus(),50);
+};
 
 /* ---------- botões da compra ---------- */
 $('#btn-comecar').onclick=()=>{if(!caixaAberto())return telaInicial();ultimoMov=Date.now();mostra('compra');desenhaCarrinho();};
@@ -736,6 +841,7 @@ function abaResumo(){
   <tr><td>Códigos sem cadastro</td><td class="num">${cont('nao_cadastrado')}</td></tr>
   <tr><td>Compras abandonadas</td><td class="num">${cont('abandono')}</td></tr></table>
   <p class="ajuda-txt">Muitos cancelamentos ou códigos sem cadastro? Veja a aba Ocorrências.</p></div>
+  <div class="cartao"><b>Comprovante:</b> ${[CFG.zap?'WhatsApp':'',CFG.qrCupom?'QR Code no celular':'','papel '+(+CFG.papel===58?'58':'80')+' mm'].filter(Boolean).join(' · ')} · ${v.filter(x=>x.zap).length} enviado(s) no WhatsApp hoje</div>
   <div class="cartao"><b>Pix:</b> ${CFG.mp?'automático pelo Mercado Pago ('+esc(CFG.mp.conta||'')+') · fecha sozinho':'manual · o fiscal confirma (conecte o Pix automático em Configurações)'}</div>
   ${CFG.demo?'<div class="cartao" style="background:var(--amarelo)"><b>Modo demonstração ligado.</b> Aparecem produtos de teste'+(CFG.mp?' e o cartão aprova sozinho (o Pix é de verdade, pelo Mercado Pago).':' e o pagamento aprova sozinho.')+' Para usar de verdade, desligue em Configurações.</div>':''}`;
 }
@@ -753,9 +859,9 @@ function abaProdutos(){
     <div class="acoes" style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="p-salvar">Salvar produto</button><button class="btn cla" id="p-limpar">Limpar</button></div>
   </div>
   <div class="cartao"><h3>Importar planilha</h3>
-    <p class="ajuda-txt">Cole as linhas (ou escolha um arquivo .csv) no formato: <b>código;nome;preço</b>. Opcional: <b>;código da balança;fiscal</b>. Exemplo: <code>7891234567890;Arroz 5 kg;26,90</code></p>
-    <textarea id="imp-txt" rows="4" placeholder="código;nome;preço"></textarea>
-    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="imp-ok">Importar</button><label class="btn cla" style="margin:0">Escolher arquivo<input type="file" id="imp-arq" accept=".csv,.txt" class="oculto"></label><button class="btn cla" id="exp-prod">Exportar produtos</button>${PRODUTOS.some(p=>p.demo)?'<button class="btn verm" id="apaga-demo">Apagar produtos de teste</button>':''}</div>
+    <p class="ajuda-txt">Use a lista de produtos que o <b>sistema do mercado já tem</b>: no sistema do caixa, exporte a lista de produtos (Excel ou CSV) e escolha o arquivo aqui. O Caixa Livre acha sozinho as colunas de código de barras, descrição e preço de venda. Também dá para colar linhas no formato <b>código;nome;preço</b> (opcional: <b>;código da balança;fiscal</b>).</p>
+    <textarea id="imp-txt" rows="4" placeholder="código;nome;preço"></textarea><div id="imp-res"></div>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="imp-ok">Importar</button><label class="btn cla" style="margin:0">Escolher arquivo<input type="file" id="imp-arq" accept=".csv,.txt,.xlsx,.xlsm,.xls" class="oculto"></label><button class="btn cla" id="exp-prod">Exportar produtos</button>${PRODUTOS.some(p=>p.demo)?'<button class="btn verm" id="apaga-demo">Apagar produtos de teste</button>':''}</div>
   </div>
   <div class="cartao"><h3>Produtos cadastrados (${PRODUTOS.length})</h3><input id="p-busca" placeholder="Buscar por nome ou código"><div id="p-lista" style="margin-top:10px"></div></div>`;
   const lista=()=>{const q=$('#p-busca').value.trim().toLowerCase();const arr=PRODUTOS.filter(p=>!q||p.nome.toLowerCase().includes(q)||(p.ean||'').includes(q)||(p.balanca||'').includes(q)).slice(0,300);
@@ -776,34 +882,94 @@ function abaProdutos(){
     if(editando>=0)PRODUTOS[editando]=obj;else PRODUTOS.push(obj);salvaProd();toast('Produto salvo');abaProdutos();
   };
   $('#p-ean').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const p=achaProduto($('#p-ean').value);if(p){editando=PRODUTOS.indexOf(p);$('#p-nome').value=p.nome;$('#p-preco').value=(p.preco/100).toFixed(2).replace('.',',');$('#p-fiscal').checked=!!p.fiscal;}$('#p-nome').focus();}});
-  $('#imp-ok').onclick=()=>importar($('#imp-txt').value);
-  $('#imp-arq').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importar(String(r.result));r.readAsText(f,'utf-8');};
+  $('#imp-ok').onclick=()=>importar(linhasDeTexto($('#imp-txt').value));
+  $('#imp-arq').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{
+      if(/\.(xlsx|xlsm|xls)$/i.test(f.name)){
+        toast('Lendo a planilha…');
+        await carregaScript('xlsx.mini.min.js',()=>window.XLSX);
+        const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+        const ws=wb.Sheets[wb.SheetNames[0]];
+        importar(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}));
+      }else importar(linhasDeTexto(textoDoArquivo(await f.arrayBuffer())));
+    }catch(err){toast('Não consegui ler esse arquivo. Salve como .xlsx ou .csv e tente de novo.',true);}
+    e.target.value='';};
   $('#exp-prod').onclick=()=>baixar('produtos-caixa-livre.csv','codigo;nome;preco;codigo_balanca;fiscal\n'+PRODUTOS.map(p=>[p.ean,p.nome,(p.preco/100).toFixed(2).replace('.',','),p.balanca||'',p.fiscal?'sim':''].join(';')).join('\n'));
   const ad=$('#apaga-demo');if(ad)ad.onclick=()=>{if(confirm('Apagar os produtos de teste?')){PRODUTOS=PRODUTOS.filter(p=>!p.demo);salvaProd();abaProdutos();}};
 }
-function importar(txt){
-  let n=0,err=0;
-  for(let linha of String(txt||'').split(/\r?\n/)){
-    linha=linha.trim();if(!linha)continue;
-    const sep=linha.includes(';')?';':(linha.includes('\t')?'\t':',');
-    const c=linha.split(sep).map(x=>x.trim().replace(/^"|"$/g,''));
-    const ean=soDig(c[0]),nome=c[1],preco=precoDe(c[2]),bal=soDig(c[3]||''),fiscal=/^(s|sim|1|x)$/i.test(c[4]||'');
-    if(!nome||!(preco>0)||(!ean&&!bal)){err++;continue;}
-    const i=PRODUTOS.findIndex(p=>(ean&&p.ean&&semZero(p.ean)===semZero(ean))||(bal&&p.balanca&&semZero(p.balanca)===semZero(bal)));
-    const obj={ean,nome,preco,balanca:bal,fiscal};if(i>=0)PRODUTOS[i]=obj;else PRODUTOS.push(obj);n++;
+/* ---------- importação: aceita a exportação do sistema que o mercado já usa ---------- */
+function carregaScript(src,pronto){return new Promise((ok,erro)=>{if(pronto())return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=erro;document.head.appendChild(s);});}
+// Arquivos de sistemas antigos do Windows vêm em ANSI (acentos quebram se ler como UTF-8)
+function textoDoArquivo(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(_){return new TextDecoder('windows-1252').decode(buf);}}
+function linhasDeTexto(txt){
+  txt=String(txt||'').replace(/^\uFEFF/,'');
+  const amostra=txt.split(/\r?\n/).slice(0,10).join('\n');
+  const sep=[';','\t','|',','].map(c=>[c,amostra.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const linhas=[];let campo='',linha=[],aspas=false;
+  for(let i=0;i<txt.length;i++){const ch=txt[i];
+    if(aspas){if(ch==='"'){if(txt[i+1]==='"'){campo+='"';i++;}else aspas=false;}else campo+=ch;continue;}
+    if(ch==='"'&&campo==='')aspas=true;
+    else if(ch===sep){linha.push(campo);campo='';}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;linha.push(campo);linhas.push(linha);linha=[];campo='';}
+    else campo+=ch;}
+  if(campo!==''||linha.length){linha.push(campo);linhas.push(linha);}
+  return linhas;
+}
+const semAcento=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+// Acha as colunas pelo título (cada sistema chama de um jeito)
+function colunasPeloTitulo(cab){
+  const t=cab.map(semAcento);const acha=(...testes)=>{for(const re of testes){const i=t.findIndex(x=>re.test(x));if(i>=0)return i;}return -1;};
+  const col={
+    ean:acha(/barra/,/\bean\b|gtin/,/^cod(igo)?\.?$/,/^cod(igo)? ?(do )?prod/),
+    nome:acha(/descri/,/^nome/,/^produto$/,/produto/),
+    preco:acha(/(preco|valor|vlr|pr\.?)[ ._]*(de )?venda/,/^venda$/,/^(preco|valor|vlr|pv)\b(?!.*(custo|compra))/,/^preco/),
+    balanca:acha(/balanc/,/\bplu\b/),
+    fiscal:acha(/fiscal|alcool|maior|idade/)
+  };
+  return col.nome>=0&&col.preco>=0&&(col.ean>=0||col.balanca>=0)?col:null;
+}
+function importar(linhas){
+  linhas=(linhas||[]).map(l=>(Array.isArray(l)?l:[l]).map(x=>String(x??'').trim())).filter(l=>l.some(x=>x));
+  if(!linhas.length)return toast('Nada para importar',true);
+  let col=null,ini=0;
+  for(let k=0;k<Math.min(5,linhas.length);k++){const c=colunasPeloTitulo(linhas[k]);if(c){col=c;ini=k+1;break;}}
+  if(!col)col={ean:0,nome:1,preco:2,balanca:3,fiscal:4};
+  let n=0,novos=0,err=0;
+  for(const c of linhas.slice(ini)){
+    const ean=soDig(c[col.ean]||''),nome=(c[col.nome]||'').replace(/\s+/g,' ').slice(0,80),preco=precoDe(c[col.preco]),bal=col.balanca>=0?soDig(c[col.balanca]||''):'',fiscal=col.fiscal>=0&&/^(s|sim|1|x|true|verdadeiro)$/i.test(c[col.fiscal]||'');
+    const eanOk=ean.length>=8?ean:'';
+    if(!nome||!(preco>0)||(!eanOk&&!bal)){err++;continue;}
+    const i=PRODUTOS.findIndex(p=>(eanOk&&p.ean&&semZero(p.ean)===semZero(eanOk))||(bal&&p.balanca&&semZero(p.balanca)===semZero(bal)));
+    const obj={ean:eanOk,nome,preco,balanca:bal,fiscal:fiscal||(i>=0&&!!PRODUTOS[i].fiscal)};
+    if(i>=0)PRODUTOS[i]=obj;else{PRODUTOS.push(obj);novos++;}n++;
   }
-  salvaProd();toast(`${n} produto(s) importado(s)`+(err?` · ${err} linha(s) ignorada(s)`:''),!n);abaProdutos();
+  salvaProd();abaProdutos();
+  const cab=ini?linhas[ini-1]:null;
+  const usou=cab?`Colunas usadas: código de barras = <b>${esc(cab[col.ean]||'—')}</b>, descrição = <b>${esc(cab[col.nome])}</b>, preço = <b>${esc(cab[col.preco])}</b>${col.balanca>=0?`, balança = <b>${esc(cab[col.balanca])}</b>`:''}.`:'Sem títulos de coluna: li na ordem código; nome; preço.';
+  $('#imp-res').innerHTML=`<p class="ajuda-txt" style="font-size:16px;margin-top:10px">✅ ${n} produto(s) atualizado(s) (${novos} novo(s))${err?` · ${err} linha(s) sem código de barras ou sem preço ficaram de fora`:''}.<br>${usou}</p>`;
+  toast(`${n} produto(s) importado(s)`,!n);
 }
 function baixar(nome,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv;charset=utf-8'}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 
 function abaVendas(){
-  $('#aba-conteudo').innerHTML=`<div class="cartao"><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label style="margin:0;flex:1;min-width:200px">Dia<input type="date" id="v-dia" value="${hojeStr()}"></label><button class="btn cla" id="v-exp">Exportar vendas do dia</button><button class="btn cla" id="v-exp-tudo">Exportar todas</button></div><div id="v-lista" style="margin-top:14px"></div></div>`;
+  $('#aba-conteudo').innerHTML=`<div class="cartao"><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label style="margin:0;flex:1;min-width:200px">Dia<input type="date" id="v-dia" value="${hojeStr()}"></label><button class="btn cla" id="v-exp">Exportar vendas do dia</button><button class="btn cla" id="v-exp-tudo">Exportar todas</button><button class="btn pri" id="v-baixa">Baixa de estoque do dia</button></div><p class="ajuda-txt" style="margin:10px 0 0">“Baixa de estoque” soma o que saiu de cada produto no dia (código, descrição, quantidade e valor), no formato que o sistema do mercado importa para dar baixa no estoque e lançar as vendas.</p><div id="v-lista" style="margin-top:14px"></div></div>`;
   const lista=()=>{const v=doDia(VENDAS,$('#v-dia').value).slice().reverse();const tot=v.reduce((s,x)=>s+x.total,0);
     $('#v-lista').innerHTML=v.length?`<p><b>${v.length} compra(s) · ${reais(tot)}</b></p><table class="tab"><tr><th>Nº</th><th>Hora</th><th>Itens</th><th>Pagamento</th><th class="num">Total</th></tr>`+v.map(x=>`<tr><td>${x.id}</td><td>${hora(x.ts)}</td><td>${x.itens.map(i=>esc((i.peso?i.peso.toLocaleString('pt-BR')+'kg ':i.qtd+'x ')+i.nome)).join('<br>')}</td><td>${x.forma==='pix'?'Pix':'Cartão'}${x.conferido==='demonstração'?'<br><small>(demonstração)</small>':x.conferido==='mercadopago'?'<br><small>automático</small>':''}</td><td class="num">${reais(x.total)}</td></tr>`).join('')+'</table>':'<p class="ajuda-txt">Nenhuma venda neste dia.</p>';};
   lista();$('#v-dia').onchange=lista;
   const csv=arr=>'numero;data;hora;pagamento;total;itens\n'+arr.map(x=>[x.id,new Date(x.ts).toLocaleDateString('pt-BR'),hora(x.ts),x.forma,(x.total/100).toFixed(2).replace('.',','),x.itens.map(i=>(i.peso?i.peso+'kg ':i.qtd+'x ')+i.nome).join(' | ')].join(';')).join('\n');
   $('#v-exp').onclick=()=>baixar('vendas-'+$('#v-dia').value+'.csv',csv(doDia(VENDAS,$('#v-dia').value)));
   $('#v-exp-tudo').onclick=()=>baixar('vendas-caixa-livre.csv',csv(VENDAS));
+  $('#v-baixa').onclick=()=>{
+    const dia=$('#v-dia').value,soma=new Map();
+    for(const x of doDia(VENDAS,dia))for(const i of x.itens){
+      const prod=PRODUTOS.find(p=>i.peso?(p.nome===i.nome):(p.ean&&semZero(p.ean)===semZero(i.ean)));
+      const cod=i.peso?((prod&&prod.balanca)||i.ean):i.ean;
+      const k=cod+'|'+i.nome;const a=soma.get(k)||{cod,nome:i.nome,qtd:0,un:i.peso?'KG':'UN',total:0};
+      a.qtd+=i.peso?i.peso:i.qtd;a.total+=i.total;soma.set(k,a);}
+    if(!soma.size)return toast('Nenhuma venda neste dia',true);
+    const num=(n,d)=>n.toFixed(d).replace('.',',');
+    baixar('baixa-estoque-'+dia+'.csv','codigo;descricao;quantidade;unidade;valor_total\n'+[...soma.values()].map(a=>[a.cod,a.nome,num(a.qtd,a.un==='KG'?3:0),a.un,num(a.total/100,2)].join(';')).join('\n'));
+  };
 }
 
 function abaOcorr(){
@@ -847,22 +1013,32 @@ function abaConfig(){
     <label>Dígitos do código do produto<select id="c-bcod"><option${CFG.balCod==4?' selected':''}>4</option><option${CFG.balCod==5?' selected':''}>5</option><option${CFG.balCod==6?' selected':''}>6</option></select></label>
     <label>Dígitos do valor (em centavos)<select id="c-bval"><option${CFG.balVal==5?' selected':''}>5</option><option${CFG.balVal==6?' selected':''}>6</option></select></label></div>
     <p class="ajuda-txt">Etiquetas que começam com 2. Padrão mais comum: 2 + código (5) + 0 + valor (5) + dígito. Teste passando uma etiqueta real.</p></div>
+  <div class="cartao"><h3>Comprovante</h3>
+    <label class="check"><input type="checkbox" id="c-zap"${CFG.zap?' checked':''}> Oferecer o comprovante no WhatsApp do cliente (ele digita o número, que não fica guardado)</label>
+    <label class="check"><input type="checkbox" id="c-qr"${CFG.qrCupom?' checked':''}> Mostrar QR Code para o cliente levar o comprovante no celular (funciona mesmo sem WhatsApp)</label>
+    <label class="check"><input type="checkbox" id="c-imp"${CFG.impressaoAuto?' checked':''}> Imprimir no papel sozinho no fim da compra</label>
+    <label style="max-width:320px">Largura da bobina da impressora<select id="c-papel"><option value="80"${+CFG.papel!==58?' selected':''}>80 mm (mais comum)</option><option value="58"${+CFG.papel===58?' selected':''}>58 mm (impressora pequena)</option></select></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn cla" id="c-tst-imp">Imprimir teste</button><button class="btn cla" id="c-tst-zap">Ver se o WhatsApp está ligado</button></div></div>
   <div class="cartao"><h3>Outros</h3>
-    <label class="check"><input type="checkbox" id="c-imp"${CFG.impressaoAuto?' checked':''}> Imprimir o comprovante sozinho no fim da compra</label>
     <label class="check"><input type="checkbox" id="c-demo"${CFG.demo?' checked':''}> Modo demonstração (pagamento aprova sozinho e aparecem produtos de teste)</label></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri grande" id="c-salvar">Salvar configurações</button><button class="btn cla" id="c-backup">Baixar cópia de segurança</button><label class="btn cla" style="margin:0">Restaurar cópia<input type="file" id="c-rest" accept=".json" class="oculto"></label></div>`;
   const mc=$('#mp-con');if(mc)mc.onclick=async()=>{
     const token=$('#mp-token').value.trim();if(!token)return toast('Cole o Access Token do Mercado Pago',true);
     mc.disabled=true;mc.textContent='Conectando… (pode levar até 1 minuto)';
-    try{const r=await api('/caixa/conectar',{token,nome:CFG.mercado});CFG.mp={loja:r.loja,chave:r.chave,conta:r.conta,teste:r.teste};salvaCfg();toast('Pix automático conectado');abaConfig();}
+    try{const r=await api('/caixa/conectar',{token,nome:CFG.mercado,...cred()});CFG.reg={loja:r.loja,chave:r.chave};CFG.mp={conta:r.conta,teste:r.teste};salvaCfg();toast('Pix automático conectado');abaConfig();}
     catch(e){toast(e.message,true);mc.disabled=false;mc.textContent='Conectar Pix automático';}
   };
-  const md=$('#mp-desc');if(md)md.onclick=async()=>{if(!confirm('Desconectar o Pix automático? O caixa volta a usar o Pix manual.'))return;await api('/caixa/desconectar',{loja:CFG.mp.loja,chave:CFG.mp.chave},20000).catch(()=>{});CFG.mp=null;salvaCfg();toast('Pix automático desconectado');abaConfig();};
+  const md=$('#mp-desc');if(md)md.onclick=async()=>{if(!confirm('Desconectar o Pix automático? O caixa volta a usar o Pix manual.'))return;const r=await api('/caixa/desconectar',cred(),20000).catch(e=>({erro:e}));if(r&&r.erro&&r.erro.desconectar)CFG.reg=null;CFG.mp=null;salvaCfg();toast('Pix automático desconectado');abaConfig();};
   const mt=$('#mp-testar');if(mt)mt.onclick=async()=>{mt.disabled=true;mt.textContent='Testando…';
-    try{const r=await api('/caixa/pix',{loja:CFG.mp.loja,chave:CFG.mp.chave,valor:100,ref:'TESTE',descricao:'Teste de conexao'});await api('/caixa/pix/cancelar',{loja:CFG.mp.loja,chave:CFG.mp.chave,id:r.id}).catch(()=>{});toast('Tudo certo: o Mercado Pago gerou um Pix de teste (já cancelado).');}
-    catch(e){toast(e.message,true);if(e.desconectar){CFG.mp=null;salvaCfg();abaConfig();return;}}
+    try{const r=await api('/caixa/pix',{...cred(),valor:100,ref:'TESTE',descricao:'Teste de conexao'});await api('/caixa/pix/cancelar',{...cred(),id:r.id}).catch(()=>{});toast('Tudo certo: o Mercado Pago gerou um Pix de teste (já cancelado).');}
+    catch(e){toast(e.message,true);if(e.desconectar){perdeuRegistro();abaConfig();return;}}
     mt.disabled=false;mt.textContent='Testar conexão';};
   $('#c-modo').onchange=e=>$('#c-folga').classList.toggle('oculto',e.target.value!=='folga');
+  $('#c-tst-imp').onclick=()=>{CFG.papel=+$('#c-papel').value||80;montaCupom({id:0,ts:Date.now(),forma:'pix',total:1299,itens:[{nome:'Teste de impressão',qtd:1,peso:0,preco:1299,total:1299}]});imprimir();};
+  $('#c-tst-zap').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Verificando… (pode levar 1 minuto)';
+    try{const r=await fetch(MOTOR+'/caixa/whatsapp',{cache:'no-store'}).then(r=>r.json());toast(r.ligado?'WhatsApp ligado: o comprovante sai na hora':'O WhatsApp do motor está desligado agora. O cliente ainda pode imprimir ou usar o QR Code.',!r.ligado);}
+    catch(_){toast('Sem conexão com o servidor. Confira a internet.',true);}
+    b.disabled=false;b.textContent='Ver se o WhatsApp está ligado';};
   $('#c-hoje').onclick=()=>{CFG.abertoHoje=CFG.abertoHoje===hojeStr()?'':hojeStr();salvaCfg();abaConfig();toast(CFG.abertoHoje?'Autoatendimento liberado hoje':'Liberação de hoje desfeita');};
   $('#c-salvar').onclick=()=>{
     const vf=precoDe($('#c-vf').value),lim=parseInt($('#c-lim').value,10);
@@ -871,9 +1047,11 @@ function abaConfig(){
     if(pinf===ping)return toast('A senha do fiscal e a do gerente precisam ser diferentes',true);
     Object.assign(CFG,{mercado:$('#c-mercado').value.trim()||'Mercado',cnpj:$('#c-cnpj').value.trim(),chavePix:$('#c-chave').value.trim(),nomeRecebedor:$('#c-nomer').value.trim(),cidade:$('#c-cidade').value.trim(),
       limiteItens:lim>0?lim:20,valorFiscal:vf>0?vf:15000,pinFiscal:pinf,pinGerente:ping,cancelaFiscal:$('#c-cancf').checked,
-      balCod:+$('#c-bcod').value,balVal:+$('#c-bval').value,impressaoAuto:$('#c-imp').checked,demo:$('#c-demo').checked});
+      balCod:+$('#c-bcod').value,balVal:+$('#c-bval').value,impressaoAuto:$('#c-imp').checked,demo:$('#c-demo').checked,
+      zap:$('#c-zap').checked,qrCupom:$('#c-qr').checked,papel:+$('#c-papel').value||80});
     CFG.horario={modo:$('#c-modo').value,dias:[...document.querySelectorAll('[data-dia]')].filter(x=>x.checked).map(x=>+x.dataset.dia),inicio:$('#c-ini').value||'07:00',fim:$('#c-fim').value||'22:00'};
     salvaCfg();aplicaMarca();desenhaTeste();toast('Configurações salvas');abreAba('config');
+    if(CFG.reg)api('/caixa/registrar',{nome:CFG.mercado,...cred()},20000).catch(()=>{}); // nome novo também no WhatsApp
   };
   $('#c-backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({CFG,PRODUTOS,VENDAS,OCORR})],{type:'application/json'}));a.download='caixa-livre-copia-'+hojeStr()+'.json';a.click();};
   $('#c-rest').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.CFG||!Array.isArray(d.PRODUTOS))throw 0;if(!confirm('Substituir os dados deste aparelho pela cópia?'))return;CFG=Object.assign({},CFG_PADRAO,d.CFG);PRODUTOS=d.PRODUTOS;VENDAS=d.VENDAS||[];OCORR=d.OCORR||[];salvaCfg();salvaProd();salvaVendas();gravar(K.ocorr,OCORR);aplicaMarca();desenhaTeste();toast('Cópia restaurada');abreAba('config');}catch(_){toast('Arquivo inválido',true);}};r.readAsText(f);};
@@ -882,13 +1060,38 @@ function abaConfig(){
 let eventoInstalar=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();eventoInstalar=e;});
 function abaInstalar(){
-  $('#aba-conteudo').innerHTML=`<div class="cartao"><h3>Como montar o totem</h3>
-  <ol style="line-height:1.7;margin:0;padding-left:22px"><li><b>Aparelho:</b> tablet Android de 10" ou computador com tela, preso num suporte.</li><li><b>Leitor de código de barras USB ou Bluetooth</b> (tipo “teclado”): é só conectar, o sistema já entende. Sem leitor, dá para usar a câmera.</li><li><b>Pagamento:</b> QR do Pix na tela + maquininha do próprio mercado ao lado.</li><li><b>Impressora térmica 80 mm</b> (opcional) para o comprovante.</li><li>Instale como aplicativo (botão abaixo) e deixe em tela cheia.</li></ol>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" id="i-inst">Instalar como aplicativo</button><button class="btn cla" id="i-tela">Tela cheia</button></div>
-  <p class="ajuda-txt">No Android, para travar o tablet só neste app: Configurações › Segurança › Fixar app.</p></div>
-  <div class="cartao"><h3>Importante</h3><p class="ajuda-txt" style="font-size:17px">Os produtos, as vendas e as configurações ficam guardados neste aparelho. Baixe uma cópia de segurança de vez em quando (aba Configurações). O comprovante desta versão não é documento fiscal: a emissão da NFC-e é a próxima etapa.</p></div>`;
+  $('#aba-conteudo').innerHTML=`<div class="cartao"><h3>No computador do caixa que o mercado já tem (Windows)</h3>
+  <p class="ajuda-txt" style="font-size:17px">Não precisa comprar nada: o Caixa Livre usa o mesmo computador, o mesmo leitor de código de barras, a mesma impressora de cupom, a mesma balança etiquetadora e a mesma maquininha do caixa.</p>
+  <ol style="line-height:1.7;margin:0;padding-left:22px">
+    <li><b>Baixe o atalho</b> (botão abaixo) e salve na Área de Trabalho desse computador.</li>
+    <li><b>Clique duas vezes nele:</b> o Caixa Livre abre em tela cheia, travado, e o comprovante sai <b>direto na impressora padrão do Windows</b>, sem aquela janela de imprimir.</li>
+    <li><b>Impressora:</b> deixe a impressora de cupom do caixa como “padrão” no Windows (Configurações › Impressoras). Depois use “Imprimir teste” em Configurações.</li>
+    <li><b>Leitor de código de barras:</b> o mesmo leitor USB do caixa já funciona aqui, sem configurar.</li>
+    <li><b>Produtos e preços:</b> no sistema do caixa, exporte a lista de produtos (Excel ou CSV) e importe na aba Produtos. No fim do dia, a aba Vendas gera a <b>baixa de estoque</b> para importar de volta.</li>
+    <li><b>Para abrir sozinho quando ligar o computador:</b> aperte as teclas <b>Windows + R</b>, digite <code>shell:startup</code>, Enter, e copie o atalho para a pasta que abrir.</li>
+    <li><b>Para sair da tela cheia:</b> Alt + F4.</li>
+  </ol>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" id="i-bat">Baixar atalho para Windows</button></div></div>
+  <div class="cartao"><h3>No tablet ou celular</h3>
+  <ol style="line-height:1.7;margin:0;padding-left:22px"><li>Tablet Android de 10" preso num suporte. Leitor de código de barras Bluetooth (tipo “teclado”) ou a câmera.</li><li>Instale como aplicativo (botão abaixo) e deixe em tela cheia.</li><li>Para travar o tablet só neste app: Configurações › Segurança › Fixar app.</li></ol>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn cla" id="i-inst">Instalar como aplicativo</button><button class="btn cla" id="i-tela">Tela cheia</button></div></div>
+  <div class="cartao"><h3>Importante</h3><p class="ajuda-txt" style="font-size:17px">Os produtos, as vendas e as configurações ficam guardados neste aparelho. Baixe uma cópia de segurança de vez em quando (aba Configurações). O comprovante desta versão não é documento fiscal: a NFC-e continua saindo pelo sistema fiscal do mercado.</p></div>`;
   $('#i-inst').onclick=async()=>{if(eventoInstalar){eventoInstalar.prompt();eventoInstalar=null;}else toast('No Chrome: menu ⋮ › Instalar aplicativo / Adicionar à tela inicial');};
   $('#i-tela').onclick=()=>{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d);};
+  $('#i-bat').onclick=()=>{
+    const url=new URL('./',location.href).href.split('#')[0];
+    const bat=['@echo off','rem Caixa Livre - abre o autoatendimento em tela cheia e imprime direto na impressora padrao','set "URL='+url+'"','set "PERFIL=%LOCALAPPDATA%\\CaixaLivre"',
+      'set "CHROME=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"',
+      'if not exist "%CHROME%" set "CHROME=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
+      'if not exist "%CHROME%" set "CHROME=%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"',
+      'if exist "%CHROME%" (',
+      '  start "" "%CHROME%" --kiosk --kiosk-printing --user-data-dir="%PERFIL%" --no-first-run --disable-session-crashed-bubble "%URL%"',
+      ') else (',
+      '  start "" msedge --kiosk --edge-kiosk-type=fullscreen --kiosk-printing --user-data-dir="%PERFIL%" --no-first-run "%URL%"',
+      ')',''].join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bat],{type:'application/octet-stream'}));a.download='Abrir Caixa Livre.bat';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    toast('Atalho baixado: copie para o computador do caixa e clique duas vezes');
+  };
 }
 
 /* ---------- marca ---------- */
