@@ -1,6 +1,6 @@
 // Caixa Livre: abre sem internet depois de aberto uma vez
 const PREFIXO='caixalivre-';
-const VERSAO=PREFIXO+'c4';
+const VERSAO=PREFIXO+'c5';
 const ARQUIVOS=['./','./index.html','./manifest.json','./qrcode.js','./html5-qrcode.min.js','./comprovante.html','./icone-192.png','./icone-512.png','./icone-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSAO).then(c=>c.addAll(ARQUIVOS)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIXO)&&k!==VERSAO)await caches.delete(k);await self.clients.claim();})());});

@@ -130,6 +130,7 @@ main{max-width:1280px;margin:0 auto;padding:20px}
 .cupom-prev .l{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 .cupom-prev .tot{border-top:2px dashed var(--borda);margin-top:8px;padding-top:8px;font-weight:800;font-size:22px}
 .fechado-ic{font-size:96px}
+.pag-rodape{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .fim-grade{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start;width:100%}
 .fim-grade .cupom-prev{flex:1 1 360px;max-width:520px}
 .cupom-opcoes{flex:0 1 380px;display:flex;flex-direction:column;gap:12px}
@@ -278,7 +279,7 @@ table.tab td.num{text-align:right;white-space:nowrap}
       <button class="opcao" id="opt-cartao"><span class="ic">💳</span><b>Cartão</b><span>Débito ou crédito na maquininha ao lado</span></button>
     </div>
     <div id="pag-area"></div>
-    <button class="btn cla" id="btn-voltar-compra">← Voltar para a compra</button>
+    <div class="pag-rodape"><button class="btn cla" id="btn-voltar-compra">← Voltar para a compra</button><button class="btn cla oculto" id="btn-ir-cartao">Prefiro pagar no cartão</button></div>
   </section>
 
   <!-- FIM -->
@@ -334,7 +335,7 @@ table.tab td.num{text-align:right;white-space:nowrap}
    Arquivo único. Dados ficam neste aparelho (localStorage).
    A cada publicação: mudar APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor).
    ========================================================= */
-const APP_VERSAO='c4';
+const APP_VERSAO='c5';
 const MOTOR='https://motor-whatsapp-keller-ia.onrender.com';
 const K={cfg:'caixalivre.cfg.v1',prod:'caixalivre.produtos.v1',vendas:'caixalivre.vendas.v1',ocorr:'caixalivre.ocorrencias.v1'};
 
@@ -348,7 +349,9 @@ const CFG_PADRAO={
   demo:true,impressaoAuto:false,seq:0,
   zap:true,qrCupom:true,papel:80, // comprovante: WhatsApp do cliente, QR Code na tela, largura da bobina (mm)
   reg:null, // registro deste caixa no motor: {loja,chave}
-  relZap:'',relHora:'21:00',relDias:[], // relatório diário no WhatsApp do dono (relDias: dias já enviados)
+  relZap:'',relHora:'21:00',relDias:[],
+  pixDireto:true, // Finalizar já mostra o QR do Pix (cartão fica num botão)
+  vinc:null, // lista de produtos ligada ao sistema do mercado: {tipo:'arquivo'|'link',nome,url,marca,quando,n} // relatório diário no WhatsApp do dono (relDias: dias já enviados)
   mp:null // Pix automático: {conta,teste} (o token do Mercado Pago fica só no motor)
 };
 const DEMO_PRODUTOS=[
@@ -371,7 +374,9 @@ if(CFG.mp&&CFG.mp.loja&&!CFG.reg)CFG.reg={loja:CFG.mp.loja,chave:CFG.mp.chave}; 
 let PRODUTOS=ler(K.prod,null);
 if(!PRODUTOS){PRODUTOS=[];for(const p of DEMO_PRODUTOS)PRODUTOS.push({ean:p[0],nome:p[1],preco:p[2],balanca:'',fiscal:!!p[4],demo:true});for(const b of DEMO_BALANCA)PRODUTOS.push({ean:'',nome:b[1],preco:b[2],balanca:b[0],fiscal:false,demo:true});gravar(K.prod,PRODUTOS);}
 let VENDAS=ler(K.vendas,[]);let OCORR=ler(K.ocorr,[]);
-const salvaCfg=()=>gravar(K.cfg,CFG),salvaProd=()=>gravar(K.prod,PRODUTOS);
+let IDX=null;
+const salvaCfg=()=>gravar(K.cfg,CFG),salvaProd=()=>{IDX=null;return gravar(K.prod,PRODUTOS);};
+function indice(){if(!IDX){IDX={ean:new Map(),bal:new Map()};for(const p of PRODUTOS){if(p.ean)IDX.ean.set(semZero(p.ean),p);if(p.balanca)IDX.bal.set(semZero(p.balanca),p);}}return IDX;}
 function salvaVendas(){if(VENDAS.length>5000)VENDAS=VENDAS.slice(-5000);gravar(K.vendas,VENDAS);}
 function ocorrencia(tipo,texto){OCORR.push({ts:Date.now(),tipo,texto});if(OCORR.length>3000)OCORR=OCORR.slice(-3000);gravar(K.ocorr,OCORR);}
 
@@ -439,19 +444,20 @@ const qtdTotal=()=>CARRINHO.reduce((s,i)=>s+(i.peso?1:i.qtd),0);
 const totalCompra=()=>CARRINHO.reduce((s,i)=>s+i.total,0);
 const pendentes=()=>CARRINHO.filter(i=>i.pendente);
 
-function achaProduto(codigo){const c=semZero(codigo);return PRODUTOS.find(p=>p.ean&&semZero(p.ean)===c);}
+function achaProduto(codigo){return indice().ean.get(semZero(codigo));}
 function lerEtiquetaBalanca(codigo){
   if(codigo.length!==13||codigo[0]!=='2')return null;
   const cod=semZero(codigo.substr(1,CFG.balCod));
   const val=parseInt(codigo.substr(12-CFG.balVal,CFG.balVal),10);
-  const p=PRODUTOS.find(x=>x.balanca&&semZero(x.balanca)===cod);
+  const p=indice().bal.get(cod);
   if(!p||!(val>0))return null;
   return {p,val};
 }
 
 function bipar(bruto){
   const codigo=soDig(bruto);if(!codigo)return;
-  if(telaAtual==='gerente'||telaAtual==='fim'||telaAtual==='pagamento')return;
+  if(telaAtual==='gerente'||telaAtual==='pagamento')return;
+  if(telaAtual==='fim'){clearInterval(concluir.t);vendaFim=null;} // próximo cliente não espera a contagem
   if(!caixaAberto()){telaInicial();return;}
   ultimoMov=Date.now();
   if(telaAtual!=='compra')mostra('compra');
@@ -606,8 +612,9 @@ let pagTimer=null,pagForma='';
 function irPagamento(){
   if(!CARRINHO.length)return;
   if(pendentes().length){somErro();abreModal(`<h2>Falta a liberação do fiscal</h2><p>${pendentes().map(i=>'<b>'+esc(i.nome)+'</b>').join(', ')} precisa(m) ser liberado(s) pelo fiscal antes do pagamento.</p><div class="acoes"><button class="btn cla" data-fecha>Voltar</button><button class="btn pri" id="m-ch">Chamar fiscal</button></div>`);$('#m-ch').onclick=()=>{fechaModal();chamarFiscal('Liberar produtos para pagamento');};return;}
-  $('#pag-total').textContent=reais(totalCompra());$('#pag-area').innerHTML='';$('#pag-opcoes').classList.remove('oculto');
+  $('#pag-total').textContent=reais(totalCompra());$('#pag-area').innerHTML='';$('#pag-opcoes').classList.remove('oculto');$('#btn-ir-cartao').classList.add('oculto');
   mostra('pagamento');
+  if(CFG.pixDireto)$('#opt-pix').onclick(); // um toque a menos: o QR do Pix já aparece
 }
 function limpaPag(){clearTimeout(pagTimer);clearInterval(pagTimer);pagTimer=null;}
 $('#btn-voltar-compra').onclick=async()=>{
@@ -628,9 +635,14 @@ function brCode(chave,valorC,nome,cidade,txid){
 }
 function qrSvg(txt){const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true});}
 
-$('#opt-pix').onclick=()=>{
-  pagForma='pix';limpaPag();ultimoMov=Date.now();$('#pag-opcoes').classList.add('oculto');
-  if(CFG.mp)return pixAutomatico();
+$('#btn-ir-cartao').onclick=async()=>{
+  if(pixAtual){const id=pixAtual.id;pixAtual=null;api('/caixa/pix/cancelar',{...cred(),id},20000).then(r=>{if(r&&r.aprovado)concluir('pix','mercadopago',id);}).catch(()=>{});}
+  $('#opt-cartao').onclick();
+};
+$('#opt-pix').onclick=(manual)=>{
+  pagForma='pix';limpaPag();ultimoMov=Date.now();$('#pag-opcoes').classList.add('oculto');$('#btn-ir-cartao').classList.remove('oculto');
+  // Sem internet e com chave cadastrada: vai direto no Pix pela chave (o fiscal confere)
+  if(CFG.mp&&manual!=='chave'&&!(navigator.onLine===false&&CFG.chavePix))return pixAutomatico();
   const total=totalCompra();const semChave=!CFG.chavePix;
   const txid='CL'+(CFG.seq+1)+Date.now().toString(36).toUpperCase();
   const codigo=brCode(semChave?'00000000000':CFG.chavePix,total,CFG.nomeRecebedor||CFG.mercado,CFG.cidade,txid);
@@ -642,7 +654,7 @@ $('#opt-pix').onclick=()=>{
   esperaConfirmacao('#pix-status','pix');
 };
 $('#opt-cartao').onclick=()=>{
-  pagForma='cartao';limpaPag();ultimoMov=Date.now();$('#pag-opcoes').classList.add('oculto');
+  pagForma='cartao';limpaPag();ultimoMov=Date.now();$('#pag-opcoes').classList.add('oculto');$('#btn-ir-cartao').classList.add('oculto');
   $('#pag-area').innerHTML=`<div class="pix-box" style="flex-direction:column;text-align:center"><div class="maq">💳</div><h2 style="margin:0;font-size:30px">Use a maquininha ao lado</h2><p style="font-size:20px;color:var(--suave);margin:6px 0 0">Valor: <b>${reais(totalCompra())}</b> · insira ou aproxime o cartão</p><div style="margin-top:16px" id="cartao-status"></div></div>`;
   esperaConfirmacao('#cartao-status','cartao');
 };
@@ -656,7 +668,7 @@ async function pixAutomatico(){
     <div style="margin-top:16px" id="pix-status"><div class="espera"><span class="spin"></span><span>Gerando o Pix…</span></div></div></div></div>`;
   const ref='CL'+((CFG.seq||0)+1)+'T'+Date.now().toString(36);
   try{
-    const r=await api('/caixa/pix',{...cred(),valor:total,ref,descricao:'Compra no '+CFG.mercado});
+    const r=await api('/caixa/pix',{...cred(),valor:total,ref,descricao:'Compra no '+CFG.mercado},25000);
     if(telaAtual!=='pagamento'||pagForma!=='pix'){api('/caixa/pix/cancelar',{...cred(),id:r.id}).catch(()=>{});return;}
     pixAtual={id:r.id,valor:total,inicio:Date.now()};
     $('#mp-qr').innerHTML=qrSvg(r.qr);
@@ -666,6 +678,8 @@ async function pixAutomatico(){
     consultaPix();
   }catch(e){
     if(e.desconectar)perdeuRegistro();
+    if(telaAtual!=='pagamento'||pagForma!=='pix')return;
+    if(CFG.chavePix){ocorrencia('ajuda','Pix automático fora do ar ('+e.message+'): usou o Pix pela chave');return $('#opt-pix').onclick('chave');}
     somErro();ocorrencia('ajuda','Pix automático com erro: '+e.message);
     $('#pag-area').innerHTML=`<div class="cartao" style="max-width:700px"><h3>Não deu para gerar o Pix</h3><p class="ajuda-txt" style="font-size:18px">${esc(e.message)}</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button class="btn pri" id="pix-denovo">Tentar de novo</button><button class="btn cla" id="pix-cartao">Pagar no cartão</button><button class="btn cla" id="pix-fiscal">Chamar fiscal</button></div></div>`;
@@ -917,6 +931,7 @@ function abaResumo(){
   <tr><td>Códigos sem cadastro</td><td class="num">${cont('nao_cadastrado')}</td></tr>
   <tr><td>Compras abandonadas</td><td class="num">${cont('abandono')}</td></tr></table>
   <p class="ajuda-txt">Muitos cancelamentos ou códigos sem cadastro? Veja a aba Ocorrências.</p></div>
+  <div class="cartao"><b>Preços automáticos:</b> ${textoVinc()}</div>
   <div class="cartao"><b>Comprovante:</b> ${[CFG.zap?'WhatsApp':'',CFG.qrCupom?'QR Code no celular':'','papel '+(+CFG.papel===58?'58':'80')+' mm'].filter(Boolean).join(' · ')} · ${v.filter(x=>x.zap).length} enviado(s) no WhatsApp hoje</div>
   <div class="cartao"><b>Pix:</b> ${CFG.mp?'automático pelo Mercado Pago ('+esc(CFG.mp.conta||'')+') · fecha sozinho':'manual · o fiscal confirma (conecte o Pix automático em Configurações)'}</div>
   ${CFG.demo?'<div class="cartao" style="background:var(--amarelo)"><b>Modo demonstração ligado.</b> Aparecem produtos de teste'+(CFG.mp?' e o cartão aprova sozinho (o Pix é de verdade, pelo Mercado Pago).':' e o pagamento aprova sozinho.')+' Para usar de verdade, desligue em Configurações.</div>':''}`;
@@ -925,6 +940,17 @@ function abaResumo(){
 
 function abaProdutos(){
   $('#aba-conteudo').innerHTML=`
+  <div class="cartao"><h3>Preços que se atualizam sozinhos</h3>
+    <p class="ajuda-txt">No sistema do mercado, salve a lista de produtos <b>sempre no mesmo arquivo</b> (por exemplo, uma exportação em Excel ou CSV numa pasta do computador do caixa). Ligue esse arquivo aqui uma vez: o Caixa Livre confere a cada 5 minutos e atualiza preços e produtos novos sozinho. Também aceita um link (planilha publicada na internet).</p>
+    <p style="font-size:17px;margin:8px 0" id="vinc-status">${textoVinc()}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+      ${'showOpenFilePicker' in window?'<button class="btn pri" id="vinc-arq">Ligar ao arquivo do sistema</button>':''}
+      <label style="margin:0;flex:1;min-width:240px">Ou o link da lista<input id="vinc-url" placeholder="https://…" value="${esc(CFG.vinc&&CFG.vinc.tipo==='link'?CFG.vinc.url:'')}"></label>
+      <button class="btn cla" id="vinc-link">Ligar ao link</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">${CFG.vinc?`${vincPrecisaPermissao?'<button class="btn pri" id="vinc-reativa">Reativar</button>':''}<button class="btn cla" id="vinc-agora">Atualizar agora</button><button class="btn cla" id="vinc-desliga">Desligar</button>`:''}</div>
+    ${'showOpenFilePicker' in window?'':'<p class="ajuda-txt">Neste aparelho só dá para ligar por link. Para ligar um arquivo, use o Chrome ou o Edge no computador do caixa.</p>'}
+  </div>
   <div class="cartao"><h3>Cadastrar ou alterar produto</h3>
     <div class="grade2">
       <label>Código de barras<input id="p-ean" inputmode="numeric" placeholder="Passe no leitor ou digite"><small>Deixe vazio se for vendido na balança.</small></label>
@@ -935,7 +961,7 @@ function abaProdutos(){
     <label class="check"><input type="checkbox" id="p-fiscal"> Pede liberação do fiscal (bebida alcoólica, cigarro…)</label>
     <div class="acoes" style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="p-salvar">Salvar produto</button><button class="btn cla" id="p-limpar">Limpar</button></div>
   </div>
-  <div class="cartao"><h3>Importar planilha</h3>
+  <div class="cartao"><h3>Importar planilha (uma vez)</h3>
     <p class="ajuda-txt">Use a lista de produtos que o <b>sistema do mercado já tem</b>: no sistema do caixa, exporte a lista de produtos (Excel ou CSV) e escolha o arquivo aqui. O Caixa Livre acha sozinho as colunas de código de barras, descrição e preço de venda. Também dá para colar linhas no formato <b>código;nome;preço</b> (opcional: <b>;código da balança;fiscal</b>).</p>
     <textarea id="imp-txt" rows="4" placeholder="código;nome;preço"></textarea><div id="imp-res"></div>
     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="imp-ok">Importar</button><label class="btn cla" style="margin:0">Escolher arquivo<input type="file" id="imp-arq" accept=".csv,.txt,.xlsx,.xlsm,.xls" class="oculto"></label><button class="btn cla" id="exp-prod">Exportar produtos</button>${PRODUTOS.some(p=>p.demo)?'<button class="btn verm" id="apaga-demo">Apagar produtos de teste</button>':''}</div>
@@ -960,15 +986,19 @@ function abaProdutos(){
   };
   $('#p-ean').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const p=achaProduto($('#p-ean').value);if(p){editando=PRODUTOS.indexOf(p);$('#p-nome').value=p.nome;$('#p-preco').value=(p.preco/100).toFixed(2).replace('.',',');$('#p-fiscal').checked=!!p.fiscal;}$('#p-nome').focus();}});
   $('#imp-ok').onclick=()=>importar(linhasDeTexto($('#imp-txt').value));
+  const vincFim=async(msg)=>{const r=await atualizaLista(true);if(r)toast(msg+': '+r.n+' produto(s)');else if(vincErro)toast(vincErro,true);else if(vincPrecisaPermissao)toast('Permita a leitura do arquivo para continuar',true);abaProdutos();};
+  const bArq=$('#vinc-arq');if(bArq)bArq.onclick=async()=>{
+    try{const [h]=await window.showOpenFilePicker({types:[{description:'Lista de produtos',accept:{'text/csv':['.csv','.txt'],'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx','.xlsm']}}],multiple:false});
+      await idbSet('vincArquivo',h);CFG.vinc={tipo:'arquivo',nome:h.name};salvaCfg();vincPrecisaPermissao=false;await vincFim('Arquivo ligado');}
+    catch(e){if(e&&e.name!=='AbortError')toast('Não consegui ligar o arquivo: '+e.message,true);}};
+  $('#vinc-link').onclick=async()=>{const url=$('#vinc-url').value.trim();if(!/^https:\/\//i.test(url))return toast('Cole um link que comece com https://',true);
+    CFG.vinc={tipo:'link',url,nome:url.replace(/^https:\/\//,'').slice(0,60)};salvaCfg();await idbDel('vincArquivo').catch(()=>{});await vincFim('Link ligado');};
+  const bRe=$('#vinc-reativa');if(bRe)bRe.onclick=async()=>{const h=await idbGet('vincArquivo');if(h&&(await h.requestPermission({mode:'read'}))==='granted'){vincPrecisaPermissao=false;await vincFim('Reativado');}};
+  const bAg=$('#vinc-agora');if(bAg)bAg.onclick=()=>vincFim('Lista atualizada');
+  const bDe=$('#vinc-desliga');if(bDe)bDe.onclick=async()=>{CFG.vinc=null;salvaCfg();await idbDel('vincArquivo').catch(()=>{});vincErro='';vincPrecisaPermissao=false;toast('Atualização automática desligada');abaProdutos();};
   $('#imp-arq').onchange=async e=>{const f=e.target.files[0];if(!f)return;
     try{
-      if(/\.(xlsx|xlsm|xls)$/i.test(f.name)){
-        toast('Lendo a planilha…');
-        await carregaScript('xlsx.mini.min.js',()=>window.XLSX);
-        const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
-        const ws=wb.Sheets[wb.SheetNames[0]];
-        importar(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}));
-      }else importar(linhasDeTexto(textoDoArquivo(await f.arrayBuffer())));
+      importar(await lerArquivoLinhas(f));
     }catch(err){toast('Não consegui ler esse arquivo. Salve como .xlsx ou .csv e tente de novo.',true);}
     e.target.value='';};
   $('#exp-prod').onclick=()=>baixar('produtos-caixa-livre.csv','codigo;nome;preco;codigo_balanca;fiscal\n'+PRODUTOS.map(p=>[p.ean,p.nome,(p.preco/100).toFixed(2).replace('.',','),p.balanca||'',p.fiscal?'sim':''].join(';')).join('\n'));
@@ -1005,26 +1035,85 @@ function colunasPeloTitulo(cab){
   };
   return col.nome>=0&&col.preco>=0&&(col.ean>=0||col.balanca>=0)?col:null;
 }
-function importar(linhas){
+// Junta a lista ao cadastro (rápido mesmo com milhares de linhas). Não apaga produto que saiu da lista.
+function importarDados(linhas){
   linhas=(linhas||[]).map(l=>(Array.isArray(l)?l:[l]).map(x=>String(x??'').trim())).filter(l=>l.some(x=>x));
-  if(!linhas.length)return toast('Nada para importar',true);
+  if(!linhas.length)return null;
   let col=null,ini=0;
   for(let k=0;k<Math.min(5,linhas.length);k++){const c=colunasPeloTitulo(linhas[k]);if(c){col=c;ini=k+1;break;}}
   if(!col)col={ean:0,nome:1,preco:2,balanca:3,fiscal:4};
-  let n=0,novos=0,err=0;
+  const porEan=new Map(),porBal=new Map();
+  PRODUTOS.forEach((p,k)=>{if(p.ean)porEan.set(semZero(p.ean),k);if(p.balanca)porBal.set(semZero(p.balanca),k);});
+  let n=0,novos=0,err=0,precos=0;
   for(const c of linhas.slice(ini)){
     const ean=soDig(c[col.ean]||''),nome=(c[col.nome]||'').replace(/\s+/g,' ').slice(0,80),preco=precoDe(c[col.preco]),bal=col.balanca>=0?soDig(c[col.balanca]||''):'',fiscal=col.fiscal>=0&&/^(s|sim|1|x|true|verdadeiro)$/i.test(c[col.fiscal]||'');
     const eanOk=ean.length>=8?ean:'';
     if(!nome||!(preco>0)||(!eanOk&&!bal)){err++;continue;}
-    const i=PRODUTOS.findIndex(p=>(eanOk&&p.ean&&semZero(p.ean)===semZero(eanOk))||(bal&&p.balanca&&semZero(p.balanca)===semZero(bal)));
+    let i=eanOk&&porEan.has(semZero(eanOk))?porEan.get(semZero(eanOk)):(bal&&porBal.has(semZero(bal))?porBal.get(semZero(bal)):-1);
     const obj={ean:eanOk,nome,preco,balanca:bal,fiscal:fiscal||(i>=0&&!!PRODUTOS[i].fiscal)};
-    if(i>=0)PRODUTOS[i]=obj;else{PRODUTOS.push(obj);novos++;}n++;
+    if(i>=0){if(PRODUTOS[i].preco!==preco)precos++;PRODUTOS[i]=obj;}else{i=PRODUTOS.push(obj)-1;novos++;}
+    if(eanOk)porEan.set(semZero(eanOk),i);if(bal)porBal.set(semZero(bal),i);n++;
   }
-  salvaProd();abaProdutos();
-  const cab=ini?linhas[ini-1]:null;
+  if(n&&PRODUTOS.some(p=>p.demo))PRODUTOS=PRODUTOS.filter(p=>!p.demo); // lista de verdade: some com os produtos de teste
+  salvaProd();
+  return {n,novos,err,precos,col,cab:ini?linhas[ini-1]:null};
+}
+function importar(linhas){
+  const r=importarDados(linhas);if(!r)return toast('Nada para importar',true);
+  abaProdutos();
+  const {n,novos,err,col,cab}=r;
   const usou=cab?`Colunas usadas: código de barras = <b>${esc(cab[col.ean]||'—')}</b>, descrição = <b>${esc(cab[col.nome])}</b>, preço = <b>${esc(cab[col.preco])}</b>${col.balanca>=0?`, balança = <b>${esc(cab[col.balanca])}</b>`:''}.`:'Sem títulos de coluna: li na ordem código; nome; preço.';
   $('#imp-res').innerHTML=`<p class="ajuda-txt" style="font-size:16px;margin-top:10px">✅ ${n} produto(s) atualizado(s) (${novos} novo(s))${err?` · ${err} linha(s) sem código de barras ou sem preço ficaram de fora`:''}.<br>${usou}</p>`;
   toast(`${n} produto(s) importado(s)`,!n);
+}
+async function lerArquivoLinhas(f){
+  if(/\.(xlsx|xlsm|xls)$/i.test(f.name||'')){
+    await carregaScript('xlsx.mini.min.js',()=>window.XLSX);
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+  }
+  return linhasDeTexto(textoDoArquivo(await f.arrayBuffer()));
+}
+
+/* ---------- preços sozinhos: lista ligada ao sistema do mercado ---------- */
+// O sistema do mercado salva a lista de produtos sempre no mesmo arquivo (ou num link). O Caixa Livre confere a cada 5 minutos.
+const idb=(modo,fn)=>new Promise((ok,erro)=>{const r=indexedDB.open('caixalivre',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+  r.onsuccess=()=>{const t=r.result.transaction('kv',modo);const q=fn(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>erro(t.error);};r.onerror=()=>erro(r.error);});
+const idbGet=k=>idb('readonly',st=>st.get(k)),idbSet=(k,v)=>idb('readwrite',st=>st.put(v,k)),idbDel=k=>idb('readwrite',st=>st.delete(k));
+const resumoTexto=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+h;};
+let vincPrecisaPermissao=false,vincOcupado=false,vincErro='';
+async function atualizaLista(forcar){
+  const v=CFG.vinc;if(!v||vincOcupado||telaAtual==='pagamento')return null;
+  vincOcupado=true;
+  try{
+    let linhas,marca;
+    if(v.tipo==='arquivo'){
+      const h=await idbGet('vincArquivo');if(!h)throw new Error('Arquivo não encontrado. Ligue o arquivo de novo.');
+      if((await h.queryPermission({mode:'read'}))!=='granted'){vincPrecisaPermissao=true;return null;}
+      vincPrecisaPermissao=false;
+      const f=await h.getFile();marca=f.lastModified+':'+f.size;
+      if(!forcar&&marca===v.marca)return null;
+      linhas=await lerArquivoLinhas(f);
+    }else{
+      const resp=await fetch(v.url,{cache:'no-store'});if(!resp.ok)throw new Error('O link respondeu com erro '+resp.status+'.');
+      if(/\.(xlsx|xlsm)(\?|$)/i.test(v.url)){const buf=await resp.arrayBuffer();marca=buf.byteLength+':'+resumoTexto(new TextDecoder('latin1').decode(new Uint8Array(buf).slice(0,4096)));if(!forcar&&marca===v.marca)return null;linhas=await lerArquivoLinhas(new File([buf],'lista.xlsx'));}
+      else{const txt=textoDoArquivo(await resp.arrayBuffer());marca=resumoTexto(txt);if(!forcar&&marca===v.marca)return null;linhas=linhasDeTexto(txt);}
+    }
+    const r=importarDados(linhas);if(!r||!r.n)throw new Error('Não achei produtos com código e preço nessa lista.');
+    Object.assign(CFG.vinc,{marca,quando:Date.now(),n:r.n,precos:r.precos,novos:r.novos});salvaCfg();vincErro='';
+    if(r.precos||r.novos)ocorrencia('lista','Lista do sistema atualizada: '+r.precos+' preço(s) mudaram, '+r.novos+' produto(s) novo(s)');
+    if(telaAtual==='gerente'&&abaAtual==='produtos')abaProdutos();
+    return r;
+  }catch(e){vincErro=e&&e.message?e.message:String(e);return null;}
+  finally{vincOcupado=false;}
+}
+setInterval(()=>atualizaLista(false),5*60*1000);setTimeout(()=>atualizaLista(false),3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualizaLista(false);});
+function textoVinc(){
+  const v=CFG.vinc;if(!v)return 'Desligada: os preços só mudam quando você importa a planilha.';
+  const onde=v.tipo==='arquivo'?'ao arquivo <b>'+esc(v.nome)+'</b>':'ao link <b>'+esc(v.nome)+'</b>';
+  const ult=v.quando?`Última atualização: ${new Date(v.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} (${v.n} produtos${v.precos?`, ${v.precos} preço(s) mudaram`:''}).`:'Ainda não atualizou.';
+  return `Ligada ${onde}. Confere a cada 5 minutos. ${ult}`+(vincPrecisaPermissao?' <b style="color:var(--vermelho)">O navegador pediu permissão de novo: toque em “Reativar”.</b>':'')+(vincErro?` <b style="color:var(--vermelho)">Problema: ${esc(vincErro)}</b>`:'');
 }
 function baixar(nome,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv;charset=utf-8'}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 
@@ -1050,7 +1139,7 @@ function abaVendas(){
 }
 
 function abaOcorr(){
-  const nomes={ajuda:'Chamada do fiscal',cancelamento:'Cancelamento',liberacao:'Liberação',nao_cadastrado:'Sem cadastro',abandono:'Abandono',relatorio:'Relatório do dono'};
+  const nomes={ajuda:'Chamada do fiscal',cancelamento:'Cancelamento',liberacao:'Liberação',nao_cadastrado:'Sem cadastro',abandono:'Abandono',relatorio:'Relatório do dono',lista:'Lista de preços'};
   const o=OCORR.slice().reverse().slice(0,300);
   $('#aba-conteudo').innerHTML=`<div class="cartao"><h3>Últimas ocorrências</h3>${o.length?`<table class="tab"><tr><th>Quando</th><th>Tipo</th><th>Detalhe</th></tr>`+o.map(x=>`<tr><td>${dataHora(x.ts)}</td><td>${nomes[x.tipo]||x.tipo}</td><td>${esc(x.texto)}</td></tr>`).join('')+'</table>':'<p class="ajuda-txt">Nenhuma ocorrência ainda.</p>'}</div>`;
 }
