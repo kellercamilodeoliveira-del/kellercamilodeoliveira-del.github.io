@@ -191,3 +191,9 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Versão c5 (otimização): busca de produto por índice (Map; 20 mil produtos ≈ 0,01 ms por leitura) e importação sem laço duplo; "Finalizar" já mostra o QR do Pix (`CFG.pixDireto`, cartão num botão); bipar na tela final começa a próxima compra na hora; Pix automático espera no máximo 25 s e, se o motor falhar ou o caixa estiver sem internet, cai no Pix pela chave (`CFG.chavePix`, fiscal confere). Preços sozinhos (`CFG.vinc`): aba Produtos liga o arquivo que o sistema do mercado exporta (File System Access, handle guardado no IndexedDB `caixalivre`/`kv`/`vincArquivo`; só Chrome/Edge de computador) ou um link https; confere a cada 5 min e quando a tela volta; importa só se o arquivo mudou; não apaga produto que saiu da lista; se o navegador pedir permissão de novo, aparece "Reativar". Importar lista de verdade apaga os produtos de teste.
 - Ainda não tem: integração da maquininha (TEF; cartão continua com o fiscal confirmando fora do modo demonstração) e emissão de NFC-e (comprovante atual não é documento fiscal; próxima etapa via DuaPi.NFe).
 - PWA (`sw.js`, `PREFIXO='caixalivre-'`). A cada publicação: subir APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor); o totem atualiza sozinho quando está na tela inicial.
+
+## Comprovante de Entrega (Keller IA, uso do Keller)
+- App: https://kellercamilodeoliveira-del.github.io/apps/comprovante-entrega/
+- Registra entrega de produtos (luvas/EPI) em mercados: cliente, produtos, foto, nome e assinatura de quem recebeu, GPS; gera PDF com código de verificação e envia pelo WhatsApp. Tem histórico, relatório por período e cópia de segurança.
+- Dados ficam só no celular (IndexedDB `comprovante-entrega`, ajustes em localStorage `ce_cfg2`). Não mudar esses nomes, senão o histórico some.
+- Funciona sem internet depois de aberto uma vez (sw.js). Subir a VERSAO do sw.js a cada publicação.
