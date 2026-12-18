@@ -378,7 +378,7 @@ function abrirPainelMaster(testando){
   limpar();if(unsubMaster)unsubMaster();
   if(!testando){tela={v:'master'};render();}
   unsubMaster=onSnapshot(collection(fs,'os_oficinas'),s=>{
-    MODO='master';OFICINAS=s.docs.map(d=>({id:d.id,...d.data()})).filter(o=>o.tipo!=='quadro').sort((a,b)=>(a.nome||'').localeCompare(b.nome||'')); // equipes do Quadro de Tarefas não aparecem aqui
+    MODO='master';OFICINAS=s.docs.map(d=>({id:d.id,...d.data()})).filter(o=>o.tipo!=='quadro'&&o.tipo!=='crm').sort((a,b)=>(a.nome||'').localeCompare(b.nome||'')); // equipes do Quadro de Tarefas não aparecem aqui
     if(tela.v==='master'||tela.v==='carregando'){tela={v:'master'};render();}
   },e=>{MODO=null;tela=negado(e)?{v:'semCadastro'}:{v:'erro',msg:erroTxt(e)};render();});
 }

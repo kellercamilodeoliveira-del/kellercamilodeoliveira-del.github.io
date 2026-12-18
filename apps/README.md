@@ -154,6 +154,20 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Instalar como app: botão "Instalar app" no topo e no login (Android/computador instala direto; iPhone mostra o passo a passo do Safari).
 - Publicar: subir `APP_VERSAO` (index.html), `VERSAO` (sw.js) e `version.json` com o mesmo valor (t2, t3…). O app aberto se atualiza sozinho.
 
+## CRM (produto Keller IA, multiempresa) — primeira empresa: GERS Florestal
+- App: https://kellercamilodeoliveira-del.github.io/apps/crm/ (arquivo único `apps/crm/index.html`).
+- Demonstração sem login (dados fictícios, nada é salvo): https://kellercamilodeoliveira-del.github.io/apps/crm/?demo=1
+- Quem usa na GERS: diretoria / gerência. Acompanha Contratantes (Bracell, Suzano, Multibio / Lacan), Produtores rurais/fazendas e Fornecedores/parceiros.
+- Abas: Painel (indicadores + "Para fazer" + resumo no WhatsApp) · Negócios (funil: Contato inicial, Proposta enviada, Negociação, Fechado, Perdido) · Contratos (aviso antes de vencer: 30/60/90/120/180 dias) · Ocorrências (reclamação, pendência, não conformidade, solicitação, elogio) · Cadastros (contatos, histórico de ligações/reuniões/visitas com próximo retorno).
+- Receita = contratos de contratantes; contratos de fornecedores e produtores (arrendamento) contam como custo.
+- NÃO tem regras próprias no Firebase: usa as coleções e regras das Fichas do MR Truck (`escritorio-c3acb`), igual ao Quadro de Tarefas.
+  - Empresa = documento em `os_oficinas` com `tipo:'crm'` e `membros:[{uid,nome,ativo}]`; status ativo|teste|bloqueado e fimTeste.
+  - Dados em `os_oficinas/{empresa}/crm_contas | crm_oport | crm_contratos | crm_ocorr | crm_ativ`.
+  - Pessoa = `os_usuarios/{uid}` com `papel:'crm'`, `oficinaId` e `equipeId` = empresa.
+  - Os painéis do MR Truck (Fichas e Estoque) escondem `tipo:'crm'` (e `tipo:'quadro'`) da lista de oficinas.
+- Administrador = regra `pontoMaster()`. Painel: criar empresa (opção de já cadastrar Bracell, Suzano e Multibio / Lacan), Liberar / Teste 7 dias / Bloquear, liberar login de cada pessoa, abrir o CRM de qualquer empresa.
+- Publicar: subir `APP_VERSAO` (index.html), `VERSAO` (sw.js, `PREFIXO='crm-'`) e `version.json` com o mesmo valor (c2, c3…). O app aberto se atualiza sozinho.
+
 ## Votação por Link (produto Keller IA)
 - App: https://kellercamilodeoliveira-del.github.io/apps/votacao/ (arquivo único `apps/votacao/index.html`). Sem login: quem cria recebe o link de votar e o link do painel (`?v=<id>&k=<chave>`); quem vota usa só `?v=<id>`.
 - Dados: Firebase `escritorio-c3acb`, coleção `config` (já liberada para leitura e escrita pública, a mesma que o motor usa), documentos `votacao-<id>`. Campos: `tipo:'votacao'`, `pergunta`, `descricao`, `opcoes` (lista), contadores `v0`, `v1`… e `total` (somados com increment), `aberta`, `resultado` ('sempre' | 'fim'), `adminHash` (sha256 da chave do painel), `criado`. Nenhuma regra nova no Firebase.
