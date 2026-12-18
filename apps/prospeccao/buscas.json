@@ -16,5 +16,6 @@
 {"data": "2026-12-16", "hora": "07:00", "novas": 26, "A": 9, "B": 17, "C": 0, "ig": 1, "cidades": "Bauru, Jaú, Barra Bonita", "linha": "servicos"},
 {"data": "2026-12-16", "hora": "07:51", "novas": 40, "A": 4, "B": 36, "C": 0, "ig": 5, "cidades": "Botucatu, Bauru, Jaú, Lençóis Paulista, São Manuel"},
 {"data": "2026-12-17", "hora": "07:01", "novas": 25, "A": 1, "B": 24, "C": 0, "ig": 1, "cidades": "Barra Bonita, Agudos, Jaú, Pederneiras", "linha": "servicos"},
-{"data": "2026-12-17", "hora": "07:54", "novas": 33, "A": 1, "B": 32, "C": 0, "ig": 1, "cidades": "Agudos, Lençóis Paulista, Pederneiras, Bauru, Barra Bonita"}
+{"data": "2026-12-17", "hora": "07:54", "novas": 33, "A": 1, "B": 32, "C": 0, "ig": 1, "cidades": "Agudos, Lençóis Paulista, Pederneiras, Bauru, Barra Bonita"},
+{"data": "2026-12-18", "hora": "06:54", "novas": 24, "A": 6, "B": 18, "C": 0, "ig": 5, "cidades": "Jaú, Lençóis Paulista, Botucatu, Bauru, Agudos", "linha": "servicos"}
 ]
