@@ -211,3 +211,8 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Registra entrega de produtos (luvas/EPI) em mercados: cliente, produtos, foto, nome e assinatura de quem recebeu, GPS; gera PDF com código de verificação e envia pelo WhatsApp. Tem histórico, relatório por período e cópia de segurança.
 - Dados ficam só no celular (IndexedDB `comprovante-entrega`, ajustes em localStorage `ce_cfg2`). Não mudar esses nomes, senão o histórico some.
 - Funciona sem internet depois de aberto uma vez (sw.js). Subir a VERSAO do sw.js a cada publicação.
+
+## Horário Certo — Agenda online (DEMONSTRAÇÃO para vender)
+- Link: https://kellercamilodeoliveira-del.github.io/apps/agenda/ (painel direto: `?dono=1`). Arquivo único `apps/agenda/index.html`.
+- Inspirada no Booksy: cliente busca, escolhe serviço/profissional/horário livre e agenda; "Meus horários" (remarcar, cancelar, avaliar, agendar de novo); Painel do dono com agenda por profissional, clientes e lembretes no WhatsApp.
+- Dados de exemplo gerados no navegador (4 estabelecimentos fictícios); o que a pessoa testa fica só no aparelho (localStorage `horario-certo-demo-v1`). Sem login e sem banco. Não é sistema de cliente em produção.
