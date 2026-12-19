@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141413">
+<meta name="robots" content="noindex">
+<title>Roteiro SPIN · Keller IA</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<style>
+:root{--fundo:#FAF9F5;--cartao:#F0EEE6;--texto:#141413;--apoio:#5E5D59;--destaque:#B5512F;--terra:#D97757;--linha:#D8D5CB;--escuro:#141413;--escuro2:#262624;--claro:#FAF9F5;--apoio-esc:#B0AEA5;--ok:#2F6B45}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fundo);color:var(--texto);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px}
+input,textarea,select{font:inherit;color:var(--texto);background:#fff;border:2px solid var(--linha);border-radius:12px;padding:12px 14px;width:100%}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--terra)}
+textarea{resize:none;min-height:56px;overflow:hidden;display:block}
+.oculto{display:none!important}
+.topo{position:sticky;top:0;z-index:5;background:var(--escuro);color:var(--claro);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px}
+.topo h1{font-size:22px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topo h1 .ia{color:var(--terra)}
+.topo .voltar{background:var(--escuro2);color:var(--claro);padding:8px 14px;font-weight:600}
+.status{font-size:14px;color:var(--apoio-esc);white-space:nowrap}
+.status.ok{color:#9FD3B0}
+main{max-width:760px;margin:0 auto;padding:16px 16px 140px}
+.btn{padding:14px 18px;font-weight:700;font-size:17px}
+.pri{background:var(--escuro);color:var(--claro)}
+.terra{background:var(--terra);color:var(--escuro)}
+.cla{background:var(--cartao);color:var(--texto)}
+label.btn{border-radius:12px;display:inline-block;cursor:pointer}
+.perigo{background:transparent;color:var(--destaque);text-decoration:underline;padding:10px 0;font-weight:600}
+.vazio{text-align:center;color:var(--apoio);padding:40px 10px}
+.visita{background:var(--cartao);border-radius:16px;padding:16px 18px;margin-bottom:12px;display:flex;gap:12px;align-items:center;width:100%;text-align:left;color:var(--texto)}
+.visita .info{flex:1;min-width:0}
+.visita b{font-size:19px;display:block;font-family:"Source Serif 4",Georgia,serif}
+.visita span{font-size:15px;color:var(--apoio)}
+.visita .prog{font-size:14px;font-weight:700;background:var(--fundo);border-radius:999px;padding:6px 10px;white-space:nowrap}
+.acoes-lista{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
+.chips{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:4;background:var(--fundo);display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin:0 -16px 6px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--cartao);color:var(--texto);padding:9px 14px;border-radius:999px;font-weight:700;font-size:15px;white-space:nowrap}
+.chip small{font-weight:600;color:var(--apoio);margin-left:4px}
+.bloco{background:#fff;border:2px solid var(--linha);border-radius:18px;padding:18px;margin:14px 0;scroll-margin-top:120px}
+.cab{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.letra{width:52px;height:52px;flex:0 0 52px;border-radius:14px;background:var(--escuro);color:var(--terra);display:flex;align-items:center;justify-content:center;font-family:"Source Serif 4",Georgia,serif;font-size:32px;font-weight:600}
+.cab h2{font-size:24px}
+.obj{color:var(--apoio);font-size:15px;margin:2px 0 6px}
+.perg{margin-top:16px}
+.perg label{display:block;font-weight:600;margin-bottom:8px}
+.perg label .n{color:var(--destaque);margin-right:6px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.campos .inteiro{grid-column:1/-1}
+.campos label{display:block;font-size:14px;font-weight:700;letter-spacing:.5px;color:var(--apoio);text-transform:uppercase;margin-bottom:6px}
+@media(max-width:520px){.campos{grid-template-columns:1fr}}
+.passagem{background:var(--escuro);color:var(--claro);border-radius:18px;padding:20px;margin:14px 0}
+.passagem h2{font-size:24px;margin-bottom:10px}
+.passagem ol{margin:0;padding-left:20px;color:var(--apoio-esc)}
+.passagem li{margin:6px 0}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--fundo);border-top:2px solid var(--linha);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
+.barra .btn{flex:1;max-width:240px;padding:14px 10px;font-size:16px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--escuro);color:var(--claro);padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw;text-align:center}
+.rodape{color:var(--apoio);font-size:14px;text-align:center;margin-top:30px}
+#relatorio{display:none}
+@media print{
+  body{background:#fff}
+  .topo,.chips,.barra,.toast,main{display:none!important}
+  #relatorio{display:block;padding:0 4mm;font-size:12pt;color:#141413}
+  #relatorio h1{font-size:20pt;margin-bottom:2mm}
+  #relatorio h2{font-size:14pt;margin:6mm 0 2mm;border-bottom:1px solid #999;padding-bottom:1mm}
+  #relatorio .q{font-weight:700;margin-top:3mm}
+  #relatorio .r{white-space:pre-wrap;margin:1mm 0 0}
+  #relatorio .vz{color:#888;font-style:italic}
+  #relatorio table{border-collapse:collapse;width:100%}
+  #relatorio td{padding:1.5mm 2mm;border-bottom:1px solid #ddd;vertical-align:top}
+  #relatorio td:first-child{width:38%;font-weight:700}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <button class="voltar oculto" id="b-voltar">‹ Visitas</button>
+  <h1 id="titulo">Roteiro SPIN · Keller <span class="ia">IA</span></h1>
+  <span class="status" id="status"></span>
+</header>
+
+<main id="tela-lista">
+  <p style="color:var(--apoio);margin:6px 0 14px">Uma ficha para cada mercado. Digite a resposta do dono em cada pergunta: tudo fica salvo neste celular.</p>
+  <button class="btn terra" id="b-nova" style="width:100%;font-size:19px">+ Nova visita</button>
+  <div id="lista" style="margin-top:18px"></div>
+  <div class="acoes-lista">
+    <button class="btn cla" id="b-csv">Baixar todas em planilha</button>
+    <button class="btn cla" id="b-backup">Cópia de segurança</button>
+    <label class="btn cla" style="margin:0">Restaurar cópia<input type="file" id="b-restaura" accept=".json" class="oculto"></label>
+  </div>
+  <p class="rodape" id="versao"></p>
+</main>
+
+<main id="tela-visita" class="oculto">
+  <nav class="chips" id="chips"></nav>
+  <div id="form"></div>
+  <button class="perigo" id="b-apagar">Apagar esta visita</button>
+</main>
+
+<div class="barra oculto" id="barra">
+  <button class="btn pri" id="b-salvar">Salvar</button>
+  <button class="btn cla" id="b-zap">WhatsApp</button>
+  <button class="btn cla" id="b-pdf">PDF</button>
+</div>
+
+<div id="relatorio"></div>
+
+<script>
+const APP_VERSAO='r1';
+const CHAVE='roteirospin.visitas.v1';
+const ETAPAS=[
+  {id:'s',letra:'S',nome:'Situação',obj:'Entender como a escala do caixa está hoje. Perguntas rápidas, sem julgar.',
+   q:['Quantos caixas e quantos operadores vocês têm hoje?','A escala já passou para 5x2 ou ainda está em 6x1?','Com a 5x2, quantas folgas a mais por semana precisam cobrir?','Quais dias e horários têm mais movimento no caixa?']},
+  {id:'p',letra:'P',nome:'Problema',obj:'Fazer o dono contar a dificuldade da folga com as palavras dele.',
+   q:['Quem cobre o caixa quando o operador está de folga?','Já teve dia com caixa fechado ou com um caixa só?','A equipe está fazendo hora extra para fechar a escala?','Está difícil contratar ou segurar operador de caixa?']},
+  {id:'i',letra:'I',nome:'Implicação',obj:'Mostrar quanto a folga descoberta custa no mês e no ano.',
+   q:['Quanto a hora extra ou um operador a mais custa por mês? E no ano?','Num sábado ou domingo com caixa fechado, quanto deixa de vender?','O cliente que desiste da fila volta ou vai para o concorrente?','Operador cansado erra mais e falta mais? Quanto isso pesa?']},
+  {id:'n',letra:'N',nome:'Necessidade',obj:'Fazer o dono dizer o que ganharia se a folga deixasse de ser problema.',
+   q:['Se o caixa funcionasse na folga sem contratar ninguém, o que mudaria?','Quanto vale para você não pagar hora extra nos dias de folga?','Usar o que você já tem, sem comprar equipamento, faria diferença?','Se eu te mostrar um jeito, você testaria num dia de folga?']}
+];
+const FICHA=[
+  {id:'mercado',nome:'Mercado'},{id:'data',nome:'Data da visita',tipo:'date'},
+  {id:'dono',nome:'Dono ou responsável'},{id:'whats',nome:'WhatsApp',tipo:'tel'},
+  {id:'caixas',nome:'Caixas e operadores'},{id:'escala',nome:'Escala hoje',tipo:'escala'},
+  {id:'folgas',nome:'Dias e horários de folga',inteiro:true},
+  {id:'dor',nome:'Dor principal (nas palavras dele)',inteiro:true,area:true},
+  {id:'proximo',nome:'Próximo passo combinado',inteiro:true,area:true},
+  {id:'demo',nome:'Data da demonstração',tipo:'date'}
+];
+const TOTAL=ETAPAS.reduce((s,e)=>s+e.q.length,0);
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ler(){try{return JSON.parse(localStorage.getItem(CHAVE))||[];}catch(_){return [];}}
+let VISITAS=ler(),atual=null,timer=null;
+function gravar(){try{localStorage.setItem(CHAVE,JSON.stringify(VISITAS));return true;}catch(_){toast('Não consegui salvar: a memória do celular está cheia.');return false;}}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+const hoje=()=>new Date().toLocaleDateString('sv-SE');
+const dataBR=d=>d?d.split('-').reverse().join('/'):'';
+const respondidas=v=>ETAPAS.reduce((s,e)=>s+e.q.filter((_,k)=>(v.resp[e.id+k]||'').trim()).length,0);
+const crescer=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+4)+'px';};
+
+/* ---------- lista de visitas ---------- */
+function telaLista(){
+  atual=null;
+  $('#tela-lista').classList.remove('oculto');$('#tela-visita').classList.add('oculto');$('#barra').classList.add('oculto');$('#b-voltar').classList.add('oculto');
+  $('#titulo').innerHTML='Roteiro SPIN · Keller <span class="ia">IA</span>';$('#status').textContent='';
+  const vs=[...VISITAS].sort((a,b)=>b.atualizada-a.atualizada);
+  $('#lista').innerHTML=vs.length?vs.map(v=>`<button class="visita" data-id="${v.id}"><div class="info"><b>${esc(v.ficha.mercado||'Mercado sem nome')}</b><span>${esc([dataBR(v.ficha.data),v.ficha.dono].filter(Boolean).join(' · ')||'Sem data')}${v.ficha.proximo?' · Próximo: '+esc(v.ficha.proximo.slice(0,40)):''}</span></div><span class="prog">${respondidas(v)}/${TOTAL}</span></button>`).join('')
+    :'<p class="vazio">Nenhuma visita ainda.<br>Toque em “Nova visita” quando chegar no mercado.</p>';
+  window.scrollTo(0,0);
+}
+$('#lista').onclick=e=>{const b=e.target.closest('[data-id]');if(b)abrir(b.dataset.id);};
+$('#b-nova').onclick=()=>{
+  const v={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),criada:Date.now(),atualizada:Date.now(),ficha:{data:hoje()},resp:{}};
+  VISITAS.push(v);gravar();abrir(v.id,true);
+};
+$('#b-voltar').onclick=()=>{salvarAgora(false);telaLista();};
+
+/* ---------- uma visita ---------- */
+function abrir(id,nova){
+  atual=VISITAS.find(v=>v.id===id);if(!atual)return telaLista();
+  $('#tela-lista').classList.add('oculto');$('#tela-visita').classList.remove('oculto');$('#barra').classList.remove('oculto');$('#b-voltar').classList.remove('oculto');
+  const f=atual.ficha;
+  const campo=c=>{
+    const val=esc(f[c.id]||'');
+    let ctrl;
+    if(c.tipo==='escala')ctrl=`<select data-f="${c.id}"><option value=""></option>${['6x1','5x2','Mudando para 5x2','Outra'].map(o=>`<option${f[c.id]===o?' selected':''}>${o}</option>`).join('')}</select>`;
+    else if(c.area)ctrl=`<textarea data-f="${c.id}" rows="2">${val}</textarea>`;
+    else ctrl=`<input data-f="${c.id}" type="${c.tipo==='date'?'date':(c.tipo==='tel'?'tel':'text')}" ${c.tipo==='tel'?'inputmode="tel"':''} value="${val}">`;
+    return `<div class="${c.inteiro?'inteiro':''}"><label>${esc(c.nome)}</label>${ctrl}</div>`;
+  };
+  $('#form').innerHTML=`<section class="bloco" id="sec-ficha"><div class="cab"><div class="letra" style="font-size:22px">✎</div><h2>Ficha da visita</h2></div><div class="campos" style="margin-top:12px">${FICHA.map(campo).join('')}</div></section>`+
+    ETAPAS.map(e=>`<section class="bloco" id="sec-${e.id}"><div class="cab"><div class="letra">${e.letra}</div><div><h2>${e.nome}</h2><p class="obj">${esc(e.obj)}</p></div></div>`+
+      e.q.map((q,k)=>`<div class="perg"><label for="r-${e.id}${k}"><span class="n">${k+1}.</span>${esc(q)}</label><textarea id="r-${e.id}${k}" data-r="${e.id}${k}" rows="1" placeholder="Resposta do dono…">${esc(atual.resp[e.id+k]||'')}</textarea></div>`).join('')+`</section>`).join('')+
+    `<section class="passagem"><h2>Agora sim: apresente o Caixa Livre</h2><ol><li>Repita a dor da 5x2 com as palavras que o dono usou.</li><li>Mostre o caixa atendendo sozinho nos dias de folga.</li><li>Combine o teste num dia de folga do próprio mercado.</li><li>Anote o próximo passo e a data na ficha.</li></ol></section>`;
+  document.querySelectorAll('#form textarea').forEach(crescer);
+  desenhaChips();atualizaTitulo();$('#status').textContent='Salvo';$('#status').className='status ok';
+  window.scrollTo(0,0);
+  if(nova)setTimeout(()=>{const m=$('[data-f="mercado"]');m&&m.focus();},80);
+}
+function desenhaChips(){
+  if(!atual)return;
+  $('#chips').innerHTML=`<button class="chip" data-ir="ficha">Ficha</button>`+ETAPAS.map(e=>{const n=e.q.filter((_,k)=>(atual.resp[e.id+k]||'').trim()).length;return `<button class="chip" data-ir="${e.id}">${e.letra} · ${e.nome}<small>${n}/${e.q.length}</small></button>`;}).join('');
+}
+$('#chips').onclick=e=>{const b=e.target.closest('[data-ir]');if(b)document.getElementById('sec-'+b.dataset.ir).scrollIntoView({behavior:'smooth'});};
+function atualizaTitulo(){$('#titulo').textContent=(atual&&atual.ficha.mercado)||'Nova visita';}
+$('#form').addEventListener('input',e=>{
+  const t=e.target;if(!atual)return;
+  if(t.dataset.f){atual.ficha[t.dataset.f]=t.value;if(t.dataset.f==='mercado')atualizaTitulo();}
+  else if(t.dataset.r){atual.resp[t.dataset.r]=t.value;}
+  else return;
+  if(t.tagName==='TEXTAREA')crescer(t);
+  $('#status').textContent='Salvando…';$('#status').className='status';
+  clearTimeout(timer);timer=setTimeout(()=>salvarAgora(false),500);
+});
+$('#form').addEventListener('change',e=>{if(e.target.dataset.f==='escala'){atual.ficha.escala=e.target.value;salvarAgora(false);}});
+function salvarAgora(avisar){
+  clearTimeout(timer);if(!atual)return;
+  atual.atualizada=Date.now();
+  if(gravar()){$('#status').textContent='Salvo';$('#status').className='status ok';desenhaChips();if(avisar)toast('Salvo neste celular ✓');}
+}
+$('#b-salvar').onclick=()=>salvarAgora(true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)salvarAgora(false);});
+window.addEventListener('pagehide',()=>salvarAgora(false));
+$('#b-apagar').onclick=()=>{
+  if(!atual)return;
+  if(!confirm(`Apagar a visita de ${atual.ficha.mercado||'mercado sem nome'}? Não dá para desfazer.`))return;
+  VISITAS=VISITAS.filter(v=>v!==atual);gravar();toast('Visita apagada');telaLista();
+};
+
+/* ---------- WhatsApp, PDF e planilha ---------- */
+function textoResumo(v){
+  const f=v.ficha,L=[];
+  L.push(`*Visita · ${f.mercado||'Mercado'}*`);
+  const ficha=[['Data',dataBR(f.data)],['Dono',f.dono],['WhatsApp',f.whats],['Caixas e operadores',f.caixas],['Escala hoje',f.escala],['Folgas',f.folgas],['Dor principal',f.dor],['Próximo passo',f.proximo],['Demonstração',dataBR(f.demo)]].filter(x=>(x[1]||'').trim());
+  ficha.forEach(([k,val])=>L.push(`${k}: ${val}`));
+  for(const e of ETAPAS){
+    const linhas=e.q.map((q,k)=>[q,(v.resp[e.id+k]||'').trim()]).filter(x=>x[1]);
+    if(!linhas.length)continue;
+    L.push('',`*${e.letra} · ${e.nome}*`);linhas.forEach(([q,r])=>L.push(`• ${q}`,'  '+r.replace(/\n/g,'\n  ')));
+  }
+  return L.join('\n');
+}
+$('#b-zap').onclick=async()=>{
+  if(!atual)return;salvarAgora(false);
+  const t=textoResumo(atual);
+  if(navigator.share){try{await navigator.share({title:'Visita · '+(atual.ficha.mercado||'Mercado'),text:t});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  location.href='https://wa.me/?text='+encodeURIComponent(t);
+};
+$('#b-pdf').onclick=()=>{
+  if(!atual)return;salvarAgora(false);
+  const v=atual,f=v.ficha;
+  const linha=(k,val)=>`<tr><td>${esc(k)}</td><td>${esc(val||'')}</td></tr>`;
+  $('#relatorio').innerHTML=`<h1>Visita · ${esc(f.mercado||'Mercado')}</h1><p>Roteiro SPIN · Keller IA · ${dataBR(f.data)}</p>
+    <h2>Ficha da visita</h2><table>${FICHA.map(c=>linha(c.nome,c.tipo==='date'?dataBR(f[c.id]):f[c.id])).join('')}</table>`+
+    ETAPAS.map(e=>`<h2>${e.letra} · ${e.nome}</h2>`+e.q.map((q,k)=>{const r=(v.resp[e.id+k]||'').trim();return `<p class="q">${k+1}. ${esc(q)}</p><p class="r${r?'':' vz'}">${r?esc(r):'Sem resposta'}</p>`;}).join('')).join('');
+  const nomeAntes=document.title;document.title=('Visita '+(f.mercado||'mercado')+' '+(f.data||'')).trim();
+  window.print();setTimeout(()=>document.title=nomeAntes,1000);
+};
+function baixar(nome,conteudo,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([conteudo],{type:tipo}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+$('#b-csv').onclick=()=>{
+  if(!VISITAS.length)return toast('Nenhuma visita para baixar');
+  const cel=x=>'"'+String(x??'').replace(/"/g,'""').replace(/\r?\n/g,' ')+'"';
+  const cab=[...FICHA.map(c=>c.nome),...ETAPAS.flatMap(e=>e.q.map(q=>e.letra+': '+q))];
+  const linhas=VISITAS.map(v=>[...FICHA.map(c=>c.tipo==='date'?dataBR(v.ficha[c.id]):v.ficha[c.id]),...ETAPAS.flatMap(e=>e.q.map((_,k)=>v.resp[e.id+k]))].map(cel).join(';'));
+  baixar('visitas-roteiro-spin-'+hoje()+'.csv','\ufeff'+[cab.map(cel).join(';'),...linhas].join('\r\n'),'text/csv;charset=utf-8');
+};
+$('#b-backup').onclick=()=>{if(!VISITAS.length)return toast('Nenhuma visita para guardar');baixar('copia-roteiro-spin-'+hoje()+'.json',JSON.stringify({app:'roteiro-spin',v:1,visitas:VISITAS}),'application/json');};
+$('#b-restaura').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    const d=JSON.parse(await file.text());const vs=Array.isArray(d)?d:d.visitas;
+    if(!Array.isArray(vs))throw 0;
+    let n=0;for(const v of vs){if(!v||!v.id||!v.ficha||!v.resp)continue;const i=VISITAS.findIndex(x=>x.id===v.id);if(i>=0){if((v.atualizada||0)>(VISITAS[i].atualizada||0))VISITAS[i]=v;}else VISITAS.push(v);n++;}
+    gravar();telaLista();toast(n+' visita(s) restaurada(s)');
+  }catch(_){toast('Esse arquivo não é uma cópia do Roteiro SPIN');}
+};
+
+/* ---------- versão e uso sem internet ---------- */
+$('#versao').textContent=`Roteiro SPIN · versão ${APP_VERSAO} · Keller IA · (14) 98832-4456`;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function checaVersao(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_VERSAO&&!atual){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});}location.reload();}}catch(_){}}
+setTimeout(checaVersao,2000);
+telaLista();
+</script>
+</body>
+</html>

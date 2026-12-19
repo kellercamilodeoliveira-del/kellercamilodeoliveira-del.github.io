@@ -206,6 +206,10 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Ainda não tem: integração da maquininha (TEF; cartão continua com o fiscal confirmando fora do modo demonstração) e emissão de NFC-e (comprovante atual não é documento fiscal; próxima etapa via DuaPi.NFe).
 - PWA (`sw.js`, `PREFIXO='caixalivre-'`). A cada publicação: subir APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor); o totem atualiza sozinho quando está na tela inicial.
 
+## Roteiro SPIN — visitas a supermercados (Keller IA, uso do Keller, dez/2026)
+- `apps/roteiro-spin/`: formulário do roteiro SPIN focado na escala 5x2 (mesmas perguntas do deck "Roteiro SPIN: Caixa Livre para supermercados"). Uma ficha por mercado, 16 perguntas (S, P, I, N) com campo de resposta, salvamento automático no aparelho (`localStorage` `roteirospin.visitas.v1`), botão Salvar, envio do resumo pelo WhatsApp (compartilhar), PDF (impressão), planilha CSV de todas as visitas e cópia de segurança/restauração em JSON. Funciona sem internet depois de aberto uma vez.
+- A cada publicação: mudar APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor). Está no Painel dos Sistemas (`roteirospin`).
+
 ## Comprovante de Entrega (Keller IA, uso do Keller)
 - App: https://kellercamilodeoliveira-del.github.io/apps/comprovante-entrega/
 - Registra entrega de produtos (luvas/EPI) em mercados: cliente, produtos, foto, nome e assinatura de quem recebeu, GPS; gera PDF com código de verificação e envia pelo WhatsApp. Tem histórico, relatório por período e cópia de segurança.
