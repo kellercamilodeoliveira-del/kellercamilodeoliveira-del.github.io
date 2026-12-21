@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caixa Livre · Autoatendimento — TESTE</title>
+<meta name="description" content="Caixa de autoatendimento para supermercados: o cliente passa as compras, paga no Pix ou no cartão e leva o comprovante.">
+<meta name="theme-color" content="#0f6b45">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--pri:#0f6b45;--pri2:#13894f;--escuro:#12263a;--fundo:#f3f5f2;--texto:#1b2430;--suave:#5c6878;--borda:#d9e0d8;--acento:#f2a33a;--vermelho:#c8382c;--amarelo:#fff4d6}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:19px;color:var(--texto);background:var(--fundo);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;width:100%;padding:12px 14px;border:2px solid var(--borda);border-radius:12px;background:#fff;color:var(--texto)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri2);box-shadow:0 0 0 3px #13894f33}
+label{display:block;font-weight:700;margin:14px 0 0;font-size:16px}
+label input,label select,label textarea{margin-top:6px;font-weight:400}
+label small{display:block;font-weight:400;color:var(--suave);margin-top:4px}
+.oculto{display:none!important}
+
+/* faixa de teste */
+.faixa-teste{background:#f5d90a;color:#111;text-align:center;font-weight:700;font-size:14px;padding:6px}
+/* câmera de conferência (IA) */
+.aviso-cam{margin:0;font-size:17px;color:var(--suave)}
+.olho-mini{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--borda);border-radius:14px;padding:8px 12px;font-size:15px;color:var(--suave)}
+.olho-mini .cam{width:112px;height:63px;border-radius:8px;overflow:hidden;background:#0b1622;flex:none}
+.olho-mini video{width:100%;height:100%;object-fit:cover;display:block}
+.olho-aviso{background:var(--amarelo);border:2px solid var(--acento);border-radius:14px;padding:12px 14px;font-size:18px;font-weight:700;color:#5a3b00}
+.olho-aviso small{display:block;font-weight:400;font-size:16px;margin-top:4px}
+.linha-check{display:flex;align-items:center;gap:10px;font-weight:600;margin-top:14px}
+.linha-check input{width:22px;height:22px;margin:0}
+.ol-prev{position:relative;width:100%;max-width:720px;aspect-ratio:16/9;background:#0b1622;border-radius:14px;overflow:hidden;touch-action:none;cursor:crosshair}
+.ol-prev video{width:100%;height:100%;object-fit:fill;display:block}
+.ol-zona{position:absolute;border:3px solid #f2a33a;background:#f2a33a22;border-radius:6px;pointer-events:none}
+.ol-vazio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b9c7d6;font-size:18px}
+.ol-medidor{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:16px}
+.ol-barra{position:relative;flex:1;min-width:180px;height:14px;background:#e6ebe4;border-radius:7px;overflow:hidden}
+.ol-barra i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--pri2);transition:width .1s}
+.ol-barra i.mexe{background:var(--acento)}
+.ol-barra b{position:absolute;top:0;bottom:0;width:2px;background:var(--escuro)}
+.ol-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ol-foto{aspect-ratio:4/3;border-radius:10px;background:#0b1622 center/cover no-repeat;display:flex;align-items:flex-end;padding:0}
+.ol-foto span{background:#0b1622cc;color:#fff;font-size:13px;width:100%;padding:4px 6px;border-radius:0 0 10px 10px}
+
+/* topo */
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--escuro);color:#fff;position:sticky;top:0;z-index:5}
+header .marca{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+header .marca img{width:42px;height:42px;border-radius:10px}
+header .marca b{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .marca span{display:block;font-size:14px;color:#b9c7d6}
+.btn-ajuda{background:var(--acento);color:#1b1205;font-weight:800;padding:12px 18px;border-radius:12px;font-size:18px}
+.btn-eng{width:46px;height:46px;border-radius:12px;color:#b9c7d6;font-size:24px}
+.btn-eng:hover{background:#ffffff14}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 22px;border-radius:14px;font-weight:800;font-size:20px;background:#e6ebe4;color:var(--texto)}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.pri:active{background:#0b5636}
+.btn.verm{background:var(--vermelho);color:#fff}
+.btn.cla{background:#fff;border:2px solid var(--borda)}
+.btn.grande{font-size:26px;padding:24px 28px;border-radius:18px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* telas */
+main{max-width:1280px;margin:0 auto;padding:20px}
+.tela{min-height:calc(100vh - 110px)}
+
+/* início */
+#tela-inicio{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px}
+#tela-inicio h1{font-size:46px;line-height:1.1;margin:0;color:var(--escuro)}
+#tela-inicio p.sub{font-size:24px;color:var(--suave);margin:0;max-width:760px}
+.leitor-anim{width:240px;height:150px;border-radius:22px;background:#fff;border:3px dashed var(--pri2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.leitor-anim .barras{font-family:monospace;font-size:64px;letter-spacing:-6px;color:var(--escuro)}
+.leitor-anim .laser{position:absolute;left:8%;right:8%;height:4px;background:#e53935;border-radius:2px;box-shadow:0 0 12px #e53935;animation:laser 1.6s ease-in-out infinite alternate}
+@keyframes laser{from{top:18%}to{top:78%}}
+.passos{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.passos div{background:#fff;border:2px solid var(--borda);border-radius:16px;padding:14px 18px;font-size:19px;min-width:200px}
+.passos b{display:block;font-size:28px;color:var(--pri)}
+
+/* compra */
+#tela-compra{display:grid;grid-template-columns:1fr 400px;gap:20px;align-items:start}
+.lista-wrap{grid-column:1;grid-row:1}
+#tela-compra .lado{grid-column:2;grid-row:1/span 2}
+#teste-compra{grid-column:1;grid-row:2;margin-top:0}
+.lista-box{background:#fff;border-radius:18px;border:2px solid var(--borda);overflow:hidden}
+.lista-topo{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:2px solid var(--borda)}
+.lista-topo h2{margin:0;font-size:24px}
+.lista-topo .cont{color:var(--suave);font-size:18px}
+#itens{max-height:calc(100vh - 330px);min-height:260px;overflow:auto}
+.item{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:14px 20px;border-bottom:1px solid #edf0ec}
+.item.novo{animation:novo 1.2s ease-out}
+@keyframes novo{from{background:#dff5e8}to{background:#fff}}
+.item .nome{font-weight:700;font-size:20px}
+.item .det{color:var(--suave);font-size:16px;margin-top:2px}
+.item .tag{display:inline-block;background:var(--amarelo);color:#7a4b00;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700;margin-left:6px}
+.item .qtd{display:flex;align-items:center;gap:6px}
+.item .qtd button{width:44px;height:44px;border-radius:12px;background:#eef2ec;font-size:24px;font-weight:800}
+.item .qtd span{min-width:34px;text-align:center;font-weight:800;font-size:20px}
+.item .qtd button:disabled{opacity:.35}
+.item .qtd button.tirar{width:auto;padding:0 14px;background:#fdecea;color:var(--vermelho);font-size:18px;margin-left:6px}
+.btn-ultimo{background:#fdecea;color:var(--vermelho);border-radius:12px;padding:10px 14px;font-weight:800;font-size:17px}
+.btn-ultimo:disabled{opacity:.4}
+.lista-topo .dir{display:flex;align-items:center;gap:12px}
+.item .val{font-weight:800;font-size:21px;min-width:110px;text-align:right}
+.vazio{padding:40px 20px;text-align:center;color:var(--suave);font-size:20px}
+.lado{display:flex;flex-direction:column;gap:14px;position:sticky;top:90px}
+.total-box{background:var(--escuro);color:#fff;border-radius:18px;padding:22px}
+.total-box span{font-size:18px;color:#b9c7d6}
+.total-box b{display:block;font-size:52px;line-height:1.1;margin-top:4px}
+.total-box small{display:block;color:#b9c7d6;font-size:16px;margin-top:6px}
+.aviso-leitor{background:#fff;border:2px dashed var(--pri2);border-radius:16px;padding:14px 16px;font-size:18px;color:var(--escuro);display:flex;gap:10px;align-items:center}
+.aviso-leitor .ponto{width:14px;height:14px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 0 #2ecc7199;animation:pulso 1.6s infinite;flex:0 0 14px}
+@keyframes pulso{70%{box-shadow:0 0 0 12px #2ecc7100}100%{box-shadow:0 0 0 0 #2ecc7100}}
+.linha-btn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.teste-box{margin-top:18px;background:#fff;border-radius:18px;border:2px dashed #c9d3c6;padding:14px 18px}
+.teste-box h3{margin:0 0 4px;font-size:18px}
+.teste-box p{margin:0 0 10px;color:var(--suave);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:#eef2ec;border-radius:999px;padding:9px 14px;font-size:16px;font-weight:600}
+
+/* pagamento */
+#tela-pagamento,#tela-fim,#tela-fechado{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;padding-top:10px}
+.pag-total{font-size:24px;color:var(--suave)}
+.pag-total b{display:block;font-size:64px;color:var(--escuro)}
+.opcoes{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;max-width:820px}
+.opcao{background:#fff;border:3px solid var(--borda);border-radius:22px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.opcao:active{border-color:var(--pri2)}
+.opcao .ic{font-size:56px}
+.opcao b{font-size:28px}
+.opcao span{color:var(--suave);font-size:17px}
+.pix-box{background:#fff;border-radius:22px;border:2px solid var(--borda);padding:22px;display:flex;gap:26px;align-items:center;max-width:860px;text-align:left}
+.pix-box .qr{width:300px;flex:0 0 300px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pix-box .qr svg{width:300px;height:300px}
+.pix-box .demo-selo{background:var(--vermelho);color:#fff;font-weight:800;font-size:14px;padding:4px 10px;border-radius:8px}
+.pix-box ol{margin:8px 0 0;padding-left:22px;font-size:19px;line-height:1.5}
+.copia{margin-top:12px;display:flex;gap:8px}
+.copia input{font-size:13px}
+.espera{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700;color:var(--pri)}
+.spin{width:26px;height:26px;border-radius:50%;border:4px solid #cfe8da;border-top-color:var(--pri);animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.maq{font-size:110px;line-height:1}
+
+/* fim */
+.ok-circ{width:130px;height:130px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:80px;font-weight:800}
+#tela-fim h1,#tela-fechado h1{font-size:44px;margin:0;color:var(--escuro)}
+#tela-fim p,#tela-fechado p{font-size:22px;color:var(--suave);margin:0;max-width:760px}
+.cupom-prev{background:#fff;border:2px solid var(--borda);border-radius:16px;padding:16px 22px;width:100%;max-width:520px;text-align:left;font-size:17px}
+.cupom-prev .l{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.cupom-prev .tot{border-top:2px dashed var(--borda);margin-top:8px;padding-top:8px;font-weight:800;font-size:22px}
+.fechado-ic{font-size:96px}
+.pag-rodape{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.fim-grade{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start;width:100%}
+.fim-grade .cupom-prev{flex:1 1 360px;max-width:520px}
+.cupom-opcoes{flex:0 1 380px;display:flex;flex-direction:column;gap:12px}
+.cupom-opcoes h3{margin:0;font-size:22px;color:var(--escuro)}
+.cupom-opcoes .btn{width:100%;font-size:22px;padding:18px}
+.qr-cupom{background:#fff;border:2px solid var(--borda);border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center;text-align:left}
+.qr-cupom svg{width:130px;height:130px;flex:0 0 130px}
+.qr-cupom span{font-size:17px;color:var(--suave)}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.teclado button{height:62px;border-radius:12px;background:#eef2ec;font-size:28px;font-weight:800}
+.zap-in{font-size:30px;text-align:center;letter-spacing:1px;width:100%}
+
+/* modal */
+.fundo-modal{position:fixed;inset:0;background:#0b1622b3;display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+.modal{background:#fff;border-radius:22px;max-width:560px;width:100%;padding:26px;max-height:92vh;overflow:auto}
+.modal h2{margin:0 0 8px;font-size:28px}
+.modal p{margin:0 0 14px;color:var(--suave);font-size:19px}
+.modal .acoes{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.modal .acoes .btn{flex:1}
+.pin-in{font-size:34px;text-align:center;letter-spacing:12px}
+#leitor-camera{width:100%;border-radius:14px;overflow:hidden;background:#000;min-height:240px}
+.ajuda-faixa{position:fixed;left:0;right:0;bottom:0;background:var(--acento);color:#1b1205;font-weight:800;font-size:22px;text-align:center;padding:14px;z-index:40;animation:piscar 1.2s ease-in-out infinite alternate}
+@keyframes piscar{from{background:#f2a33a}to{background:#ffc874}}
+.toast{position:fixed;left:50%;top:96px;transform:translateX(-50%);background:var(--escuro);color:#fff;padding:14px 22px;border-radius:14px;font-size:19px;font-weight:700;z-index:60;box-shadow:0 10px 30px #0004;max-width:92vw;text-align:center}
+.toast.erro{background:var(--vermelho)}
+
+/* gerente */
+#tela-gerente h1{margin:0 0 6px;font-size:32px}
+.abas{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.abas button{padding:12px 18px;border-radius:12px;background:#e6ebe4;font-weight:700;font-size:17px}
+.abas button.on{background:var(--escuro);color:#fff}
+.cartao{background:#fff;border:2px solid var(--borda);border-radius:16px;padding:18px;margin-bottom:14px}
+.cartao h3{margin:0 0 10px;font-size:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:#fff;border:2px solid var(--borda);border-radius:16px;padding:16px}
+.kpi span{color:var(--suave);font-size:15px}
+.kpi b{display:block;font-size:30px;margin-top:4px}
+table.tab{width:100%;border-collapse:collapse;font-size:16px}
+table.tab th{text-align:left;background:#eef2ec;padding:10px;font-size:15px}
+table.tab td{padding:10px;border-bottom:1px solid #edf0ec;vertical-align:top}
+table.tab td.num{text-align:right;white-space:nowrap}
+.rank-barra{height:8px;border-radius:6px;background:var(--pri2);margin-top:5px;min-width:3px}
+.rank-pos{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#eef2ec;align-items:center;justify-content:center;font-weight:800;margin-right:8px;flex:0 0 30px}
+.rank-pos.ouro{background:#f2a33a;color:#1b1205}
+.seg{display:inline-flex;background:#eef2ec;border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{padding:9px 14px;border-radius:9px;font-weight:700;font-size:16px;background:transparent}
+.seg button.on{background:#fff;box-shadow:0 1px 4px #0002}
+.mini{padding:8px 12px;font-size:15px;border-radius:10px;font-weight:700;background:#eef2ec}
+.mini.verm{background:#fbe4e1;color:var(--vermelho)}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;margin-top:12px}
+.check input{width:24px;height:24px}
+.dias{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dias label{margin:0;display:flex;align-items:center;gap:6px;background:#eef2ec;border-radius:10px;padding:8px 12px;font-weight:600}
+.dias input{width:20px;height:20px;margin:0}
+.ajuda-txt{color:var(--suave);font-size:16px;margin:6px 0 0}
+.versao{color:var(--suave);font-size:14px;margin-top:20px}
+
+@media (max-width:900px){
+  #tela-compra{grid-template-columns:1fr}
+  .lista-wrap,#tela-compra .lado,#teste-compra{grid-column:1;grid-row:auto}
+  .lado{position:static}
+  #itens{max-height:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .grade2{grid-template-columns:1fr}
+  .pix-box{flex-direction:column;text-align:center}
+  .pix-box ol{text-align:left}
+  #tela-inicio h1{font-size:34px}
+}
+@media (max-width:560px){
+  body{font-size:17px}
+  .opcoes{grid-template-columns:1fr}
+  .total-box b{font-size:42px}
+  .item{grid-template-columns:1fr auto;}
+  .item .val{grid-column:1/-1;text-align:left}
+  header .marca span{display:none}
+  .btn-ajuda{padding:10px 12px;font-size:16px}
+}
+
+/* comprovante impresso (bobina 80 mm) */
+#cupom-print{display:none}
+@media print{
+  @page{size:80mm auto;margin:3mm}
+  body.papel58 #cupom-print{width:50mm!important;font-size:10.5px!important}
+  body{background:#fff}
+  body>*:not(#cupom-print){display:none!important}
+  #cupom-print{display:block;font-family:monospace;font-size:12px;color:#000;width:74mm}
+  #cupom-print .c{text-align:center}
+  #cupom-print .l{display:flex;justify-content:space-between;gap:4px}
+  #cupom-print hr{border:0;border-top:1px dashed #000}
+}
+</style>
+</head>
+<body>
+<div class="faixa-teste">VERSÃO DE TESTE · câmera de conferência com IA · os dados ficam separados do caixa oficial</div>
+
+<header>
+  <div class="marca">
+    <img src="icone-192.png" alt="">
+    <div><b id="nome-mercado">Mercado</b><span>Caixa Livre · autoatendimento</span></div>
+  </div>
+  <button class="btn-ajuda" id="btn-ajuda" aria-label="Chamar o fiscal">🙋 Chamar fiscal</button>
+  <button class="btn-eng" id="btn-gerente" aria-label="Área do gerente" title="Área do gerente">⚙</button>
+</header>
+
+<main>
+  <!-- INÍCIO -->
+  <section class="tela" id="tela-inicio">
+    <div class="leitor-anim" aria-hidden="true"><span class="barras">|||||||||</span><span class="laser"></span></div>
+    <h1>Passe o primeiro produto no leitor</h1>
+    <p class="sub">Você mesmo registra, paga no Pix ou no cartão e leva o comprovante. É rápido.</p>
+    <div class="passos">
+      <div><b>1</b>Passe os produtos</div>
+      <div><b>2</b>Confira o total</div>
+      <div><b>3</b>Pague e pronto</div>
+    </div>
+    <button class="btn pri grande" id="btn-comecar">Começar compra</button>
+    <p class="aviso-cam oculto" id="aviso-cam">📷 Este caixa tem câmera de conferência na área da sacola.</p>
+    <div class="teste-box oculto" id="teste-inicio" style="max-width:900px;width:100%"></div>
+  </section>
+
+  <!-- COMPRA -->
+  <section class="tela oculto" id="tela-compra">
+    <div class="lista-wrap">
+      <div class="lista-box">
+        <div class="lista-topo"><h2>Sua compra</h2><div class="dir"><span class="cont" id="cont-itens">0 itens</span><button class="btn-ultimo" id="btn-ultimo" disabled>↩ Passei errado</button></div></div>
+        <div id="itens"></div>
+      </div>
+    </div>
+    <div class="lado">
+      <div class="olho-aviso oculto" id="olho-aviso" role="status">Parece que um produto foi para a sacola sem passar no leitor.<small>Se faltou algum, passe agora no leitor. Obrigado!</small></div>
+      <div class="total-box"><span>Total a pagar</span><b id="total">R$ 0,00</b><small id="limite-txt"></small></div>
+      <div class="aviso-leitor"><span class="ponto"></span><span>Leitor pronto: passe o próximo produto</span></div>
+      <div class="linha-btn">
+        <button class="btn cla" id="btn-camera">📷 Usar câmera</button>
+        <button class="btn cla" id="btn-digitar">⌨ Digitar código</button>
+      </div>
+      <button class="btn pri grande" id="btn-finalizar" disabled>Finalizar e pagar</button>
+      <button class="btn cla" id="btn-cancelar">Cancelar compra</button>
+      <div class="olho-mini oculto" id="olho-mini"><div class="cam"></div><span>📷 Câmera de conferência ligada na área da sacola</span></div>
+    </div>
+    <div class="teste-box oculto" id="teste-compra"></div>
+  </section>
+
+  <!-- PAGAMENTO -->
+  <section class="tela oculto" id="tela-pagamento">
+    <div class="pag-total">Total a pagar<b id="pag-total">R$ 0,00</b></div>
+    <div class="opcoes" id="pag-opcoes">
+      <button class="opcao" id="opt-pix"><span class="ic">⚡</span><b>Pix</b><span>Aponte a câmera do celular para o QR Code</span></button>
+      <button class="opcao" id="opt-cartao"><span class="ic">💳</span><b>Cartão</b><span>Débito ou crédito na maquininha ao lado</span></button>
+    </div>
+    <div id="pag-area"></div>
+    <div class="pag-rodape"><button class="btn cla" id="btn-voltar-compra">← Voltar para a compra</button><button class="btn cla oculto" id="btn-ir-cartao">Prefiro pagar no cartão</button></div>
+  </section>
+
+  <!-- FIM -->
+  <section class="tela oculto" id="tela-fim">
+    <div class="ok-circ">✓</div>
+    <h1>Compra concluída. Obrigado!</h1>
+    <p id="fim-txt">Pegue suas sacolas e o comprovante.</p>
+    <div class="fim-grade">
+      <div class="cupom-prev" id="cupom-prev"></div>
+      <div class="cupom-opcoes">
+        <h3>Como quer o comprovante?</h3>
+        <button class="btn pri" id="btn-zap">📱 Receber no WhatsApp</button>
+        <button class="btn cla" id="btn-imprimir">🖨 Imprimir no papel</button>
+        <div class="qr-cupom oculto" id="qr-cupom"></div>
+        <button class="btn cla" id="btn-nova">Não preciso · nova compra</button>
+      </div>
+    </div>
+    <p id="fim-contagem" style="font-size:17px"></p>
+  </section>
+
+  <!-- FECHADO -->
+  <section class="tela oculto" id="tela-fechado">
+    <div class="fechado-ic">🕒</div>
+    <h1>Autoatendimento fechado agora</h1>
+    <p id="fechado-txt"></p>
+  </section>
+
+  <!-- GERENTE -->
+  <section class="tela oculto" id="tela-gerente">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div><h1>Área do gerente</h1><span class="ajuda-txt" id="ger-sub"></span></div>
+      <button class="btn pri" id="btn-sair-gerente">Voltar ao caixa</button>
+    </div>
+    <div class="abas" id="abas">
+      <button data-aba="resumo" class="on">Resumo e mais vendidos</button>
+      <button data-aba="produtos">Produtos</button>
+      <button data-aba="vendas">Vendas</button>
+      <button data-aba="ocorr">Ocorrências</button>
+      <button data-aba="olho">Câmera IA</button>
+      <button data-aba="config">Configurações</button>
+      <button data-aba="instalar">Instalar no totem</button>
+    </div>
+    <div id="aba-conteudo"></div>
+    <p class="versao" id="versao-txt"></p>
+  </section>
+</main>
+
+<div id="cupom-print"></div>
+
+<script src="qrcode.js"></script>
+<script src="olho.js"></script>
+<script>
+/* =========================================================
+   CAIXA LIVRE · autoatendimento para supermercado (Keller IA)
+   Arquivo único. Dados ficam neste aparelho (localStorage).
+   A cada publicação: mudar APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor).
+   ========================================================= */
+const APP_VERSAO='t6';
+const MOTOR='https://motor-whatsapp-keller-ia.onrender.com';
+const K={cfg:'caixalivre-teste.cfg.v1',prod:'caixalivre-teste.produtos.v1',vendas:'caixalivre-teste.vendas.v1',ocorr:'caixalivre-teste.ocorrencias.v1'}; // TESTE: chaves próprias para não mexer nos dados do caixa oficial no mesmo navegador
+
+const CFG_PADRAO={
+  mercado:'Mercado Exemplo',cidade:'AREIOPOLIS',cnpj:'',
+  chavePix:'',nomeRecebedor:'MERCADO EXEMPLO',
+  limiteItens:20,valorFiscal:15000, // centavos: item acima disso pede liberação
+  cancelaFiscal:false,pinGerente:'1234',pinFiscal:'0000',
+  balCod:5,balVal:5,
+  horario:{modo:'sempre',dias:[0,6],inicio:'07:00',fim:'22:00'},abertoHoje:'',
+  demo:true,impressaoAuto:false,seq:0,
+  zap:true,qrCupom:true,papel:80, // comprovante: WhatsApp do cliente, QR Code na tela, largura da bobina (mm)
+  reg:null, // registro deste caixa no motor: {loja,chave}
+  relZap:'',relHora:'21:00',relDias:[],
+  pixDireto:true, // Finalizar já mostra o QR do Pix (cartão fica num botão)
+  vinc:null, // lista de produtos ligada ao sistema do mercado: {tipo:'arquivo'|'link',nome,url,marca,quando,n} // relatório diário no WhatsApp do dono (relDias: dias já enviados)
+  mp:null // Pix automático: {conta,teste} (o token do Mercado Pago fica só no motor)
+};
+const DEMO_PRODUTOS=[
+ ['7890000000017','Arroz tipo 1 5 kg',2690],['7890000000024','Feijão carioca 1 kg',849],['7890000000031','Açúcar cristal 5 kg',2190],
+ ['7890000000048','Café torrado e moído 500 g',1890],['7890000000055','Óleo de soja 900 ml',799],['7890000000062','Leite integral 1 L',499],
+ ['7890000000079','Macarrão espaguete 500 g',429],['7890000000086','Farinha de trigo 1 kg',549],['7890000000093','Sal refinado 1 kg',299],
+ ['7890000000109','Molho de tomate 340 g',279],['7890000000116','Biscoito recheado 130 g',299],['7890000000123','Refrigerante cola 2 L',999],
+ ['7890000000130','Água mineral 1,5 L',299],['7890000000147','Sabão em pó 1,6 kg',1990],['7890000000154','Detergente 500 ml',249],
+ ['7890000000161','Papel higiênico 12 rolos',2190],['7890000000178','Creme dental 90 g',499],['7890000000185','Sabonete 85 g',249],
+ ['7890000000192','Pão de forma 500 g',899],['7890000000208','Cerveja lata 350 ml',399,'',true]
+];
+const DEMO_BALANCA=[['00001','Banana nanica (kg)',599],['00002','Tomate (kg)',864],['00010','Carne moída (kg)',3990],['00020','Queijo muçarela (kg)',4990]];
+const DEMO_ETIQUETAS=['2000010005994','2000020004321','2000100023907','2000200018759'];
+
+/* ---------- armazenamento ---------- */
+function ler(k,p){try{const v=JSON.parse(localStorage.getItem(k));return v??p;}catch(_){return p;}}
+function gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){toast('Memória do aparelho cheia: exporte e limpe as vendas antigas.',true);return false;}}
+let CFG=Object.assign({},CFG_PADRAO,ler(K.cfg,{}));CFG.horario=Object.assign({},CFG_PADRAO.horario,CFG.horario||{});
+if(CFG.mp&&CFG.mp.loja&&!CFG.reg)CFG.reg={loja:CFG.mp.loja,chave:CFG.mp.chave}; // versão c2 guardava o registro junto do Mercado Pago
+let PRODUTOS=ler(K.prod,null);
+if(!PRODUTOS){PRODUTOS=[];for(const p of DEMO_PRODUTOS)PRODUTOS.push({ean:p[0],nome:p[1],preco:p[2],balanca:'',fiscal:!!p[4],demo:true});for(const b of DEMO_BALANCA)PRODUTOS.push({ean:'',nome:b[1],preco:b[2],balanca:b[0],fiscal:false,demo:true});gravar(K.prod,PRODUTOS);}
+let VENDAS=ler(K.vendas,[]);let OCORR=ler(K.ocorr,[]);
+let IDX=null;
+const salvaCfg=()=>gravar(K.cfg,CFG),salvaProd=()=>{IDX=null;return gravar(K.prod,PRODUTOS);};
+function indice(){if(!IDX){IDX={ean:new Map(),bal:new Map()};for(const p of PRODUTOS){if(p.ean)IDX.ean.set(semZero(p.ean),p);if(p.balanca)IDX.bal.set(semZero(p.balanca),p);}}return IDX;}
+function salvaVendas(){if(VENDAS.length>5000)VENDAS=VENDAS.slice(-5000);gravar(K.vendas,VENDAS);}
+function ocorrencia(tipo,texto,extra){OCORR.push(Object.assign({ts:Date.now(),tipo,texto},extra||{}));if(OCORR.length>3000)OCORR=OCORR.slice(-3000);gravar(K.ocorr,OCORR);}
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reais=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const soDig=s=>String(s||'').replace(/\D/g,'');
+const semZero=s=>String(s||'').replace(/^0+/,'');
+const semKg=n=>String(n).replace(/\s*\(kg\)\s*$/i,'');
+const hojeStr=()=>new Date().toLocaleDateString('sv-SE');
+const hora=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const dataHora=ts=>new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function precoDe(t){t=String(t||'').trim().replace(/[R$\s]/g,'');if(!t)return NaN;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');const n=Number(t);return isFinite(n)?Math.round(n*100):NaN;}
+function toast(t,erro){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast'+(erro?' erro':'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),erro?4200:2600);}
+
+/* ---------- servidor (motor da Keller IA): Pix automático e comprovante no WhatsApp ---------- */
+async function api(rota,corpo,ms=70000){
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(MOTOR+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo),signal:c.signal});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const e=new Error(j.erro||('Erro '+r.status));e.desconectar=!!j.desconectar;throw e;}
+    return j;}
+  catch(e){if(e.name==='AbortError')throw new Error('O servidor demorou para responder. Tente de novo.');if(e instanceof TypeError)throw new Error('Sem conexão com o servidor. Confira a internet do caixa.');throw e;}
+  finally{clearTimeout(t);}
+}
+function acordaMotor(){if(CFG.mp||CFG.zap)fetch(MOTOR+'/caixa/saude',{cache:'no-store'}).catch(()=>{});}
+const cred=()=>({loja:CFG.reg&&CFG.reg.loja,chave:CFG.reg&&CFG.reg.chave});
+function perdeuRegistro(){CFG.mp=null;CFG.reg=null;salvaCfg();}
+async function garanteRegistro(){
+  if(CFG.reg&&CFG.reg.loja)return CFG.reg;
+  const r=await api('/caixa/registrar',{nome:CFG.mercado});CFG.reg={loja:r.loja,chave:r.chave};salvaCfg();return CFG.reg;
+}
+setInterval(()=>{if(caixaAberto())acordaMotor();},10*60*1000);
+
+/* ---------- sons ---------- */
+let AC=null;
+function bip(f=1600,d=.09,v=.25,tipo='square'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d+.02);}catch(_){}}
+const somOk=()=>bip(1650,.08);
+const somErro=()=>{bip(300,.25,.3,'sawtooth');setTimeout(()=>bip(220,.3,.3,'sawtooth'),260);};
+const somAlerta=()=>{[0,350,700].forEach(t=>setTimeout(()=>bip(880,.22,.3,'triangle'),t));};
+
+/* ---------- telas ---------- */
+let telaAtual='inicio';
+function mostra(t){telaAtual=t;for(const id of ['inicio','compra','pagamento','fim','fechado','gerente'])$('#tela-'+id).classList.toggle('oculto',id!==t);window.scrollTo(0,0);if(window.OLHO)OLHO.tela(t);}
+
+/* ---------- horário do autoatendimento ---------- */
+const DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
+function caixaAberto(){
+  const h=CFG.horario;if(h.modo==='sempre')return true;
+  if(CFG.abertoHoje===hojeStr())return true;
+  const d=new Date(),min=d.getHours()*60+d.getMinutes();
+  const [hi,mi]=h.inicio.split(':').map(Number),[hf,mf]=h.fim.split(':').map(Number);
+  return h.dias.includes(d.getDay())&&min>=hi*60+mi&&min<hf*60+mf;
+}
+function textoHorario(){const h=CFG.horario;if(h.modo==='sempre')return 'todos os dias';const ds=h.dias.slice().sort().map(i=>DIAS[i]).join(', ');return `${ds}, das ${h.inicio} às ${h.fim}`;}
+function telaInicial(){
+  if(!caixaAberto()){$('#fechado-txt').textContent=`O autoatendimento funciona ${textoHorario()}. Agora, use o caixa com atendente.`;mostra('fechado');}
+  else mostra('inicio');
+}
+
+/* ---------- carrinho ---------- */
+let CARRINHO=[];let ultimoMov=Date.now();
+const qtdTotal=()=>CARRINHO.reduce((s,i)=>s+(i.peso?1:i.qtd),0);
+const totalCompra=()=>CARRINHO.reduce((s,i)=>s+i.total,0);
+const pendentes=()=>CARRINHO.filter(i=>i.pendente);
+
+function achaProduto(codigo){return indice().ean.get(semZero(codigo));}
+function lerEtiquetaBalanca(codigo){
+  if(codigo.length!==13||codigo[0]!=='2')return null;
+  const cod=semZero(codigo.substr(1,CFG.balCod));
+  const val=parseInt(codigo.substr(12-CFG.balVal,CFG.balVal),10);
+  const p=indice().bal.get(cod);
+  if(!p||!(val>0))return null;
+  return {p,val};
+}
+
+function bipar(bruto){
+  const codigo=soDig(bruto);if(!codigo)return;
+  if(telaAtual==='gerente'||telaAtual==='pagamento')return;
+  if(telaAtual==='fim'){clearInterval(concluir.t);vendaFim=null;} // próximo cliente não espera a contagem
+  if(!caixaAberto()){telaInicial();return;}
+  ultimoMov=Date.now();
+  if(telaAtual!=='compra')mostra('compra');
+  const bal=lerEtiquetaBalanca(codigo);
+  let p=bal?bal.p:achaProduto(codigo);
+  if(!p){somErro();ocorrencia('nao_cadastrado','Código '+codigo+' não cadastrado');
+    abreModal(`<h2>Produto não encontrado</h2><p>O código <b>${esc(codigo)}</b> não está cadastrado. Deixe o produto de lado ou chame o fiscal.</p><div class="acoes"><button class="btn cla" data-fecha>Continuar</button><button class="btn pri" id="m-ajuda">Chamar fiscal</button></div>`);
+    $('#m-ajuda').onclick=()=>{fechaModal();chamarFiscal('Produto não cadastrado: '+codigo);};return;}
+  if(qtdTotal()>=CFG.limiteItens){somErro();abreModal(`<h2>Limite de ${CFG.limiteItens} itens</h2><p>O autoatendimento é para compras rápidas. Finalize esta compra e passe o restante em outra, ou use o caixa com atendente.</p><div class="acoes"><button class="btn pri" data-fecha>Entendi</button></div>`);return;}
+  const exige=p.fiscal||(bal?bal.val:p.preco)>CFG.valorFiscal;
+  if(bal){CARRINHO.push({id:Date.now()+Math.random(),ean:codigo,nome:p.nome,preco:p.preco,qtd:1,peso:Math.round(bal.val/p.preco*1000)/1000,total:bal.val,pendente:exige,novo:true});}
+  else{
+    const ult=CARRINHO[CARRINHO.length-1];
+    if(ult&&!ult.peso&&ult.ean===p.ean){ult.qtd++;ult.total=ult.qtd*ult.preco;ult.novo=true;if(exige)ult.pendente=true;}
+    else CARRINHO.push({id:Date.now()+Math.random(),ean:p.ean,nome:p.nome,preco:p.preco,qtd:1,total:p.preco,pendente:exige,novo:true});
+  }
+  if(CARRINHO.length===1&&(CARRINHO[0].qtd===1))acordaMotor();
+  if(window.OLHO)OLHO.leitura(1); // câmera: este produto pode ir para a sacola
+  somOk();desenhaCarrinho();
+  if(exige){
+    const motivo=p.fiscal?'Este produto precisa de liberação do fiscal (por exemplo, bebida alcoólica).':'Produto de valor alto: o fiscal precisa liberar.';
+    abreModal(`<h2>Liberação do fiscal</h2><p><b>${esc(p.nome)}</b><br>${motivo} Pode continuar passando os outros produtos.</p><div class="acoes"><button class="btn cla" data-fecha>Continuar</button><button class="btn pri" id="m-chama">Chamar fiscal agora</button></div>`);
+    $('#m-chama').onclick=()=>{fechaModal();chamarFiscal('Liberar: '+p.nome);};
+  }
+}
+
+function desenhaCarrinho(){
+  const box=$('#itens');
+  if(!CARRINHO.length){box.innerHTML='<div class="vazio">Nenhum produto ainda.<br>Passe o código de barras no leitor.</div>';}
+  else box.innerHTML=CARRINHO.slice().reverse().map(i=>`
+    <div class="item${i.novo?' novo':''}" data-id="${i.id}">
+      <div><div class="nome">${esc(i.peso?semKg(i.nome):i.nome)}${i.pendente?'<span class="tag">aguardando fiscal</span>':''}</div>
+      <div class="det">${i.peso?`${i.peso.toLocaleString('pt-BR',{minimumFractionDigits:3})} kg × ${reais(i.preco)}/kg`:`${reais(i.preco)} cada`}</div></div>
+      <div class="qtd">${i.peso?'':`<button data-acao="menos" aria-label="Diminuir"${i.qtd<2?' disabled':''}>−</button><span>${i.qtd}</span><button data-acao="mais" aria-label="Aumentar">+</button>`}<button class="tirar" data-acao="tirar" aria-label="Tirar este produto">✕ Tirar</button></div>
+      <div class="val">${reais(i.total)}</div>
+    </div>`).join('');
+  CARRINHO.forEach(i=>i.novo=false);
+  const q=qtdTotal();
+  $('#cont-itens').textContent=q+(q===1?' item':' itens');
+  $('#total').textContent=reais(totalCompra());
+  $('#limite-txt').textContent=`${q} de ${CFG.limiteItens} itens · ${pendentes().length?'tem item aguardando o fiscal':'tudo certo'}`;
+  $('#btn-finalizar').disabled=!CARRINHO.length;
+  $('#btn-ultimo').disabled=!CARRINHO.length;
+}
+$('#itens').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-acao]');if(!b)return;ultimoMov=Date.now();
+  const id=Number(b.closest('.item').dataset.id);const it=CARRINHO.find(x=>x.id===id);if(!it)return;
+  const acao=b.dataset.acao;
+  if(acao==='mais'){if(qtdTotal()>=CFG.limiteItens){somErro();toast('Limite de '+CFG.limiteItens+' itens',true);return;}it.qtd++;it.total=it.qtd*it.preco;if(window.OLHO)OLHO.leitura(1);desenhaCarrinho();return;}
+  if(acao==='menos'&&it.qtd>1){if(!(await podeCancelar(it)))return;it.qtd--;it.total=it.qtd*it.preco;if(window.OLHO)OLHO.tirou(1);ocorrencia('cancelamento','−1 '+it.nome);desenhaCarrinho();return;}
+  if(acao==='tirar')perguntaTirar(it);
+});
+/* Passou o produto errado: o próprio cliente tira, sem chamar ninguém (fica registrado em Ocorrências) */
+function perguntaTirar(it){
+  const nome=esc(it.peso?semKg(it.nome):it.nome);
+  const varias=!it.peso&&it.qtd>1;
+  const f=abreModal(`<h2>Tirar da compra?</h2><p><b>${nome}</b> · ${reais(it.total)}<br>Depois é só passar o produto certo no leitor.</p>
+    <div class="acoes">${varias?`<button class="btn cla" id="m-t1">Tirar 1 unidade</button><button class="btn verm" id="m-tt">Tirar as ${it.qtd}</button>`:`<button class="btn verm" id="m-tt">Sim, tirar</button>`}</div>
+    <div class="acoes" style="margin-top:8px"><button class="btn cla" data-fecha>Não, deixar</button></div>`);
+  const tira=async(qtd)=>{
+    fechaModal(f);if(!(await podeCancelar(it)))return;
+    if(!CARRINHO.includes(it))return;
+    if(window.OLHO)OLHO.tirou(qtd&&qtd<it.qtd?qtd:(it.peso?1:it.qtd));
+    if(qtd&&qtd<it.qtd){it.qtd-=qtd;it.total=it.qtd*it.preco;ocorrencia('cancelamento','Tirou 1 '+it.nome);}
+    else{CARRINHO=CARRINHO.filter(x=>x!==it);ocorrencia('cancelamento','Tirou '+(it.peso?'':it.qtd+'x ')+it.nome+' ('+reais(it.total)+')');}
+    ultimoMov=Date.now();desenhaCarrinho();toast('Pronto, tirado. Agora passe o produto certo.');
+  };
+  $('#m-tt').onclick=()=>tira(0);
+  const t1=$('#m-t1');if(t1)t1.onclick=()=>tira(1);
+}
+$('#btn-ultimo').onclick=()=>{const it=CARRINHO[CARRINHO.length-1];if(it){ultimoMov=Date.now();perguntaTirar(it);}};
+async function podeCancelar(it){
+  if(!CFG.cancelaFiscal)return true;
+  return pedirPin('Tirar produto','Para tirar <b>'+esc(it.nome)+'</b> da compra, o fiscal precisa digitar a senha.');
+}
+
+/* ---------- leitor (USB/teclado) ---------- */
+let buf='',bufT=0;
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('.fundo-modal'))return;
+  const el=document.activeElement;if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'))return;
+  const agora=Date.now();if(agora-bufT>120)buf='';bufT=agora;
+  if(e.key==='Enter'){if(buf.length>=6){bipar(buf);e.preventDefault();}buf='';return;}
+  if(/^[0-9]$/.test(e.key))buf+=e.key;
+});
+
+/* ---------- câmera ---------- */
+let scanner=null,ultimoCam='',ultimoCamT=0;
+function carregaLeitorCamera(){return new Promise((ok,erro)=>{if(window.Html5Qrcode)return ok();const s=document.createElement('script');s.src='html5-qrcode.min.js';s.onload=ok;s.onerror=erro;document.head.appendChild(s);});}
+async function abreCamera(){
+  if(window.OLHO)OLHO.pausar(); // a câmera de conferência solta a câmera enquanto o leitor usa
+  abreModal(`<h2>Leitor pela câmera</h2><p>Mostre o código de barras para a câmera.</p><div id="leitor-camera"></div><div class="acoes"><button class="btn pri" id="m-fecha-cam">Pronto</button></div>`,fechaCamera);
+  $('#m-fecha-cam').onclick=()=>fechaModal();
+  try{
+    await carregaLeitorCamera();
+    const F=window.Html5QrcodeSupportedFormats;
+    scanner=new Html5Qrcode('leitor-camera',{verbose:false,formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128],experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
+    await scanner.start({facingMode:'environment'},{fps:12,qrbox:{width:300,height:140}},txt=>{
+      const t=Date.now();if(txt===ultimoCam&&t-ultimoCamT<1800)return;ultimoCam=txt;ultimoCamT=t;
+      const m=document.querySelector('.fundo-modal');bipar(txt);
+      if(document.querySelectorAll('.fundo-modal').length>1&&m)m.style.display='none';
+    });
+  }catch(err){const box=$('#leitor-camera');if(box)box.innerHTML='<div class="vazio" style="color:#fff">Não deu para abrir a câmera. Libere a câmera no navegador ou use o leitor / “Digitar código”.</div>';}
+}
+function fechaCamera(){const volta=()=>{if(window.OLHO)OLHO.retomar();};if(scanner){const s=scanner;scanner=null;s.stop().catch(()=>{}).finally(()=>{try{s.clear();}catch(_){}volta();});}else volta();}
+
+/* ---------- modal ---------- */
+function abreModal(html,aoFechar){
+  const f=document.createElement('div');f.className='fundo-modal';f.innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+  f._aoFechar=aoFechar;document.body.appendChild(f);
+  f.addEventListener('click',e=>{if(e.target.matches('[data-fecha]'))fechaModal(f);});
+  const inp=f.querySelector('input');if(inp)setTimeout(()=>inp.focus(),60);
+  return f;
+}
+function fechaModal(f){f=f||[...document.querySelectorAll('.fundo-modal')].pop();if(!f)return;if(f._aoFechar)f._aoFechar();f.remove();const outro=document.querySelector('.fundo-modal');if(outro)outro.style.display='';}
+
+function pedirPin(titulo,texto,soGerente){
+  return new Promise(ok=>{
+    const f=abreModal(`<h2>${titulo}</h2><p>${texto}</p><input class="pin-in" id="m-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••"><div class="acoes"><button class="btn cla" id="m-nao">Cancelar</button><button class="btn pri" id="m-sim">Confirmar</button></div>`);
+    let feito=false;const fim=v=>{if(feito)return;feito=true;fechaModal(f);ok(v);};
+    const confere=()=>{const v=$('#m-pin').value;if(v===CFG.pinGerente||(!soGerente&&v===CFG.pinFiscal))fim(true);else{somErro();$('#m-pin').value='';toast('Senha errada',true);}};
+    $('#m-sim').onclick=confere;$('#m-nao').onclick=()=>fim(false);
+    $('#m-pin').addEventListener('keydown',e=>{if(e.key==='Enter')confere();});
+  });
+}
+
+function abreDigitar(){
+  const f=abreModal(`<h2>Digitar código</h2><p>Digite os números que ficam embaixo do código de barras.</p><input id="m-cod" inputmode="numeric" autocomplete="off" placeholder="Ex.: 7891234567890"><div class="acoes"><button class="btn cla" data-fecha>Cancelar</button><button class="btn pri" id="m-ok">Adicionar</button></div>`);
+  const vai=()=>{const v=$('#m-cod').value;fechaModal(f);bipar(v);};
+  $('#m-ok').onclick=vai;$('#m-cod').addEventListener('keydown',e=>{if(e.key==='Enter')vai();});
+}
+
+/* ---------- ajuda do fiscal ---------- */
+let faixaAjuda=null;
+function chamarFiscal(motivo){
+  somAlerta();ocorrencia('ajuda',motivo||'Cliente pediu ajuda');
+  if(!faixaAjuda){faixaAjuda=document.createElement('button');faixaAjuda.className='ajuda-faixa';faixaAjuda.innerHTML='🙋 Fiscal chamado · aguarde, já vem alguém. <u>Fiscal: toque aqui</u>';document.body.appendChild(faixaAjuda);
+    faixaAjuda.onclick=atendeFiscal;}
+  faixaAjuda._motivo=motivo;
+  toast('Fiscal chamado. Aguarde um instante.');
+  clearInterval(chamarFiscal.t);chamarFiscal.t=setInterval(()=>{if(faixaAjuda)somAlerta();else clearInterval(chamarFiscal.t);},20000);
+}
+async function atendeFiscal(){
+  const pend=pendentes();
+  const ok=await pedirPin('Atendimento do fiscal',pend.length?`Senha do fiscal para encerrar o chamado e <b>liberar ${pend.length} produto(s)</b> que precisam de conferência (ex.: idade para bebida).`:'Senha do fiscal para encerrar o chamado.');
+  if(!ok)return;
+  pend.forEach(i=>i.pendente=false);if(pend.length){ocorrencia('liberacao','Fiscal liberou: '+pend.map(i=>i.nome).join(', '));desenhaCarrinho();}
+  if(faixaAjuda){faixaAjuda.remove();faixaAjuda=null;}clearInterval(chamarFiscal.t);
+  toast('Chamado encerrado');
+}
+$('#btn-ajuda').onclick=()=>{if(telaAtual==='gerente')return;if(faixaAjuda)atendeFiscal();else chamarFiscal('Cliente pediu ajuda');};
+
+/* ---------- pagamento ---------- */
+let pagTimer=null,pagForma='';
+let conferindo=false;
+async function irPagamento(){
+  if(!CARRINHO.length||conferindo)return;
+  if(pendentes().length){somErro();abreModal(`<h2>Falta a liberação do fiscal</h2><p>${pendentes().map(i=>'<b>'+esc(i.nome)+'</b>').join(', ')} precisa(m) ser liberado(s) pelo fiscal antes do pagamento.</p><div class="acoes"><button class="btn cla" data-fecha>Voltar</button><button class="btn pri" id="m-ch">Chamar fiscal</button></div>`);$('#m-ch').onclick=()=>{fechaModal();chamarFiscal('Liberar produtos para pagamento');};return;}
+  if(window.OLHO){conferindo=true;let ok=true;try{ok=await OLHO.conferir();}catch(_){ok=true;}finally{conferindo=false;}if(!ok||!CARRINHO.length)return;} // câmera: confere a sacola antes de pagar
+  $('#pag-total').textContent=reais(totalCompra());$('#pag-area').innerHTML='';$('#pag-opcoes').classList.remove('oculto');$('#btn-ir-cartao').classList.add('oculto');
+  mostra('pagamento');
+  if(CFG.pixDireto)$('#opt-pix').onclick(); // um toque a menos: o QR do Pix já aparece
+}
+function limpaPag(){clearTimeout(pagTimer);clearInterval(pagTimer);pagTimer=null;}
+$('#btn-voltar-compra').onclick=async()=>{
+  limpaPag();
+  if(pixAtual){const id=pixAtual.id;pixAtual=null;$('#pag-area').innerHTML='<div class="espera"><span class="spin"></span><span>Cancelando o Pix…</span></div>';
+    const r=await api('/caixa/pix/cancelar',{...cred(),id},20000).catch(()=>null);
+    if(r&&r.aprovado){concluir('pix','mercadopago',id);return;}}
+  mostra('compra');
+};
+
+/* Pix copia e cola (BR Code, padrão do Banco Central) */
+function tlv(id,v){v=String(v);return id+String(v.length).padStart(2,'0')+v;}
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++){c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF;}}return c.toString(16).toUpperCase().padStart(4,'0');}
+const asc=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 ]/g,'').toUpperCase().trim();
+function brCode(chave,valorC,nome,cidade,txid){
+  const p=tlv('00','01')+tlv('26',tlv('00','br.gov.bcb.pix')+tlv('01',chave))+tlv('52','0000')+tlv('53','986')+tlv('54',(valorC/100).toFixed(2))+tlv('58','BR')+tlv('59',asc(nome).slice(0,25)||'MERCADO')+tlv('60',asc(cidade).slice(0,15)||'BRASIL')+tlv('62',tlv('05',(txid||'***').replace(/[^A-Za-z0-9]/g,'').slice(0,25)||'***'))+'6304';
+  return p+crc16(p);
+}
+function qrSvg(txt){const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true});}
+
+$('#btn-ir-cartao').onclick=async()=>{
+  if(pixAtual){const id=pixAtual.id;pixAtual=null;api('/caixa/pix/cancelar',{...cred(),id},20000).then(r=>{if(r&&r.aprovado)concluir('pix','mercadopago',id);}).catch(()=>{});}
+  $('#opt-cartao').onclick();
+};
+$('#opt-pix').onclick=(manual)=>{
+  pagForma='pix';limpaPag();ultimoMov=Date.now();$('#pag-opcoes').classList.add('oculto');$('#btn-ir-cartao').classList.remove('oculto');
+  // Sem internet e com chave cadastrada: vai direto no Pix pela chave (o fiscal confere)
+  if(CFG.mp&&manual!=='chave'&&!(navigator.onLine===false&&CFG.chavePix))return pixAutomatico();
+  const total=totalCompra();const semChave=!CFG.chavePix;
+  const txid='CL'+(CFG.seq+1)+Date.now().toString(36).toUpperCase();
+  const codigo=brCode(semChave?'00000000000':CFG.chavePix,total,CFG.nomeRecebedor||CFG.mercado,CFG.cidade,txid);
+  $('#pag-area').innerHTML=`<div class="pix-box"><div class="qr">${qrSvg(codigo)}${semChave?'<span class="demo-selo">EXEMPLO · NÃO PAGUE</span>':''}</div>
+    <div><h2 style="margin:0;font-size:30px">Pague ${reais(total)} no Pix</h2><ol><li>Abra o app do seu banco</li><li>Escolha <b>Pix › Ler QR Code</b></li><li>Aponte para o código e confirme</li></ol>
+    <div class="copia"><input id="pix-cc" readonly value="${esc(codigo)}" aria-label="Pix copia e cola"><button class="mini" id="pix-copiar">Copiar</button></div>
+    <div style="margin-top:16px" id="pix-status"></div></div></div>`;
+  $('#pix-copiar').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(codigo).then(()=>toast('Código copiado'));};
+  esperaConfirmacao('#pix-status','pix');
+};
+$('#opt-cartao').onclick=()=>{
+  pagForma='cartao';limpaPag();ultimoMov=Date.now();$('#pag-opcoes').classList.add('oculto');$('#btn-ir-cartao').classList.add('oculto');
+  $('#pag-area').innerHTML=`<div class="pix-box" style="flex-direction:column;text-align:center"><div class="maq">💳</div><h2 style="margin:0;font-size:30px">Use a maquininha ao lado</h2><p style="font-size:20px;color:var(--suave);margin:6px 0 0">Valor: <b>${reais(totalCompra())}</b> · insira ou aproxime o cartão</p><div style="margin-top:16px" id="cartao-status"></div></div>`;
+  esperaConfirmacao('#cartao-status','cartao');
+};
+/* Pix automático: cobrança no Mercado Pago do mercado, fecha sozinho quando o dinheiro cai */
+let pixAtual=null;
+async function pixAutomatico(){
+  const total=totalCompra();
+  $('#pag-area').innerHTML=`<div class="pix-box"><div class="qr" id="mp-qr"><div class="espera"><span class="spin"></span></div></div>
+    <div><h2 style="margin:0;font-size:30px">Pague ${reais(total)} no Pix</h2><ol><li>Abra o app do seu banco</li><li>Escolha <b>Pix › Ler QR Code</b></li><li>Aponte para o código e confirme</li></ol>
+    <div class="copia oculto" id="mp-copia"><input id="pix-cc" readonly aria-label="Pix copia e cola"><button class="mini" id="pix-copiar">Copiar</button></div>
+    <div style="margin-top:16px" id="pix-status"><div class="espera"><span class="spin"></span><span>Gerando o Pix…</span></div></div></div></div>`;
+  const ref='CL'+((CFG.seq||0)+1)+'T'+Date.now().toString(36);
+  try{
+    const r=await api('/caixa/pix',{...cred(),valor:total,ref,descricao:'Compra no '+CFG.mercado},25000);
+    if(telaAtual!=='pagamento'||pagForma!=='pix'){api('/caixa/pix/cancelar',{...cred(),id:r.id}).catch(()=>{});return;}
+    pixAtual={id:r.id,valor:total,inicio:Date.now()};
+    $('#mp-qr').innerHTML=qrSvg(r.qr);
+    $('#mp-copia').classList.remove('oculto');$('#pix-cc').value=r.qr;
+    $('#pix-copiar').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(r.qr).then(()=>toast('Código copiado'));};
+    $('#pix-status').innerHTML='<div class="espera"><span class="spin"></span><span>Aguardando o pagamento… a compra fecha sozinha quando o Pix cair.</span></div>';
+    consultaPix();
+  }catch(e){
+    if(e.desconectar)perdeuRegistro();
+    if(telaAtual!=='pagamento'||pagForma!=='pix')return;
+    if(CFG.chavePix){ocorrencia('ajuda','Pix automático fora do ar ('+e.message+'): usou o Pix pela chave');return $('#opt-pix').onclick('chave');}
+    somErro();ocorrencia('ajuda','Pix automático com erro: '+e.message);
+    $('#pag-area').innerHTML=`<div class="cartao" style="max-width:700px"><h3>Não deu para gerar o Pix</h3><p class="ajuda-txt" style="font-size:18px">${esc(e.message)}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button class="btn pri" id="pix-denovo">Tentar de novo</button><button class="btn cla" id="pix-cartao">Pagar no cartão</button><button class="btn cla" id="pix-fiscal">Chamar fiscal</button></div></div>`;
+    $('#pix-denovo').onclick=()=>$('#opt-pix').onclick();$('#pix-cartao').onclick=()=>$('#opt-cartao').onclick();$('#pix-fiscal').onclick=()=>chamarFiscal('Problema no Pix');
+  }
+}
+function consultaPix(){
+  clearTimeout(pagTimer);
+  pagTimer=setTimeout(async()=>{
+    if(!pixAtual||telaAtual!=='pagamento')return;
+    const atual=pixAtual;
+    try{
+      const s=await api('/caixa/pix/status',{...cred(),id:atual.id},20000);
+      if(pixAtual!==atual)return;
+      if(s.aprovado&&s.valor===atual.valor){pixAtual=null;concluir('pix','mercadopago',atual.id);return;}
+      if(['cancelled','rejected','refunded','charged_back'].includes(s.status)){pixAtual=null;pixExpirou();return;}
+    }catch(e){if(e.desconectar)perdeuRegistro();}
+    if(pixAtual!==atual)return;
+    if(Date.now()-atual.inicio>25*60*1000){pixAtual=null;api('/caixa/pix/cancelar',{...cred(),id:atual.id}).then(r=>{if(r&&r.aprovado)concluir('pix','mercadopago',atual.id);}).catch(()=>{});pixExpirou();return;}
+    consultaPix();
+  },3000);
+}
+function pixExpirou(){
+  somErro();
+  $('#pag-area').innerHTML=`<div class="cartao" style="max-width:700px"><h3>Este Pix não vale mais</h3><p class="ajuda-txt" style="font-size:18px">O tempo para pagar acabou ou o Pix foi cancelado. Gere um novo para continuar.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button class="btn pri" id="pix-novo">Gerar novo Pix</button><button class="btn cla" id="pix-cartao2">Pagar no cartão</button></div></div>`;
+  $('#pix-novo').onclick=()=>$('#opt-pix').onclick();$('#pix-cartao2').onclick=()=>$('#opt-cartao').onclick();
+  clearTimeout(pixExpirou.t);pixExpirou.t=setTimeout(()=>{if(telaAtual==='pagamento'&&!pixAtual&&CARRINHO.length){ocorrencia('abandono','Compra abandonada no pagamento ('+reais(totalCompra())+')');CARRINHO=[];desenhaCarrinho();telaInicial();}},120000);
+}
+
+function esperaConfirmacao(sel,forma){
+  const box=$(sel);
+  if(CFG.demo){
+    let n=6;box.innerHTML=`<div class="espera"><span class="spin"></span><span id="cd-txt">Aguardando pagamento… (demonstração: aprova em ${n}s)</span></div>`;
+    pagTimer=setInterval(()=>{n--;const t=$('#cd-txt');if(t)t.textContent=`Aguardando pagamento… (demonstração: aprova em ${n}s)`;if(n<=0){limpaPag();concluir(forma,'demonstração');}},1000);
+  }else{
+    box.innerHTML=`<div class="espera"><span class="spin"></span><span>Aguardando a confirmação do pagamento…</span></div><button class="btn pri" style="margin-top:14px" id="b-conf">Fiscal: confirmar pagamento recebido</button>`;
+    $('#b-conf').onclick=async()=>{if(await pedirPin('Confirmar pagamento','Confira no '+(forma==='pix'?'extrato do Pix':'visor da maquininha')+' que o valor de <b>'+reais(totalCompra())+'</b> entrou e digite a senha.'))concluir(forma,'fiscal');};
+  }
+}
+function concluir(forma,conferido,mpId){
+  limpaPag();pixAtual=null;clearTimeout(pixExpirou.t);
+  CFG.seq=(CFG.seq||0)+1;salvaCfg();
+  const v={id:CFG.seq,ts:Date.now(),itens:CARRINHO.map(i=>({ean:i.ean,nome:i.nome,qtd:i.qtd,peso:i.peso||0,preco:i.preco,total:i.total})),total:totalCompra(),forma,conferido,mpId:mpId||''};
+  VENDAS.push(v);salvaVendas();somOk();setTimeout(somOk,140);
+  montaCupom(v);CARRINHO=[];desenhaCarrinho();vendaFim=v;
+  mostra('fim');if(CFG.impressaoAuto)setTimeout(imprimir,400);
+  contagemFim(30);
+}
+let vendaFim=null;
+function contagemFim(seg){
+  let n=seg;const c=$('#fim-contagem');c.textContent=`Voltando ao início em ${n}s`;
+  clearInterval(concluir.t);concluir.t=setInterval(()=>{
+    if(document.querySelector('.fundo-modal'))return; // pausa enquanto o cliente digita o WhatsApp
+    n--;c.textContent=`Voltando ao início em ${n}s`;if(n<=0){clearInterval(concluir.t);telaInicial();}},1000);
+}
+function imprimir(){document.body.classList.toggle('papel58',+CFG.papel===58);window.print();}
+function linhasCupom(v){return v.itens.map(i=>({a:(i.peso?`${i.peso.toLocaleString('pt-BR',{minimumFractionDigits:3})} kg `:`${i.qtd}x `)+(i.peso?semKg(i.nome):i.nome),b:reais(i.total)}));}
+function montaCupom(v){
+  const ls=linhasCupom(v);
+  $('#cupom-prev').innerHTML=`<div style="color:var(--suave);font-size:15px">Compra nº ${v.id} · ${dataHora(v.ts)} · ${v.forma==='pix'?'Pix':'Cartão'}</div>`+ls.map(l=>`<div class="l"><span>${esc(l.a)}</span><span>${l.b}</span></div>`).join('')+`<div class="l tot"><span>Total</span><span>${reais(v.total)}</span></div>`;
+  $('#cupom-print').innerHTML=`<div class="c"><b>${esc(CFG.mercado)}</b>${CFG.cnpj?'<br>CNPJ '+esc(CFG.cnpj):''}<br>Autoatendimento · Caixa Livre</div><hr>`+
+    `<div>Compra nº ${v.id}<br>${dataHora(v.ts)}</div><hr>`+ls.map(l=>`<div class="l"><span>${esc(l.a)}</span><span>${l.b}</span></div>`).join('')+
+    `<hr><div class="l"><b>TOTAL</b><b>${reais(v.total)}</b></div><div>Pagamento: ${v.forma==='pix'?'Pix':'Cartão'}</div><hr><div class="c">Comprovante de compra<br>(não é documento fiscal)<br>Obrigado e volte sempre!</div>`;
+  $('#btn-zap').classList.toggle('oculto',!CFG.zap);
+  const q=$('#qr-cupom');q.classList.add('oculto');q.innerHTML='';
+  if(CFG.qrCupom)linkCupom(v).then(url=>{if(!url||vendaFim!==v||url.length>1800)return;q.innerHTML=qrSvg(url)+'<span>Ou aponte a câmera do celular aqui e leve o comprovante no seu telefone.</span>';q.classList.remove('oculto');}).catch(()=>{});
+}
+$('#btn-imprimir').onclick=()=>{imprimir();contagemFim(15);};
+$('#btn-nova').onclick=()=>{clearInterval(concluir.t);telaInicial();};
+
+/* Comprovante pelo QR Code: os dados vão dentro do link (compactados), não passa por servidor */
+async function linkCupom(v){
+  const dados={m:CFG.mercado,c:CFG.cnpj||'',i:v.id,t:v.ts,f:v.forma,v:v.total,x:v.itens.map(i=>[i.peso?semKg(i.nome):i.nome,i.qtd,i.peso||0,i.total])};
+  const bytes=new TextEncoder().encode(JSON.stringify(dados));
+  let tipo='j',saida=bytes;
+  if(window.CompressionStream){try{saida=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());tipo='z';}catch(_){saida=bytes;tipo='j';}}
+  let bin='';saida.forEach(b=>bin+=String.fromCharCode(b));
+  const b64=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return new URL('comprovante.html',location.href).href.split('?')[0]+'#'+tipo+b64;
+}
+
+/* Comprovante no WhatsApp do cliente (o número não fica guardado) */
+const mascaraCel=d=>{d=d.slice(0,11);if(d.length<=2)return d?'('+d:'';if(d.length<=6)return `(${d.slice(0,2)}) ${d.slice(2)}`;if(d.length<=10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;};
+$('#btn-zap').onclick=()=>{
+  const v=vendaFim;if(!v)return;
+  let num='';
+  const f=abreModal(`<h2>Receber no WhatsApp</h2><p>Digite seu celular com DDD. O comprovante chega em instantes.</p>
+    <input class="zap-in" id="zap-num" inputmode="numeric" autocomplete="off" placeholder="(14) 99999-9999">
+    <div class="teclado">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-t="${n}">${n}</button>`).join('')}<button data-t="limpa" aria-label="Limpar">C</button><button data-t="0">0</button><button data-t="apaga" aria-label="Apagar">⌫</button></div>
+    <div id="zap-msg" style="margin-top:12px"></div>
+    <div class="acoes"><button class="btn cla" data-fecha>Voltar</button><button class="btn pri" id="zap-env">Enviar</button></div>`);
+  const ent=$('#zap-num'),msg=$('#zap-msg'),env=$('#zap-env');
+  if(matchMedia('(pointer:coarse)').matches)ent.setAttribute('inputmode','none'); // tela de toque: usa o teclado grande da tela
+  const mostraNum=()=>{ent.value=mascaraCel(num);};
+  ent.oninput=()=>{num=soDig(ent.value).slice(0,11);mostraNum();};
+  f.querySelector('.teclado').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
+    if(t==='apaga')num=num.slice(0,-1);else if(t==='limpa')num='';else if(num.length<11)num+=t;mostraNum();};
+  ent.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();env.click();}};
+  env.onclick=async()=>{
+    if(!/^[1-9]{2}9?\d{8}$/.test(num)){msg.innerHTML='<p style="color:var(--vermelho);margin:0">Confira o número: DDD + celular (11 números).</p>';return;}
+    env.disabled=true;env.textContent='Enviando…';msg.innerHTML='<div class="espera"><span class="spin"></span><span>Mandando o comprovante…</span></div>';
+    try{
+      await garanteRegistro();
+      await api('/caixa/comprovante',{...cred(),telefone:num,venda:{id:v.id,ts:v.ts,total:v.total,forma:v.forma,itens:v.itens.map(i=>({n:i.peso?semKg(i.nome):i.nome,q:i.qtd,p:i.peso||0,t:i.total}))}},75000);
+      v.zap=true;salvaVendas();
+      f.querySelector('.modal').innerHTML=`<h2>✅ Enviado!</h2><p>O comprovante foi para o WhatsApp <b>${esc(mascaraCel(num))}</b>.</p><div class="acoes"><button class="btn pri" data-fecha>Ok</button></div>`;
+      contagemFim(10);
+    }catch(e){
+      if(e.desconectar)CFG.reg=null,salvaCfg();
+      env.disabled=false;env.textContent='Tentar de novo';
+      msg.innerHTML=`<p style="color:var(--vermelho);margin:0">${esc(e.message)}</p><p style="margin:6px 0 0;font-size:17px">Você também pode imprimir${CFG.qrCupom?' ou ler o QR Code da tela':''}.</p>`;
+    }
+  };
+  setTimeout(()=>ent.focus(),50);
+};
+
+/* ---------- botões da compra ---------- */
+$('#btn-comecar').onclick=()=>{if(!caixaAberto())return telaInicial();ultimoMov=Date.now();mostra('compra');desenhaCarrinho();};
+$('#btn-finalizar').onclick=irPagamento;
+$('#btn-camera').onclick=abreCamera;
+$('#btn-digitar').onclick=abreDigitar;
+$('#btn-cancelar').onclick=()=>{
+  if(!CARRINHO.length){telaInicial();return;}
+  const f=abreModal(`<h2>Cancelar a compra?</h2><p>Todos os produtos passados serão retirados.</p><div class="acoes"><button class="btn cla" data-fecha>Não, continuar</button><button class="btn verm" id="m-cc">Sim, cancelar</button></div>`);
+  $('#m-cc').onclick=async()=>{fechaModal(f);if(CFG.cancelaFiscal&&!(await pedirPin('Cancelar compra','O fiscal precisa digitar a senha para cancelar.')))return;ocorrencia('cancelamento','Compra cancelada ('+reais(totalCompra())+', '+qtdTotal()+' itens)');CARRINHO=[];desenhaCarrinho();telaInicial();};
+};
+
+/* ---------- produtos de teste (modo demonstração) ---------- */
+function desenhaTeste(){
+  const html=`<h3>Produtos de teste</h3><p>Modo demonstração: toque para simular o leitor de código de barras.</p><div class="chips">`+
+    PRODUTOS.filter(p=>p.ean).slice(0,20).map(p=>`<button data-cod="${p.ean}">${esc(p.nome)}</button>`).join('')+
+    DEMO_ETIQUETAS.map(c=>{const r=lerEtiquetaBalanca(c);return r?`<button data-cod="${c}">⚖ ${esc(r.p.nome.replace(' (kg)',''))} ${reais(r.val)}</button>`:'';}).join('')+
+    `<button data-cod="7899999999999">❓ Código sem cadastro</button></div>`;
+  for(const id of ['#teste-inicio','#teste-compra']){const b=$(id);b.classList.toggle('oculto',!CFG.demo);b.innerHTML=CFG.demo?html:'';}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.teste-box button[data-cod]');if(b)bipar(b.dataset.cod);});
+
+/* ---------- cliente parado ---------- */
+setInterval(()=>{
+  if(telaAtual!=='compra'||!CARRINHO.length||document.querySelector('.fundo-modal'))return;
+  if(Date.now()-ultimoMov>180000){
+    const f=abreModal(`<h2>Ainda está aí?</h2><p>Toque em continuar para não perder sua compra.</p><div class="acoes"><button class="btn pri" id="m-sigo">Continuar comprando</button></div>`);
+    const t=setTimeout(()=>{if(document.body.contains(f)){fechaModal(f);ocorrencia('abandono','Compra abandonada ('+reais(totalCompra())+', '+qtdTotal()+' itens)');CARRINHO=[];desenhaCarrinho();telaInicial();}},45000);
+    $('#m-sigo').onclick=()=>{clearTimeout(t);ultimoMov=Date.now();fechaModal(f);};
+  }
+},10000);
+setInterval(()=>{if(telaAtual==='inicio'||telaAtual==='fechado')telaInicial();},60000);
+
+/* =========================================================
+   ÁREA DO GERENTE
+   ========================================================= */
+let abaAtual='resumo';
+$('#btn-gerente').onclick=async()=>{
+  if(telaAtual==='gerente')return;
+  if(CARRINHO.length&&telaAtual!=='inicio'){toast('Finalize ou cancele a compra antes de abrir a área do gerente.',true);return;}
+  if(!(await pedirPin('Área do gerente','Digite a senha do gerente.'+(CFG.pinGerente==='1234'?' <br><small>(Senha inicial: 1234. Troque em Configurações.)</small>':''),true)))return;
+  mostra('gerente');abreAba(abaAtual);
+};
+$('#btn-sair-gerente').onclick=()=>{desenhaTeste();aplicaMarca();telaInicial();};
+$('#abas').addEventListener('click',e=>{const b=e.target.closest('button[data-aba]');if(b)abreAba(b.dataset.aba);});
+function abreAba(a){
+  abaAtual=a;document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('on',b.dataset.aba===a));
+  $('#ger-sub').textContent=`${CFG.mercado} · autoatendimento ${caixaAberto()?'aberto agora':'fechado agora'} (${textoHorario()})`;
+  ({resumo:abaResumo,produtos:abaProdutos,vendas:abaVendas,ocorr:abaOcorr,olho:()=>OLHO.aba(),config:abaConfig,instalar:abaInstalar})[a]();
+}
+const doDia=(arr,d)=>arr.filter(x=>new Date(x.ts).toLocaleDateString('sv-SE')===(d||hojeStr()));
+const diaStr=(offset)=>{const d=new Date();d.setDate(d.getDate()+offset);return d.toLocaleDateString('sv-SE');};
+// Vendas dos últimos N dias (1 = só hoje)
+function doPeriodo(arr,dias){const ini=new Date();ini.setHours(0,0,0,0);ini.setDate(ini.getDate()-(dias-1));return arr.filter(x=>x.ts>=ini.getTime());}
+// Quais produtos mais saem: soma quantidade (un ou kg) e valor
+function ranking(vendas){
+  const m=new Map();
+  for(const v of vendas)for(const i of v.itens){
+    const kg=!!i.peso,nome=kg?semKg(i.nome):i.nome,k=kg?'kg|'+nome:'un|'+(i.ean||nome);
+    const a=m.get(k)||{nome,u:kg?'kg':'un',q:0,t:0,compras:0,cod:kg?'':i.ean};
+    a.q+=kg?i.peso:i.qtd;a.t+=i.total;a.compras++;a.nome=nome;m.set(k,a);}
+  return [...m.values()];
+}
+const qtdTxt=r=>r.u==='kg'?r.q.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})+' kg':Math.round(r.q)+' un';
+let rankDias=1,rankOrdem='q';
+function desenhaRanking(){
+  const box=$('#rank');if(!box)return;
+  const vendas=doPeriodo(VENDAS,rankDias),lista=ranking(vendas);
+  const totalGeral=lista.reduce((s,r)=>s+r.t,0)||1;
+  // quantidade: un e kg não se somam, então ordena pelo número de compras em que o produto apareceu e depois pela quantidade
+  lista.sort(rankOrdem==='t'?(a,b)=>b.t-a.t:(a,b)=>(b.compras-a.compras)||(b.q-a.q)||(b.t-a.t));
+  const top=lista.slice(0,15),max=Math.max(...top.map(r=>rankOrdem==='t'?r.t:r.compras),1);
+  box.innerHTML=!top.length?'<p class="ajuda-txt">Nenhuma venda neste período.</p>':
+    `<table class="tab"><tr><th>Produto</th><th class="num">Quantidade</th><th class="num">Vendido</th><th class="num">% do total</th></tr>`+
+    top.map((r,k)=>`<tr><td><div style="display:flex;align-items:center"><span class="rank-pos${k<3?' ouro':''}">${k+1}</span><div style="flex:1"><b>${esc(r.nome)}</b><div class="ajuda-txt" style="margin:0;font-size:14px">em ${r.compras} compra(s)</div><div class="rank-barra" style="width:${Math.round((rankOrdem==='t'?r.t:r.compras)/max*100)}%"></div></div></div></td><td class="num">${qtdTxt(r)}</td><td class="num">${reais(r.t)}</td><td class="num">${(r.t/totalGeral*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}%</td></tr>`).join('')+'</table>'+
+    (lista.length>15?`<p class="ajuda-txt">Mostrando os 15 primeiros de ${lista.length} produtos vendidos. “Exportar ranking” traz a lista completa.</p>`:'');
+  document.querySelectorAll('[data-rdias]').forEach(b=>b.classList.toggle('on',+b.dataset.rdias===rankDias));
+  document.querySelectorAll('[data-rordem]').forEach(b=>b.classList.toggle('on',b.dataset.rordem===rankOrdem));
+}
+function cartaoRanking(){return `<div class="cartao"><h3>🏆 Produtos que mais saem</h3>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div class="seg"><button data-rdias="1">Hoje</button><button data-rdias="7">7 dias</button><button data-rdias="30">30 dias</button></div>
+  <div class="seg"><button data-rordem="q">Mais vendidos</button><button data-rordem="t">Mais faturam</button></div>
+  <button class="btn cla" id="rank-exp" style="padding:10px 16px;font-size:16px">Exportar ranking</button></div><div id="rank"></div></div>`;}
+function ligaRanking(){
+  document.querySelectorAll('[data-rdias]').forEach(b=>b.onclick=()=>{rankDias=+b.dataset.rdias;desenhaRanking();});
+  document.querySelectorAll('[data-rordem]').forEach(b=>b.onclick=()=>{rankOrdem=b.dataset.rordem;desenhaRanking();});
+  $('#rank-exp').onclick=()=>{const l=ranking(doPeriodo(VENDAS,rankDias)).sort((a,b)=>(b.compras-a.compras)||(b.t-a.t));if(!l.length)return toast('Nenhuma venda neste período',true);
+    baixar(`mais-vendidos-${rankDias===1?hojeStr():rankDias+'-dias'}.csv`,'posicao;codigo;produto;quantidade;unidade;compras;valor\n'+l.map((r,k)=>[k+1,r.cod||'',r.nome,r.q.toFixed(r.u==='kg'?3:0).replace('.',','),r.u.toUpperCase(),r.compras,(r.t/100).toFixed(2).replace('.',',')].join(';')).join('\n'));};
+  desenhaRanking();
+}
+
+/* ---------- relatório diário no WhatsApp do dono ---------- */
+function montaRelatorio(dia){
+  const v=doDia(VENDAS,dia),o=doDia(OCORR,dia);const total=v.reduce((s,x)=>s+x.total,0),pix=v.filter(x=>x.forma==='pix').reduce((s,x)=>s+x.total,0);
+  const top=ranking(v).sort((a,b)=>(b.compras-a.compras)||(b.q-a.q)||(b.t-a.t)).slice(0,10).map(r=>({n:r.nome,q:r.u==='kg'?Math.round(r.q*1000)/1000:Math.round(r.q),u:r.u,t:r.t}));
+  const c=t=>o.filter(x=>x.tipo===t).length;
+  return {dia,total,compras:v.length,pix,cartao:total-pix,itens:top,ocorr:{tirados:c('cancelamento'),semCadastro:c('nao_cadastrado'),fiscal:c('ajuda'),abandono:c('abandono')}};
+}
+async function mandaRelatorio(dia){
+  if(!CFG.relZap)throw new Error('Coloque o WhatsApp do dono em Configurações.');
+  await garanteRegistro();
+  await api('/caixa/relatorio',{...cred(),telefone:CFG.relZap,relatorio:montaRelatorio(dia)},75000);
+  CFG.relDias=[...new Set([...(CFG.relDias||[]),dia])].slice(-15);salvaCfg();
+}
+let relOcupado=false;
+async function relatorioAutomatico(){
+  if(relOcupado||!CFG.relZap||CFG.demo)return;
+  const ja=d=>(CFG.relDias||[]).includes(d);
+  const agora=new Date(),hm=agora.toTimeString().slice(0,5);
+  const pend=[];
+  const ontem=diaStr(-1),hoje=hojeStr();
+  if(!ja(ontem)&&doDia(VENDAS,ontem).length)pend.push(ontem); // computador estava desligado na hora: manda o de ontem quando ligar
+  if(hm>=(CFG.relHora||'21:00')&&!ja(hoje)&&doDia(VENDAS,hoje).length)pend.push(hoje);
+  if(!pend.length)return;
+  relOcupado=true;
+  try{for(const d of pend){try{await mandaRelatorio(d);}catch(e){if(/Limite|inválid|não tem WhatsApp/i.test(e.message)){CFG.relDias=[...new Set([...(CFG.relDias||[]),d])].slice(-15);salvaCfg();ocorrencia('relatorio','Relatório de '+d+' não foi: '+e.message);}else break;}}}
+  finally{relOcupado=false;}
+}
+setInterval(relatorioAutomatico,10*60*1000);setTimeout(relatorioAutomatico,20000);
+
+function abaResumo(){
+  const v=doDia(VENDAS),o=doDia(OCORR);const tot=v.reduce((s,x)=>s+x.total,0);
+  const pix=v.filter(x=>x.forma==='pix').reduce((s,x)=>s+x.total,0),cart=tot-pix;
+  const cont=t=>o.filter(x=>x.tipo===t).length;
+  $('#aba-conteudo').innerHTML=`
+  <div class="kpis"><div class="kpi"><span>Vendido hoje</span><b>${reais(tot)}</b></div><div class="kpi"><span>Compras</span><b>${v.length}</b></div><div class="kpi"><span>Ticket médio</span><b>${reais(v.length?Math.round(tot/v.length):0)}</b></div><div class="kpi"><span>Pix · Cartão</span><b style="font-size:20px">${reais(pix)}<br>${reais(cart)}</b></div></div>
+  <div style="margin-top:14px">${cartaoRanking()}</div>
+  <div class="cartao"><h3>Atenção do dia</h3>
+  <table class="tab"><tr><th>O que aconteceu</th><th class="num">Vezes</th></tr>
+  <tr><td>Chamadas do fiscal</td><td class="num">${cont('ajuda')}</td></tr>
+  <tr><td>Produtos tirados ou compras canceladas</td><td class="num">${cont('cancelamento')}</td></tr>
+  <tr><td>Liberações do fiscal (bebida, valor alto)</td><td class="num">${cont('liberacao')}</td></tr>
+  <tr><td>Códigos sem cadastro</td><td class="num">${cont('nao_cadastrado')}</td></tr>
+  <tr><td>Compras abandonadas</td><td class="num">${cont('abandono')}</td></tr></table>
+  <p class="ajuda-txt">Muitos cancelamentos ou códigos sem cadastro? Veja a aba Ocorrências.</p></div>
+  <div class="cartao"><b>Preços automáticos:</b> ${textoVinc()}</div>
+  <div class="cartao"><b>Comprovante:</b> ${[CFG.zap?'WhatsApp':'',CFG.qrCupom?'QR Code no celular':'','papel '+(+CFG.papel===58?'58':'80')+' mm'].filter(Boolean).join(' · ')} · ${v.filter(x=>x.zap).length} enviado(s) no WhatsApp hoje</div>
+  <div class="cartao"><b>Pix:</b> ${CFG.mp?'automático pelo Mercado Pago ('+esc(CFG.mp.conta||'')+') · fecha sozinho':'manual · o fiscal confirma (conecte o Pix automático em Configurações)'}</div>
+  ${CFG.demo?'<div class="cartao" style="background:var(--amarelo)"><b>Modo demonstração ligado.</b> Aparecem produtos de teste'+(CFG.mp?' e o cartão aprova sozinho (o Pix é de verdade, pelo Mercado Pago).':' e o pagamento aprova sozinho.')+' Para usar de verdade, desligue em Configurações.</div>':''}`;
+  ligaRanking();
+}
+
+function abaProdutos(){
+  $('#aba-conteudo').innerHTML=`
+  <div class="cartao"><h3>Preços que se atualizam sozinhos</h3>
+    <p class="ajuda-txt">No sistema do mercado, salve a lista de produtos <b>sempre no mesmo arquivo</b> (por exemplo, uma exportação em Excel ou CSV numa pasta do computador do caixa). Ligue esse arquivo aqui uma vez: o Caixa Livre confere a cada 5 minutos e atualiza preços e produtos novos sozinho. Também aceita um link (planilha publicada na internet).</p>
+    <p style="font-size:17px;margin:8px 0" id="vinc-status">${textoVinc()}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+      ${'showOpenFilePicker' in window?'<button class="btn pri" id="vinc-arq">Ligar ao arquivo do sistema</button>':''}
+      <label style="margin:0;flex:1;min-width:240px">Ou o link da lista<input id="vinc-url" placeholder="https://…" value="${esc(CFG.vinc&&CFG.vinc.tipo==='link'?CFG.vinc.url:'')}"></label>
+      <button class="btn cla" id="vinc-link">Ligar ao link</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">${CFG.vinc?`${vincPrecisaPermissao?'<button class="btn pri" id="vinc-reativa">Reativar</button>':''}<button class="btn cla" id="vinc-agora">Atualizar agora</button><button class="btn cla" id="vinc-desliga">Desligar</button>`:''}</div>
+    ${'showOpenFilePicker' in window?'':'<p class="ajuda-txt">Neste aparelho só dá para ligar por link. Para ligar um arquivo, use o Chrome ou o Edge no computador do caixa.</p>'}
+  </div>
+  <div class="cartao"><h3>Cadastrar ou alterar produto</h3>
+    <div class="grade2">
+      <label>Código de barras<input id="p-ean" inputmode="numeric" placeholder="Passe no leitor ou digite"><small>Deixe vazio se for vendido na balança.</small></label>
+      <label>Nome<input id="p-nome" placeholder="Ex.: Arroz tipo 1 5 kg"></label>
+      <label>Preço (R$)<input id="p-preco" inputmode="decimal" placeholder="Ex.: 26,90"><small>Na balança: preço por kg.</small></label>
+      <label>Código na balança<input id="p-bal" inputmode="numeric" placeholder="Só para produtos pesados"><small>O mesmo código programado na balança etiquetadora.</small></label>
+    </div>
+    <label class="check"><input type="checkbox" id="p-fiscal"> Pede liberação do fiscal (bebida alcoólica, cigarro…)</label>
+    <div class="acoes" style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="p-salvar">Salvar produto</button><button class="btn cla" id="p-limpar">Limpar</button></div>
+  </div>
+  <div class="cartao"><h3>Importar planilha (uma vez)</h3>
+    <p class="ajuda-txt">Use a lista de produtos que o <b>sistema do mercado já tem</b>: no sistema do caixa, exporte a lista de produtos (Excel ou CSV) e escolha o arquivo aqui. O Caixa Livre acha sozinho as colunas de código de barras, descrição e preço de venda. Também dá para colar linhas no formato <b>código;nome;preço</b> (opcional: <b>;código da balança;fiscal</b>).</p>
+    <textarea id="imp-txt" rows="4" placeholder="código;nome;preço"></textarea><div id="imp-res"></div>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="imp-ok">Importar</button><label class="btn cla" style="margin:0">Escolher arquivo<input type="file" id="imp-arq" accept=".csv,.txt,.xlsx,.xlsm,.xls" class="oculto"></label><button class="btn cla" id="exp-prod">Exportar produtos</button>${PRODUTOS.some(p=>p.demo)?'<button class="btn verm" id="apaga-demo">Apagar produtos de teste</button>':''}</div>
+  </div>
+  <div class="cartao"><h3>Produtos cadastrados (${PRODUTOS.length})</h3><input id="p-busca" placeholder="Buscar por nome ou código"><div id="p-lista" style="margin-top:10px"></div></div>`;
+  const lista=()=>{const q=$('#p-busca').value.trim().toLowerCase();const arr=PRODUTOS.filter(p=>!q||p.nome.toLowerCase().includes(q)||(p.ean||'').includes(q)||(p.balanca||'').includes(q)).slice(0,300);
+    $('#p-lista').innerHTML=arr.length?`<table class="tab"><tr><th>Produto</th><th>Código</th><th class="num">Preço</th><th></th></tr>`+arr.map(p=>`<tr><td>${esc(p.nome)}${p.fiscal?' <span class="tag" style="background:var(--amarelo);border-radius:6px;padding:1px 6px;font-size:13px">fiscal</span>':''}</td><td>${p.ean?esc(p.ean):'⚖ balança '+esc(p.balanca)}</td><td class="num">${reais(p.preco)}${p.balanca?'/kg':''}</td><td class="num"><button class="mini" data-ed="${PRODUTOS.indexOf(p)}">Editar</button> <button class="mini verm" data-del="${PRODUTOS.indexOf(p)}">Apagar</button></td></tr>`).join('')+'</table>':'<p class="ajuda-txt">Nenhum produto.</p>';};
+  lista();$('#p-busca').oninput=lista;
+  let editando=-1;
+  const limpa=()=>{editando=-1;['p-ean','p-nome','p-preco','p-bal'].forEach(i=>$('#'+i).value='');$('#p-fiscal').checked=false;};
+  $('#p-limpar').onclick=limpa;
+  $('#p-lista').onclick=e=>{const ed=e.target.closest('[data-ed]'),dl=e.target.closest('[data-del]');
+    if(ed){const p=PRODUTOS[+ed.dataset.ed];editando=+ed.dataset.ed;$('#p-ean').value=p.ean||'';$('#p-nome').value=p.nome;$('#p-preco').value=(p.preco/100).toFixed(2).replace('.',',');$('#p-bal').value=p.balanca||'';$('#p-fiscal').checked=!!p.fiscal;window.scrollTo({top:0,behavior:'smooth'});}
+    if(dl){const p=PRODUTOS[+dl.dataset.del];if(confirm('Apagar '+p.nome+'?')){PRODUTOS.splice(+dl.dataset.del,1);salvaProd();abaProdutos();}}};
+  $('#p-salvar').onclick=()=>{
+    const ean=soDig($('#p-ean').value),nome=$('#p-nome').value.trim(),preco=precoDe($('#p-preco').value),bal=soDig($('#p-bal').value),fiscal=$('#p-fiscal').checked;
+    if(!nome)return toast('Coloque o nome do produto',true);if(!(preco>0))return toast('Preço inválido',true);if(!ean&&!bal)return toast('Coloque o código de barras ou o código da balança',true);
+    const dup=PRODUTOS.findIndex((p,i)=>i!==editando&&((ean&&p.ean&&semZero(p.ean)===semZero(ean))||(bal&&p.balanca&&semZero(p.balanca)===semZero(bal))));
+    if(dup>=0)return toast('Já existe um produto com esse código: '+PRODUTOS[dup].nome,true);
+    const obj={ean,nome,preco,balanca:bal,fiscal};
+    if(editando>=0)PRODUTOS[editando]=obj;else PRODUTOS.push(obj);salvaProd();toast('Produto salvo');abaProdutos();
+  };
+  $('#p-ean').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const p=achaProduto($('#p-ean').value);if(p){editando=PRODUTOS.indexOf(p);$('#p-nome').value=p.nome;$('#p-preco').value=(p.preco/100).toFixed(2).replace('.',',');$('#p-fiscal').checked=!!p.fiscal;}$('#p-nome').focus();}});
+  $('#imp-ok').onclick=()=>importar(linhasDeTexto($('#imp-txt').value));
+  const vincFim=async(msg)=>{const r=await atualizaLista(true);if(r)toast(msg+': '+r.n+' produto(s)');else if(vincErro)toast(vincErro,true);else if(vincPrecisaPermissao)toast('Permita a leitura do arquivo para continuar',true);abaProdutos();};
+  const bArq=$('#vinc-arq');if(bArq)bArq.onclick=async()=>{
+    try{const [h]=await window.showOpenFilePicker({types:[{description:'Lista de produtos',accept:{'text/csv':['.csv','.txt'],'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx','.xlsm']}}],multiple:false});
+      await idbSet('vincArquivo',h);CFG.vinc={tipo:'arquivo',nome:h.name};salvaCfg();vincPrecisaPermissao=false;await vincFim('Arquivo ligado');}
+    catch(e){if(e&&e.name!=='AbortError')toast('Não consegui ligar o arquivo: '+e.message,true);}};
+  $('#vinc-link').onclick=async()=>{const url=$('#vinc-url').value.trim();if(!/^https:\/\//i.test(url))return toast('Cole um link que comece com https://',true);
+    CFG.vinc={tipo:'link',url,nome:url.replace(/^https:\/\//,'').slice(0,60)};salvaCfg();await idbDel('vincArquivo').catch(()=>{});await vincFim('Link ligado');};
+  const bRe=$('#vinc-reativa');if(bRe)bRe.onclick=async()=>{const h=await idbGet('vincArquivo');if(h&&(await h.requestPermission({mode:'read'}))==='granted'){vincPrecisaPermissao=false;await vincFim('Reativado');}};
+  const bAg=$('#vinc-agora');if(bAg)bAg.onclick=()=>vincFim('Lista atualizada');
+  const bDe=$('#vinc-desliga');if(bDe)bDe.onclick=async()=>{CFG.vinc=null;salvaCfg();await idbDel('vincArquivo').catch(()=>{});vincErro='';vincPrecisaPermissao=false;toast('Atualização automática desligada');abaProdutos();};
+  $('#imp-arq').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{
+      importar(await lerArquivoLinhas(f));
+    }catch(err){toast('Não consegui ler esse arquivo. Salve como .xlsx ou .csv e tente de novo.',true);}
+    e.target.value='';};
+  $('#exp-prod').onclick=()=>baixar('produtos-caixa-livre.csv','codigo;nome;preco;codigo_balanca;fiscal\n'+PRODUTOS.map(p=>[p.ean,p.nome,(p.preco/100).toFixed(2).replace('.',','),p.balanca||'',p.fiscal?'sim':''].join(';')).join('\n'));
+  const ad=$('#apaga-demo');if(ad)ad.onclick=()=>{if(confirm('Apagar os produtos de teste?')){PRODUTOS=PRODUTOS.filter(p=>!p.demo);salvaProd();abaProdutos();}};
+}
+/* ---------- importação: aceita a exportação do sistema que o mercado já usa ---------- */
+function carregaScript(src,pronto){return new Promise((ok,erro)=>{if(pronto())return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=erro;document.head.appendChild(s);});}
+// Arquivos de sistemas antigos do Windows vêm em ANSI (acentos quebram se ler como UTF-8)
+function textoDoArquivo(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(_){return new TextDecoder('windows-1252').decode(buf);}}
+function linhasDeTexto(txt){
+  txt=String(txt||'').replace(/^\uFEFF/,'');
+  const amostra=txt.split(/\r?\n/).slice(0,10).join('\n');
+  const sep=[';','\t','|',','].map(c=>[c,amostra.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const linhas=[];let campo='',linha=[],aspas=false;
+  for(let i=0;i<txt.length;i++){const ch=txt[i];
+    if(aspas){if(ch==='"'){if(txt[i+1]==='"'){campo+='"';i++;}else aspas=false;}else campo+=ch;continue;}
+    if(ch==='"'&&campo==='')aspas=true;
+    else if(ch===sep){linha.push(campo);campo='';}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;linha.push(campo);linhas.push(linha);linha=[];campo='';}
+    else campo+=ch;}
+  if(campo!==''||linha.length){linha.push(campo);linhas.push(linha);}
+  return linhas;
+}
+const semAcento=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+// Acha as colunas pelo título (cada sistema chama de um jeito)
+function colunasPeloTitulo(cab){
+  const t=cab.map(semAcento);const acha=(...testes)=>{for(const re of testes){const i=t.findIndex(x=>re.test(x));if(i>=0)return i;}return -1;};
+  const col={
+    ean:acha(/barra/,/\bean\b|gtin/,/^cod(igo)?\.?$/,/^cod(igo)? ?(do )?prod/),
+    nome:acha(/descri/,/^nome/,/^produto$/,/produto/),
+    preco:acha(/(preco|valor|vlr|pr\.?)[ ._]*(de )?venda/,/^venda$/,/^(preco|valor|vlr|pv)\b(?!.*(custo|compra))/,/^preco/),
+    balanca:acha(/balanc/,/\bplu\b/),
+    fiscal:acha(/fiscal|alcool|maior|idade/)
+  };
+  return col.nome>=0&&col.preco>=0&&(col.ean>=0||col.balanca>=0)?col:null;
+}
+// Junta a lista ao cadastro (rápido mesmo com milhares de linhas). Não apaga produto que saiu da lista.
+function importarDados(linhas){
+  linhas=(linhas||[]).map(l=>(Array.isArray(l)?l:[l]).map(x=>String(x??'').trim())).filter(l=>l.some(x=>x));
+  if(!linhas.length)return null;
+  let col=null,ini=0;
+  for(let k=0;k<Math.min(5,linhas.length);k++){const c=colunasPeloTitulo(linhas[k]);if(c){col=c;ini=k+1;break;}}
+  if(!col)col={ean:0,nome:1,preco:2,balanca:3,fiscal:4};
+  const porEan=new Map(),porBal=new Map();
+  PRODUTOS.forEach((p,k)=>{if(p.ean)porEan.set(semZero(p.ean),k);if(p.balanca)porBal.set(semZero(p.balanca),k);});
+  let n=0,novos=0,err=0,precos=0;
+  for(const c of linhas.slice(ini)){
+    const ean=soDig(c[col.ean]||''),nome=(c[col.nome]||'').replace(/\s+/g,' ').slice(0,80),preco=precoDe(c[col.preco]),bal=col.balanca>=0?soDig(c[col.balanca]||''):'',fiscal=col.fiscal>=0&&/^(s|sim|1|x|true|verdadeiro)$/i.test(c[col.fiscal]||'');
+    const eanOk=ean.length>=8?ean:'';
+    if(!nome||!(preco>0)||(!eanOk&&!bal)){err++;continue;}
+    let i=eanOk&&porEan.has(semZero(eanOk))?porEan.get(semZero(eanOk)):(bal&&porBal.has(semZero(bal))?porBal.get(semZero(bal)):-1);
+    const obj={ean:eanOk,nome,preco,balanca:bal,fiscal:fiscal||(i>=0&&!!PRODUTOS[i].fiscal)};
+    if(i>=0){if(PRODUTOS[i].preco!==preco)precos++;PRODUTOS[i]=obj;}else{i=PRODUTOS.push(obj)-1;novos++;}
+    if(eanOk)porEan.set(semZero(eanOk),i);if(bal)porBal.set(semZero(bal),i);n++;
+  }
+  if(n&&PRODUTOS.some(p=>p.demo))PRODUTOS=PRODUTOS.filter(p=>!p.demo); // lista de verdade: some com os produtos de teste
+  salvaProd();
+  return {n,novos,err,precos,col,cab:ini?linhas[ini-1]:null};
+}
+function importar(linhas){
+  const r=importarDados(linhas);if(!r)return toast('Nada para importar',true);
+  abaProdutos();
+  const {n,novos,err,col,cab}=r;
+  const usou=cab?`Colunas usadas: código de barras = <b>${esc(cab[col.ean]||'—')}</b>, descrição = <b>${esc(cab[col.nome])}</b>, preço = <b>${esc(cab[col.preco])}</b>${col.balanca>=0?`, balança = <b>${esc(cab[col.balanca])}</b>`:''}.`:'Sem títulos de coluna: li na ordem código; nome; preço.';
+  $('#imp-res').innerHTML=`<p class="ajuda-txt" style="font-size:16px;margin-top:10px">✅ ${n} produto(s) atualizado(s) (${novos} novo(s))${err?` · ${err} linha(s) sem código de barras ou sem preço ficaram de fora`:''}.<br>${usou}</p>`;
+  toast(`${n} produto(s) importado(s)`,!n);
+}
+async function lerArquivoLinhas(f){
+  if(/\.(xlsx|xlsm|xls)$/i.test(f.name||'')){
+    await carregaScript('xlsx.mini.min.js',()=>window.XLSX);
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+  }
+  return linhasDeTexto(textoDoArquivo(await f.arrayBuffer()));
+}
+
+/* ---------- preços sozinhos: lista ligada ao sistema do mercado ---------- */
+// O sistema do mercado salva a lista de produtos sempre no mesmo arquivo (ou num link). O Caixa Livre confere a cada 5 minutos.
+const idb=(modo,fn)=>new Promise((ok,erro)=>{const r=indexedDB.open('caixalivre-teste',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+  r.onsuccess=()=>{const t=r.result.transaction('kv',modo);const q=fn(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>erro(t.error);};r.onerror=()=>erro(r.error);});
+const idbGet=k=>idb('readonly',st=>st.get(k)),idbSet=(k,v)=>idb('readwrite',st=>st.put(v,k)),idbDel=k=>idb('readwrite',st=>st.delete(k));
+const resumoTexto=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+h;};
+let vincPrecisaPermissao=false,vincOcupado=false,vincErro='';
+async function atualizaLista(forcar){
+  const v=CFG.vinc;if(!v||vincOcupado||telaAtual==='pagamento')return null;
+  vincOcupado=true;
+  try{
+    let linhas,marca;
+    if(v.tipo==='arquivo'){
+      const h=await idbGet('vincArquivo');if(!h)throw new Error('Arquivo não encontrado. Ligue o arquivo de novo.');
+      if((await h.queryPermission({mode:'read'}))!=='granted'){vincPrecisaPermissao=true;return null;}
+      vincPrecisaPermissao=false;
+      const f=await h.getFile();marca=f.lastModified+':'+f.size;
+      if(!forcar&&marca===v.marca)return null;
+      linhas=await lerArquivoLinhas(f);
+    }else{
+      const resp=await fetch(v.url,{cache:'no-store'});if(!resp.ok)throw new Error('O link respondeu com erro '+resp.status+'.');
+      if(/\.(xlsx|xlsm)(\?|$)/i.test(v.url)){const buf=await resp.arrayBuffer();marca=buf.byteLength+':'+resumoTexto(new TextDecoder('latin1').decode(new Uint8Array(buf).slice(0,4096)));if(!forcar&&marca===v.marca)return null;linhas=await lerArquivoLinhas(new File([buf],'lista.xlsx'));}
+      else{const txt=textoDoArquivo(await resp.arrayBuffer());marca=resumoTexto(txt);if(!forcar&&marca===v.marca)return null;linhas=linhasDeTexto(txt);}
+    }
+    const r=importarDados(linhas);if(!r||!r.n)throw new Error('Não achei produtos com código e preço nessa lista.');
+    Object.assign(CFG.vinc,{marca,quando:Date.now(),n:r.n,precos:r.precos,novos:r.novos});salvaCfg();vincErro='';
+    if(r.precos||r.novos)ocorrencia('lista','Lista do sistema atualizada: '+r.precos+' preço(s) mudaram, '+r.novos+' produto(s) novo(s)');
+    if(telaAtual==='gerente'&&abaAtual==='produtos')abaProdutos();
+    return r;
+  }catch(e){vincErro=e&&e.message?e.message:String(e);return null;}
+  finally{vincOcupado=false;}
+}
+setInterval(()=>atualizaLista(false),5*60*1000);setTimeout(()=>atualizaLista(false),3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualizaLista(false);});
+function textoVinc(){
+  const v=CFG.vinc;if(!v)return 'Desligada: os preços só mudam quando você importa a planilha.';
+  const onde=v.tipo==='arquivo'?'ao arquivo <b>'+esc(v.nome)+'</b>':'ao link <b>'+esc(v.nome)+'</b>';
+  const ult=v.quando?`Última atualização: ${new Date(v.quando).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} (${v.n} produtos${v.precos?`, ${v.precos} preço(s) mudaram`:''}).`:'Ainda não atualizou.';
+  return `Ligada ${onde}. Confere a cada 5 minutos. ${ult}`+(vincPrecisaPermissao?' <b style="color:var(--vermelho)">O navegador pediu permissão de novo: toque em “Reativar”.</b>':'')+(vincErro?` <b style="color:var(--vermelho)">Problema: ${esc(vincErro)}</b>`:'');
+}
+function baixar(nome,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+txt],{type:'text/csv;charset=utf-8'}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+
+function abaVendas(){
+  $('#aba-conteudo').innerHTML=`<div class="cartao"><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap"><label style="margin:0;flex:1;min-width:200px">Dia<input type="date" id="v-dia" value="${hojeStr()}"></label><button class="btn cla" id="v-exp">Exportar vendas do dia</button><button class="btn cla" id="v-exp-tudo">Exportar todas</button><button class="btn pri" id="v-baixa">Baixa de estoque do dia</button></div><p class="ajuda-txt" style="margin:10px 0 0">“Baixa de estoque” soma o que saiu de cada produto no dia (código, descrição, quantidade e valor), no formato que o sistema do mercado importa para dar baixa no estoque e lançar as vendas.</p><div id="v-lista" style="margin-top:14px"></div></div>`;
+  const lista=()=>{const v=doDia(VENDAS,$('#v-dia').value).slice().reverse();const tot=v.reduce((s,x)=>s+x.total,0);
+    $('#v-lista').innerHTML=v.length?`<p><b>${v.length} compra(s) · ${reais(tot)}</b></p><table class="tab"><tr><th>Nº</th><th>Hora</th><th>Itens</th><th>Pagamento</th><th class="num">Total</th></tr>`+v.map(x=>`<tr><td>${x.id}</td><td>${hora(x.ts)}</td><td>${x.itens.map(i=>esc((i.peso?i.peso.toLocaleString('pt-BR')+'kg ':i.qtd+'x ')+i.nome)).join('<br>')}</td><td>${x.forma==='pix'?'Pix':'Cartão'}${x.conferido==='demonstração'?'<br><small>(demonstração)</small>':x.conferido==='mercadopago'?'<br><small>automático</small>':''}</td><td class="num">${reais(x.total)}</td></tr>`).join('')+'</table>':'<p class="ajuda-txt">Nenhuma venda neste dia.</p>';};
+  lista();$('#v-dia').onchange=lista;
+  const csv=arr=>'numero;data;hora;pagamento;total;itens\n'+arr.map(x=>[x.id,new Date(x.ts).toLocaleDateString('pt-BR'),hora(x.ts),x.forma,(x.total/100).toFixed(2).replace('.',','),x.itens.map(i=>(i.peso?i.peso+'kg ':i.qtd+'x ')+i.nome).join(' | ')].join(';')).join('\n');
+  $('#v-exp').onclick=()=>baixar('vendas-'+$('#v-dia').value+'.csv',csv(doDia(VENDAS,$('#v-dia').value)));
+  $('#v-exp-tudo').onclick=()=>baixar('vendas-caixa-livre.csv',csv(VENDAS));
+  $('#v-baixa').onclick=()=>{
+    const dia=$('#v-dia').value,soma=new Map();
+    for(const x of doDia(VENDAS,dia))for(const i of x.itens){
+      const prod=PRODUTOS.find(p=>i.peso?(p.nome===i.nome):(p.ean&&semZero(p.ean)===semZero(i.ean)));
+      const cod=i.peso?((prod&&prod.balanca)||i.ean):i.ean;
+      const k=cod+'|'+i.nome;const a=soma.get(k)||{cod,nome:i.nome,qtd:0,un:i.peso?'KG':'UN',total:0};
+      a.qtd+=i.peso?i.peso:i.qtd;a.total+=i.total;soma.set(k,a);}
+    if(!soma.size)return toast('Nenhuma venda neste dia',true);
+    const num=(n,d)=>n.toFixed(d).replace('.',',');
+    baixar('baixa-estoque-'+dia+'.csv','codigo;descricao;quantidade;unidade;valor_total\n'+[...soma.values()].map(a=>[a.cod,a.nome,num(a.qtd,a.un==='KG'?3:0),a.un,num(a.total/100,2)].join(';')).join('\n'));
+  };
+}
+
+function abaOcorr(){
+  const nomes={ajuda:'Chamada do fiscal',cancelamento:'Cancelamento',liberacao:'Liberação',nao_cadastrado:'Sem cadastro',abandono:'Abandono',relatorio:'Relatório do dono',lista:'Lista de preços',camera:'Câmera IA'};
+  const o=OCORR.slice().reverse().slice(0,300);
+  $('#aba-conteudo').innerHTML=`<div class="cartao"><h3>Últimas ocorrências</h3>${o.length?`<table class="tab"><tr><th>Quando</th><th>Tipo</th><th>Detalhe</th></tr>`+o.map(x=>`<tr><td>${dataHora(x.ts)}</td><td>${nomes[x.tipo]||x.tipo}</td><td>${esc(x.texto)}${x.foto?` <button class="btn cla" style="padding:6px 12px;font-size:15px" data-foto="${esc(x.foto)}">Ver foto</button>`:''}</td></tr>`).join('')+'</table>':'<p class="ajuda-txt">Nenhuma ocorrência ainda.</p>'}</div>`;
+  $('#aba-conteudo').querySelectorAll('[data-foto]').forEach(b=>b.onclick=()=>OLHO.verFoto(b.dataset.foto));
+}
+
+function abaConfig(){
+  const h=CFG.horario;
+  $('#aba-conteudo').innerHTML=`
+  <div class="cartao"><h3>Mercado</h3><div class="grade2">
+    <label>Nome do mercado<input id="c-mercado" value="${esc(CFG.mercado)}"></label>
+    <label>CNPJ (aparece no comprovante)<input id="c-cnpj" value="${esc(CFG.cnpj)}"></label></div></div>
+  <div class="cartao"><h3>Pix automático (Mercado Pago)</h3>
+    ${CFG.mp?`<p style="margin:0 0 12px">✅ Conectado à conta Mercado Pago <b>${esc(CFG.mp.conta||'')}</b>${CFG.mp.teste?' <b>(conta de TESTE)</b>':''}. Cada compra gera um Pix próprio e o caixa fecha sozinho quando o dinheiro cai, sem fiscal.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn cla" id="mp-testar">Testar conexão</button><button class="btn verm" id="mp-desc">Desconectar</button></div>`
+    :`<p class="ajuda-txt" style="font-size:17px">Com a conta Mercado Pago do mercado, cada compra gera um Pix próprio e o caixa fecha sozinho quando o pagamento cai, sem precisar do fiscal. O dinheiro vai direto para a conta do mercado.</p>
+      <label>Access Token de produção<input id="mp-token" placeholder="APP_USR-..." autocomplete="off" spellcheck="false"><small>No Mercado Pago: mercadopago.com.br/developers › Suas integrações › Criar aplicação › Credenciais de produção › copie o “Access Token”. A conta precisa ter chave Pix cadastrada.</small></label>
+      <button class="btn pri" id="mp-con" style="margin-top:12px">Conectar Pix automático</button>`}
+  </div>
+  <div class="cartao"><h3>Pix manual (sem Mercado Pago)</h3><div class="grade2">
+    <label>Chave Pix do mercado<input id="c-chave" value="${esc(CFG.chavePix)}" placeholder="CNPJ, e-mail, celular ou chave aleatória"><small>Celular no formato +5514999999999. CNPJ só os números.</small></label>
+    <label>Nome do recebedor<input id="c-nomer" value="${esc(CFG.nomeRecebedor)}"><small>Como está no banco (até 25 letras).</small></label>
+    <label>Cidade<input id="c-cidade" value="${esc(CFG.cidade)}"></label></div>
+    <p class="ajuda-txt">Usado só quando o Pix automático não está conectado: o cliente paga na chave do mercado e o fiscal confere o extrato e confirma com a senha.</p></div>
+  <div class="cartao"><h3>Quando o autoatendimento funciona</h3>
+    <label>Funcionamento<select id="c-modo"><option value="sempre"${h.modo==='sempre'?' selected':''}>Sempre ligado</option><option value="folga"${h.modo==='folga'?' selected':''}>Só nos dias e horários escolhidos (folgas)</option></select></label>
+    <div id="c-folga" class="${h.modo==='folga'?'':'oculto'}">
+      <label>Dias</label><div class="dias">${DIAS.map((d,i)=>`<label><input type="checkbox" data-dia="${i}"${h.dias.includes(i)?' checked':''}>${d}</label>`).join('')}</div>
+      <div class="grade2"><label>Abre às<input type="time" id="c-ini" value="${h.inicio}"></label><label>Fecha às<input type="time" id="c-fim" value="${h.fim}"></label></div>
+      <button class="btn cla" id="c-hoje" style="margin-top:12px">${CFG.abertoHoje===hojeStr()?'✓ Liberado hoje (toque para desfazer)':'Liberar hoje (feriado ou folga extra)'}</button>
+    </div></div>
+  <div class="cartao"><h3>Segurança e regras</h3><div class="grade2">
+    <label>Limite de itens por compra<input id="c-lim" type="number" min="1" value="${CFG.limiteItens}"></label>
+    <label>Item acima de (R$) pede fiscal<input id="c-vf" inputmode="decimal" value="${(CFG.valorFiscal/100).toFixed(2).replace('.',',')}"></label>
+    <label>Senha do fiscal<input id="c-pinf" inputmode="numeric" value="${esc(CFG.pinFiscal)}"></label>
+    <label>Senha do gerente<input id="c-ping" inputmode="numeric" value="${esc(CFG.pinGerente)}"></label></div>
+    <label class="check"><input type="checkbox" id="c-cancf"${CFG.cancelaFiscal?' checked':''}> Tirar produto ou cancelar compra pede a senha do fiscal</label></div>
+  <div class="cartao"><h3>Etiqueta da balança</h3><div class="grade2">
+    <label>Dígitos do código do produto<select id="c-bcod"><option${CFG.balCod==4?' selected':''}>4</option><option${CFG.balCod==5?' selected':''}>5</option><option${CFG.balCod==6?' selected':''}>6</option></select></label>
+    <label>Dígitos do valor (em centavos)<select id="c-bval"><option${CFG.balVal==5?' selected':''}>5</option><option${CFG.balVal==6?' selected':''}>6</option></select></label></div>
+    <p class="ajuda-txt">Etiquetas que começam com 2. Padrão mais comum: 2 + código (5) + 0 + valor (5) + dígito. Teste passando uma etiqueta real.</p></div>
+  <div class="cartao"><h3>Relatório diário no WhatsApp do dono</h3>
+    <p class="ajuda-txt" style="font-size:17px">Todo dia, no horário escolhido, chega no WhatsApp do dono: quanto vendeu, quantas compras, Pix e cartão, os 10 produtos que mais saíram e o que precisa de atenção. Se o computador estiver desligado na hora, o relatório vai quando ele ligar.</p>
+    <div class="grade2"><label>WhatsApp do dono (com DDD)<input id="c-relzap" inputmode="numeric" value="${esc(CFG.relZap?mascaraCel(CFG.relZap):'')}" placeholder="(14) 99999-9999"></label>
+    <label>Horário do relatório<input type="time" id="c-relhora" value="${esc(CFG.relHora||'21:00')}"></label></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn cla" id="c-relagora">Mandar o relatório de hoje agora</button></div>
+    ${CFG.demo?'<p class="ajuda-txt">No modo demonstração o relatório só vai pelo botão (o automático fica parado).</p>':''}</div>
+  <div class="cartao"><h3>Comprovante</h3>
+    <label class="check"><input type="checkbox" id="c-zap"${CFG.zap?' checked':''}> Oferecer o comprovante no WhatsApp do cliente (ele digita o número, que não fica guardado)</label>
+    <label class="check"><input type="checkbox" id="c-qr"${CFG.qrCupom?' checked':''}> Mostrar QR Code para o cliente levar o comprovante no celular (funciona mesmo sem WhatsApp)</label>
+    <label class="check"><input type="checkbox" id="c-imp"${CFG.impressaoAuto?' checked':''}> Imprimir no papel sozinho no fim da compra</label>
+    <label style="max-width:320px">Largura da bobina da impressora<select id="c-papel"><option value="80"${+CFG.papel!==58?' selected':''}>80 mm (mais comum)</option><option value="58"${+CFG.papel===58?' selected':''}>58 mm (impressora pequena)</option></select></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn cla" id="c-tst-imp">Imprimir teste</button><button class="btn cla" id="c-tst-zap">Ver se o WhatsApp está ligado</button></div></div>
+  <div class="cartao"><h3>Outros</h3>
+    <label class="check"><input type="checkbox" id="c-demo"${CFG.demo?' checked':''}> Modo demonstração (pagamento aprova sozinho e aparecem produtos de teste)</label></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri grande" id="c-salvar">Salvar configurações</button><button class="btn cla" id="c-backup">Baixar cópia de segurança</button><label class="btn cla" style="margin:0">Restaurar cópia<input type="file" id="c-rest" accept=".json" class="oculto"></label></div>`;
+  const mc=$('#mp-con');if(mc)mc.onclick=async()=>{
+    const token=$('#mp-token').value.trim();if(!token)return toast('Cole o Access Token do Mercado Pago',true);
+    mc.disabled=true;mc.textContent='Conectando… (pode levar até 1 minuto)';
+    try{const r=await api('/caixa/conectar',{token,nome:CFG.mercado,...cred()});CFG.reg={loja:r.loja,chave:r.chave};CFG.mp={conta:r.conta,teste:r.teste};salvaCfg();toast('Pix automático conectado');abaConfig();}
+    catch(e){toast(e.message,true);mc.disabled=false;mc.textContent='Conectar Pix automático';}
+  };
+  const md=$('#mp-desc');if(md)md.onclick=async()=>{if(!confirm('Desconectar o Pix automático? O caixa volta a usar o Pix manual.'))return;const r=await api('/caixa/desconectar',cred(),20000).catch(e=>({erro:e}));if(r&&r.erro&&r.erro.desconectar)CFG.reg=null;CFG.mp=null;salvaCfg();toast('Pix automático desconectado');abaConfig();};
+  const mt=$('#mp-testar');if(mt)mt.onclick=async()=>{mt.disabled=true;mt.textContent='Testando…';
+    try{const r=await api('/caixa/pix',{...cred(),valor:100,ref:'TESTE',descricao:'Teste de conexao'});await api('/caixa/pix/cancelar',{...cred(),id:r.id}).catch(()=>{});toast('Tudo certo: o Mercado Pago gerou um Pix de teste (já cancelado).');}
+    catch(e){toast(e.message,true);if(e.desconectar){perdeuRegistro();abaConfig();return;}}
+    mt.disabled=false;mt.textContent='Testar conexão';};
+  $('#c-modo').onchange=e=>$('#c-folga').classList.toggle('oculto',e.target.value!=='folga');
+  $('#c-relagora').onclick=async e=>{const b=e.target;const rz=soDig($('#c-relzap').value);
+    if(!/^[1-9]{2}9?\d{8}$/.test(rz))return toast('Coloque o WhatsApp do dono (DDD + número) e salve',true);
+    if(rz!==CFG.relZap){CFG.relZap=rz;salvaCfg();}
+    if(!doDia(VENDAS).length)return toast('Ainda não tem venda hoje para mandar',true);
+    b.disabled=true;b.textContent='Mandando… (pode levar 1 minuto)';
+    try{await mandaRelatorio(hojeStr());toast('Relatório enviado para o WhatsApp do dono');}catch(err){toast(err.message,true);}
+    b.disabled=false;b.textContent='Mandar o relatório de hoje agora';};
+  $('#c-tst-imp').onclick=()=>{CFG.papel=+$('#c-papel').value||80;montaCupom({id:0,ts:Date.now(),forma:'pix',total:1299,itens:[{nome:'Teste de impressão',qtd:1,peso:0,preco:1299,total:1299}]});imprimir();};
+  $('#c-tst-zap').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Verificando… (pode levar 1 minuto)';
+    try{const r=await fetch(MOTOR+'/caixa/whatsapp',{cache:'no-store'}).then(r=>r.json());toast(r.ligado?'WhatsApp ligado: o comprovante sai na hora':'O WhatsApp do motor está desligado agora. O cliente ainda pode imprimir ou usar o QR Code.',!r.ligado);}
+    catch(_){toast('Sem conexão com o servidor. Confira a internet.',true);}
+    b.disabled=false;b.textContent='Ver se o WhatsApp está ligado';};
+  $('#c-hoje').onclick=()=>{CFG.abertoHoje=CFG.abertoHoje===hojeStr()?'':hojeStr();salvaCfg();abaConfig();toast(CFG.abertoHoje?'Autoatendimento liberado hoje':'Liberação de hoje desfeita');};
+  $('#c-salvar').onclick=()=>{
+    const vf=precoDe($('#c-vf').value),lim=parseInt($('#c-lim').value,10);
+    const pinf=soDig($('#c-pinf').value),ping=soDig($('#c-ping').value);
+    const rz=soDig($('#c-relzap').value);if(rz&&!/^[1-9]{2}9?\d{8}$/.test(rz))return toast('WhatsApp do dono: coloque DDD + número',true);
+    if(pinf.length<4||ping.length<4)return toast('As senhas precisam ter pelo menos 4 números',true);
+    if(pinf===ping)return toast('A senha do fiscal e a do gerente precisam ser diferentes',true);
+    Object.assign(CFG,{mercado:$('#c-mercado').value.trim()||'Mercado',cnpj:$('#c-cnpj').value.trim(),chavePix:$('#c-chave').value.trim(),nomeRecebedor:$('#c-nomer').value.trim(),cidade:$('#c-cidade').value.trim(),
+      limiteItens:lim>0?lim:20,valorFiscal:vf>0?vf:15000,pinFiscal:pinf,pinGerente:ping,cancelaFiscal:$('#c-cancf').checked,
+      balCod:+$('#c-bcod').value,balVal:+$('#c-bval').value,impressaoAuto:$('#c-imp').checked,demo:$('#c-demo').checked,
+      zap:$('#c-zap').checked,qrCupom:$('#c-qr').checked,papel:+$('#c-papel').value||80,relZap:soDig($('#c-relzap').value).slice(-11),relHora:$('#c-relhora').value||'21:00'});
+    CFG.horario={modo:$('#c-modo').value,dias:[...document.querySelectorAll('[data-dia]')].filter(x=>x.checked).map(x=>+x.dataset.dia),inicio:$('#c-ini').value||'07:00',fim:$('#c-fim').value||'22:00'};
+    salvaCfg();aplicaMarca();desenhaTeste();toast('Configurações salvas');abreAba('config');
+    if(CFG.reg)api('/caixa/registrar',{nome:CFG.mercado,...cred()},20000).catch(()=>{}); // nome novo também no WhatsApp
+  };
+  $('#c-backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({CFG,PRODUTOS,VENDAS,OCORR})],{type:'application/json'}));a.download='caixa-livre-copia-'+hojeStr()+'.json';a.click();};
+  $('#c-rest').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.CFG||!Array.isArray(d.PRODUTOS))throw 0;if(!confirm('Substituir os dados deste aparelho pela cópia?'))return;CFG=Object.assign({},CFG_PADRAO,d.CFG);PRODUTOS=d.PRODUTOS;VENDAS=d.VENDAS||[];OCORR=d.OCORR||[];salvaCfg();salvaProd();salvaVendas();gravar(K.ocorr,OCORR);aplicaMarca();desenhaTeste();toast('Cópia restaurada');abreAba('config');}catch(_){toast('Arquivo inválido',true);}};r.readAsText(f);};
+}
+
+let eventoInstalar=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();eventoInstalar=e;});
+function abaInstalar(){
+  $('#aba-conteudo').innerHTML=`<div class="cartao"><h3>No computador do caixa que o mercado já tem (Windows)</h3>
+  <p class="ajuda-txt" style="font-size:17px">Não precisa comprar nada: o Caixa Livre usa o mesmo computador, o mesmo leitor de código de barras, a mesma impressora de cupom, a mesma balança etiquetadora e a mesma maquininha do caixa.</p>
+  <ol style="line-height:1.7;margin:0;padding-left:22px">
+    <li><b>Baixe o atalho</b> (botão abaixo) e salve na Área de Trabalho desse computador.</li>
+    <li><b>Clique duas vezes nele:</b> o Caixa Livre abre em tela cheia, travado, e o comprovante sai <b>direto na impressora padrão do Windows</b>, sem aquela janela de imprimir.</li>
+    <li><b>Impressora:</b> deixe a impressora de cupom do caixa como “padrão” no Windows (Configurações › Impressoras). Depois use “Imprimir teste” em Configurações.</li>
+    <li><b>Leitor de código de barras:</b> o mesmo leitor USB do caixa já funciona aqui, sem configurar.</li>
+    <li><b>Produtos e preços:</b> no sistema do caixa, exporte a lista de produtos (Excel ou CSV) e importe na aba Produtos. No fim do dia, a aba Vendas gera a <b>baixa de estoque</b> para importar de volta.</li>
+    <li><b>Para abrir sozinho quando ligar o computador:</b> aperte as teclas <b>Windows + R</b>, digite <code>shell:startup</code>, Enter, e copie o atalho para a pasta que abrir.</li>
+    <li><b>Para sair da tela cheia:</b> Alt + F4.</li>
+  </ol>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn pri" id="i-bat">Baixar atalho para Windows</button></div></div>
+  <div class="cartao"><h3>No tablet ou celular</h3>
+  <ol style="line-height:1.7;margin:0;padding-left:22px"><li>Tablet Android de 10" preso num suporte. Leitor de código de barras Bluetooth (tipo “teclado”) ou a câmera.</li><li>Instale como aplicativo (botão abaixo) e deixe em tela cheia.</li><li>Para travar o tablet só neste app: Configurações › Segurança › Fixar app.</li></ol>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn cla" id="i-inst">Instalar como aplicativo</button><button class="btn cla" id="i-tela">Tela cheia</button></div></div>
+  <div class="cartao"><h3>Importante</h3><p class="ajuda-txt" style="font-size:17px">Os produtos, as vendas e as configurações ficam guardados neste aparelho. Baixe uma cópia de segurança de vez em quando (aba Configurações). O comprovante desta versão não é documento fiscal: a NFC-e continua saindo pelo sistema fiscal do mercado.</p></div>`;
+  $('#i-inst').onclick=async()=>{if(eventoInstalar){eventoInstalar.prompt();eventoInstalar=null;}else toast('No Chrome: menu ⋮ › Instalar aplicativo / Adicionar à tela inicial');};
+  $('#i-tela').onclick=()=>{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d);};
+  $('#i-bat').onclick=()=>{
+    const url=new URL('./',location.href).href.split('#')[0];
+    const bat=['@echo off','rem Caixa Livre - abre o autoatendimento em tela cheia e imprime direto na impressora padrao','set "URL='+url+'"','set "PERFIL=%LOCALAPPDATA%\\CaixaLivre"',
+      'set "CHROME=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"',
+      'if not exist "%CHROME%" set "CHROME=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
+      'if not exist "%CHROME%" set "CHROME=%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"',
+      'if exist "%CHROME%" (',
+      '  start "" "%CHROME%" --kiosk --kiosk-printing --user-data-dir="%PERFIL%" --no-first-run --disable-session-crashed-bubble "%URL%"',
+      ') else (',
+      '  start "" msedge --kiosk --edge-kiosk-type=fullscreen --kiosk-printing --user-data-dir="%PERFIL%" --no-first-run "%URL%"',
+      ')',''].join('\r\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bat],{type:'application/octet-stream'}));a.download='Abrir Caixa Livre.bat';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    toast('Atalho baixado: copie para o computador do caixa e clique duas vezes');
+  };
+}
+
+/* ---------- marca ---------- */
+function aplicaMarca(){$('#nome-mercado').textContent=CFG.mercado;document.title=CFG.mercado+' · Caixa Livre — TESTE';}
+$('#versao-txt').textContent=`Caixa Livre · versão ${APP_VERSAO} · Keller IA · (14) 98832-4456`;
+
+/* ---------- atualização automática ---------- */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let versaoNova='';
+function talvezAtualizar(){if(versaoNova&&(telaAtual==='inicio'||telaAtual==='fechado')&&!document.querySelector('.fundo-modal')){const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(()=>setTimeout(go,300));else go();}}
+async function checaVersao(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.v&&j.v!==APP_VERSAO){versaoNova=j.v;talvezAtualizar();}}catch(_){}}
+setInterval(checaVersao,30*60*1000);setInterval(talvezAtualizar,60000);setTimeout(checaVersao,8000);
+
+/* ---------- começar ---------- */
+aplicaMarca();desenhaTeste();desenhaCarrinho();telaInicial();
+</script>
+</body>
+</html>
