@@ -222,6 +222,10 @@ table.tab td.num{text-align:right;white-space:nowrap}
   #cupom-print .l{display:flex;justify-content:space-between;gap:4px}
   #cupom-print hr{border:0;border-top:1px dashed #000}
 }
+/* link de demonstração */
+.faixa-demo{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#0b1622;color:#fff;font-size:15px;padding:8px 12px;box-shadow:0 -4px 14px #0004}
+.faixa-demo button{background:#f2a33a;color:#111;border:0;border-radius:10px;font-weight:800;font-size:15px;padding:8px 14px;cursor:pointer}
+body.com-demo{padding-bottom:64px}
 </style>
 </head>
 <body>
@@ -327,6 +331,7 @@ table.tab td.num{text-align:right;white-space:nowrap}
 </main>
 
 <div id="cupom-print"></div>
+<div class="faixa-demo oculto" id="faixa-demo"><span><b>DEMONSTRAÇÃO</b> · toque nos produtos de teste para simular o leitor · o pagamento aprova sozinho</span><button id="demo-painel">📊 Ver painel do dono</button><button id="demo-voltar" class="oculto">🛒 Voltar ao caixa</button></div>
 
 <script src="qrcode.js"></script>
 <script>
@@ -335,9 +340,11 @@ table.tab td.num{text-align:right;white-space:nowrap}
    Arquivo único. Dados ficam neste aparelho (localStorage).
    A cada publicação: mudar APP_VERSAO, a VERSAO do sw.js e o version.json (mesmo valor).
    ========================================================= */
-const APP_VERSAO='c5';
+const APP_VERSAO='c6';
 const MOTOR='https://motor-whatsapp-keller-ia.onrender.com';
 const K={cfg:'caixalivre.cfg.v1',prod:'caixalivre.produtos.v1',vendas:'caixalivre.vendas.v1',ocorr:'caixalivre.ocorrencias.v1'};
+const DEMO_LINK=/[?&#]demo\b/i.test(location.search+location.hash); // link de demonstração para o cliente: dados próprios, com vendas de exemplo
+if(DEMO_LINK)for(const k in K)K[k]=K[k].replace('.','-demo.');
 
 const CFG_PADRAO={
   mercado:'Mercado Exemplo',cidade:'AREIOPOLIS',cnpj:'',
@@ -374,6 +381,34 @@ if(CFG.mp&&CFG.mp.loja&&!CFG.reg)CFG.reg={loja:CFG.mp.loja,chave:CFG.mp.chave}; 
 let PRODUTOS=ler(K.prod,null);
 if(!PRODUTOS){PRODUTOS=[];for(const p of DEMO_PRODUTOS)PRODUTOS.push({ean:p[0],nome:p[1],preco:p[2],balanca:'',fiscal:!!p[4],demo:true});for(const b of DEMO_BALANCA)PRODUTOS.push({ean:'',nome:b[1],preco:b[2],balanca:b[0],fiscal:false,demo:true});gravar(K.prod,PRODUTOS);}
 let VENDAS=ler(K.vendas,[]);let OCORR=ler(K.ocorr,[]);
+if(DEMO_LINK){ // demonstração: sempre aberto, pagamento aprova sozinho, nada ligado ao motor nem ao sistema do mercado
+  Object.assign(CFG,{demo:true,reg:null,mp:null,relZap:'',vinc:null,mercado:CFG.mercado||'Mercado Exemplo'});CFG.horario=Object.assign({},CFG.horario,{modo:'sempre'});
+  if(!VENDAS.length)semeiaDemo();gravar(K.cfg,CFG);
+}
+function semeiaDemo(){ // 30 dias de vendas de exemplo para o painel do dono não abrir vazio
+  let x=7;const rnd=()=>(x=(x*16807)%2147483647)/2147483647;
+  const lista=PRODUTOS.filter(p=>p.demo);if(!lista.length)return;
+  const peso=lista.map((p,i)=>p.balanca?6:Math.max(1,14-i*.55));const soma=peso.reduce((a,b)=>a+b,0);
+  const sorteia=()=>{let r=rnd()*soma;for(let i=0;i<lista.length;i++){r-=peso[i];if(r<=0)return lista[i];}return lista[0];};
+  const agora=Date.now(),hj=new Date();hj.setHours(0,0,0,0);let seq=0;const vs=[],oc=[];
+  for(let d=29;d>=0;d--){
+    const dia=new Date(hj);dia.setDate(hj.getDate()-d);const fds=dia.getDay()===0||dia.getDay()===6;
+    const n=Math.round((fds?34:16)+rnd()*12);
+    for(let k=0;k<n;k++){
+      const ts=dia.getTime()+(7+rnd()*14.5)*3600000;if(ts>agora)continue;
+      const itens=[],nIt=1+Math.floor(rnd()*rnd()*9);
+      for(let j=0;j<nIt;j++){const p=sorteia();let it=itens.find(i=>i.nome===p.nome);
+        if(p.balanca){if(it)continue;const kg=Math.round((.3+rnd()*1.4)*1000)/1000;itens.push({ean:'',nome:p.nome,qtd:1,peso:kg,preco:p.preco,total:Math.round(kg*p.preco)});}
+        else if(it){it.qtd++;it.total=it.qtd*it.preco;}else itens.push({ean:p.ean,nome:p.nome,qtd:1,peso:0,preco:p.preco,total:p.preco});}
+      vs.push({id:0,ts,itens,total:itens.reduce((a,i)=>a+i.total,0),forma:rnd()<.72?'pix':'cartao',conferido:'demonstração',mpId:''});
+      if(rnd()<.06)oc.push({ts:ts-60000,tipo:'ajuda',texto:'Cliente chamou o fiscal'});
+      if(rnd()<.05)oc.push({ts:ts-30000,tipo:'liberacao',texto:'Fiscal liberou: Cerveja lata 350 ml'});
+      if(rnd()<.04)oc.push({ts:ts-20000,tipo:'cancelamento',texto:'Tirou: '+itens[0].nome});
+    }
+  }
+  vs.sort((a,b)=>a.ts-b.ts);for(const v of vs)v.id=++seq;CFG.seq=seq;
+  VENDAS=vs;OCORR=oc.sort((a,b)=>a.ts-b.ts);salvaVendas();gravar(K.ocorr,OCORR);
+}
 let IDX=null;
 const salvaCfg=()=>gravar(K.cfg,CFG),salvaProd=()=>{IDX=null;return gravar(K.prod,PRODUTOS);};
 function indice(){if(!IDX){IDX={ean:new Map(),bal:new Map()};for(const p of PRODUTOS){if(p.ean)IDX.ean.set(semZero(p.ean),p);if(p.balanca)IDX.bal.set(semZero(p.balanca),p);}}return IDX;}
@@ -836,7 +871,7 @@ let abaAtual='resumo';
 $('#btn-gerente').onclick=async()=>{
   if(telaAtual==='gerente')return;
   if(CARRINHO.length&&telaAtual!=='inicio'){toast('Finalize ou cancele a compra antes de abrir a área do gerente.',true);return;}
-  if(!(await pedirPin('Área do gerente','Digite a senha do gerente.'+(CFG.pinGerente==='1234'?' <br><small>(Senha inicial: 1234. Troque em Configurações.)</small>':''),true)))return;
+  if(!DEMO_LINK&&!(await pedirPin('Área do gerente','Digite a senha do gerente.'+(CFG.pinGerente==='1234'?' <br><small>(Senha inicial: 1234. Troque em Configurações.)</small>':''),true)))return;
   mostra('gerente');abreAba(abaAtual);
 };
 $('#btn-sair-gerente').onclick=()=>{desenhaTeste();aplicaMarca();telaInicial();};
@@ -1077,7 +1112,7 @@ async function lerArquivoLinhas(f){
 
 /* ---------- preços sozinhos: lista ligada ao sistema do mercado ---------- */
 // O sistema do mercado salva a lista de produtos sempre no mesmo arquivo (ou num link). O Caixa Livre confere a cada 5 minutos.
-const idb=(modo,fn)=>new Promise((ok,erro)=>{const r=indexedDB.open('caixalivre',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+const idb=(modo,fn)=>new Promise((ok,erro)=>{const r=indexedDB.open(DEMO_LINK?'caixalivre-demo':'caixalivre',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
   r.onsuccess=()=>{const t=r.result.transaction('kv',modo);const q=fn(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>erro(t.error);};r.onerror=()=>erro(r.error);});
 const idbGet=k=>idb('readonly',st=>st.get(k)),idbSet=(k,v)=>idb('readwrite',st=>st.put(v,k)),idbDel=k=>idb('readwrite',st=>st.delete(k));
 const resumoTexto=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+h;};
@@ -1279,6 +1314,10 @@ function aplicaMarca(){$('#nome-mercado').textContent=CFG.mercado;document.title
 $('#versao-txt').textContent=`Caixa Livre · versão ${APP_VERSAO} · Keller IA · (14) 98832-4456`;
 
 /* ---------- atualização automática ---------- */
+if(DEMO_LINK){document.body.classList.add('com-demo');$('#faixa-demo').classList.remove('oculto');document.title='Caixa Livre · Demonstração';
+  $('#demo-painel').onclick=()=>{if(CARRINHO.length&&telaAtual!=='inicio'){toast('Finalize ou cancele a compra para ver o painel do dono.',true);return;}abaAtual='resumo';$('#btn-gerente').onclick();};
+  $('#demo-voltar').onclick=()=>$('#btn-sair-gerente').click();
+  const m0=mostra;mostra=t=>{m0(t);$('#demo-painel').classList.toggle('oculto',t==='gerente');$('#demo-voltar').classList.toggle('oculto',t!=='gerente');};}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let versaoNova='';
 function talvezAtualizar(){if(versaoNova&&(telaAtual==='inicio'||telaAtual==='fechado')&&!document.querySelector('.fundo-modal')){const go=()=>location.reload();if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).finally(()=>setTimeout(go,300));else go();}}
