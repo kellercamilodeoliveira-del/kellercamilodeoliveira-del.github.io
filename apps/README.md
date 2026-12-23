@@ -223,3 +223,8 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Link: https://kellercamilodeoliveira-del.github.io/apps/agenda/ (painel direto: `?dono=1`). Arquivo único `apps/agenda/index.html`.
 - Inspirada no Booksy: cliente busca, escolhe serviço/profissional/horário livre e agenda; "Meus horários" (remarcar, cancelar, avaliar, agendar de novo); Painel do dono com agenda por profissional, clientes e lembretes no WhatsApp.
 - Dados de exemplo gerados no navegador (4 estabelecimentos fictícios); o que a pessoa testa fica só no aparelho (localStorage `horario-certo-demo-v1`). Sem login e sem banco. Não é sistema de cliente em produção.
+
+## Assinatura de contratos (Keller IA)
+- App: https://kellercamilodeoliveira-del.github.io/apps/assinatura/ (arquivo único `apps/assinatura/index.html`, sem banco de dados e sem login).
+- O contrato e as assinaturas viajam dentro do próprio link (depois do `#`) e ficam no aparelho de quem abriu (localStorage `ass:<código>`). Nunca colocar contrato, nome ou CPF de cliente neste repositório: ele é público.
+- Links do mesmo contrato abertos no mesmo aparelho juntam as assinaturas. Não mudar o formato do link (`codifica`/`decodifica`, `base()`): os links já enviados precisam continuar abrindo.

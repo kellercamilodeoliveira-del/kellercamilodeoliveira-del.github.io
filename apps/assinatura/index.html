@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1b2f7a">
+<title>Contrato para assinatura</title>
+<meta property="og:title" content="Contrato para assinatura">
+<meta property="og:description" content="Toque para ler o contrato e assinar com o dedo, direto no celular.">
+<link rel="icon" href="/favicon.png">
+<style>
+:root{--ink:#17203a;--pen:#1b2f7a;--desk:#dfe3ee;--line:#c4cadb;--mut:#56607a;--ok:#0c7348;--err:#b3261e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+header{background:var(--pen);color:#fff;padding:20px 16px 64px}
+header>div,main,footer{max-width:720px;margin:auto}
+h1{font-size:25px;line-height:1.15;margin:0 0 6px}
+header p{margin:0;opacity:.9}
+main{padding:0 12px;margin-top:-44px}
+.box{background:#fff;border-radius:10px;padding:18px;margin-bottom:14px}
+.box h2{font-size:19px;margin:0 0 10px;line-height:1.25}
+#folha{font:16px/1.6 Georgia,"Times New Roman",serif;padding:24px 20px}
+#folha h3{font-size:16px;margin:22px 0 6px}#folha h3.t{font-size:19px;text-align:center;margin-top:0}
+#folha p{margin:0 0 10px}#folha p.b{padding-left:18px;text-indent:-12px;margin-bottom:4px}
+.parte{border-top:1px solid var(--line);padding:14px 0}.parte:first-of-type{border:0;padding-top:0}
+.parte b{display:block}.parte small{color:var(--mut);font-size:14px;display:block}
+.parte svg{display:block;width:190px;height:76px;margin:4px 0}
+.feito{color:var(--ok)!important;font-weight:600}
+button,.bt{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-height:48px;width:100%;border-radius:8px;border:1.5px solid var(--pen);background:#fff;color:var(--pen);padding:12px 14px;margin-top:10px;cursor:pointer;display:block;text-align:center;text-decoration:none}
+button.p,.bt.p{background:var(--pen);color:#fff}
+button.l{border:0;width:auto;min-height:44px;padding:8px 0;margin:0;text-decoration:underline;background:none}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #f0a11f;outline-offset:2px}
+label{display:block;font-weight:600;font-size:15px;margin-top:14px}
+input,textarea,select{font-size:16px;line-height:1.4;font-family:inherit;width:100%;padding:12px;border:1.5px solid var(--line);border-radius:8px;margin-top:5px;color:var(--ink);background:#fff}
+textarea{min-height:230px}
+.ck{display:flex;gap:12px;font-weight:400;align-items:flex-start}.ck input{width:24px;height:24px;flex:none;margin:0}
+#pad{display:block;width:100%;aspect-ratio:5/2;border:1.5px dashed var(--pen);border-radius:8px;touch-action:none;margin-top:5px;background:#fff}
+.linha{display:flex;justify-content:space-between;align-items:end}
+.erro{color:var(--err);font-weight:600;margin:10px 0 0}
+.aviso{background:#fff4d9;border-radius:8px;padding:12px;margin:0 0 12px}
+.sg{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+footer{padding:6px 16px 40px;color:var(--mut);font-size:14px;text-align:center}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;background:var(--ink);color:#fff;padding:14px;border-radius:8px;text-align:center;z-index:9}
+</style>
+</head>
+<body>
+<header><div><h1 id="tit">Contrato para assinatura</h1><p id="sub"></p></div></header>
+<main>
+ <section id="vNovo" hidden>
+  <div class="box"><h2>Novo contrato</h2>
+   <label for="nTit">Título</label><input id="nTit" placeholder="Contrato de prestação de serviços">
+   <label for="nTxt">Texto do contrato</label><textarea id="nTxt" placeholder="Cole aqui o texto, sem as linhas de assinatura do final."></textarea>
+   <label>Quem vai assinar</label><div id="nPartes"></div>
+   <button id="nMais" class="l" type="button">Adicionar pessoa</button>
+   <p class="erro" id="nErro" role="alert"></p>
+   <button class="p" id="nGerar" type="button">Gerar contrato para assinar</button></div>
+ </section>
+ <section id="vDoc" hidden>
+  <div class="box" id="pronto" hidden></div>
+  <div class="box" id="folha"></div>
+  <div class="box"><h2>Assinaturas</h2><div id="partes"></div></div>
+ </section>
+ <section id="vAss" hidden>
+  <div class="box"><h2 id="aTit"></h2>
+   <label for="aNome">Nome completo</label><input id="aNome" autocomplete="name">
+   <label for="aCpf">CPF</label><input id="aCpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
+   <label for="aCnpj">CNPJ da empresa (só se assinar por uma empresa)</label><input id="aCnpj" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18">
+   <div class="linha"><label for="pad">Assine com o dedo</label><button class="l" id="aLimpar" type="button">Limpar</button></div>
+   <canvas id="pad" role="img" aria-label="Área para desenhar a assinatura"></canvas>
+   <label class="ck"><input type="checkbox" id="aOk"><span>Li o contrato, concordo com todas as cláusulas e aceito a assinatura eletrônica como válida entre as partes.</span></label>
+   <p class="erro" id="aErro" role="alert"></p>
+   <button class="p" id="aConf" type="button">Assinar contrato</button>
+   <button id="aVolta" type="button">Voltar ao contrato</button></div>
+ </section>
+</main>
+<footer>Os dados deste contrato ficam no próprio link e neste aparelho. Envie o link só a quem vai assinar.<br>Keller IA</footer>
+<div id="toast" role="status" hidden></div>
+<script src="jspdf.umd.min.js" defer></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const dig=s=>String(s||'').replace(/\D/g,'');
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let D=null,ID='',quem=-1; // D={t:título,x:texto,p:[{r:papel,n:nome,a?:{n,c,j,k,d:traços}}]}
+const quando=k=>new Date(k).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'medium'})+' (horário de Brasília)';
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3500)};
+const mCpf=c=>dig(c).replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,'$1.$2.$3-$4');
+const mCnpj=c=>dig(c).replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
+
+/* ---------- link: o contrato inteiro viaja depois do # (nunca vai ao servidor) ---------- */
+const b64=u=>{let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const un64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const passa=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+async function codifica(o){const u=new TextEncoder().encode(JSON.stringify(o));
+ try{return 'z'+b64(await passa(u,CompressionStream))}catch(e){return 'j'+b64(u)}}
+async function decodifica(s){let u=un64(s.slice(1));if(s[0]==='z')u=await passa(u,DecompressionStream);return valida(JSON.parse(new TextDecoder().decode(u)))}
+function valida(o){if(typeof o.t!=='string'||typeof o.x!=='string'||!Array.isArray(o.p)||!o.p.length)throw 0;
+ return{t:o.t,x:o.x,p:o.p.map(p=>{const q={r:String(p.r||''),n:String(p.n||'')},a=p.a;
+  if(a&&Array.isArray(a.d)&&Number(a.k))q.a={n:String(a.n),c:dig(a.c),j:dig(a.j),k:Number(a.k),h:String(a.h||''),d:a.d.map(t=>t.map(v=>v|0))};return q})}}
+async function sha(s){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+const base=()=>JSON.stringify([D.t,D.x,D.p.map(p=>[p.r,p.n])]);
+const link=async()=>location.origin+location.pathname+'#'+await codifica(D);
+const todos=()=>D.p.every(p=>p.a);
+
+async function abre(s){
+ D=await decodifica(s);ID=await sha(base());
+ for(const p of D.p)if(p.a&&p.a.h!==ID.slice(0,16)){delete p.a;D.alt=1}
+ const alt=D.alt;delete D.alt;
+ const loc=LS.get('ass:'+ID); // junta assinaturas que chegaram em links diferentes
+ if(loc)try{valida(loc).p.forEach((p,i)=>{const a=D.p[i].a;if(p.a&&(!a||p.a.k>a.k))D.p[i].a=p.a})}catch(e){}
+ await guarda();mostra();
+ if(alt)toast('O texto foi alterado depois de assinado. Assinaturas antigas foram descartadas.');
+}
+async function guarda(){LS.set('ass:'+ID,D);history.replaceState(null,'','#'+await codifica(D))}
+
+/* ---------- telas ---------- */
+function tela(v){for(const s of['vNovo','vDoc','vAss'])$(s).hidden=s!==v;scrollTo(0,0)}
+function linhas(){return D.x.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>/^cl[áa]usula\s/i.test(l)&&l.length<120?['h',l]:/^[*•-]\s+/.test(l)?['b','• '+l.replace(/^[*•-]\s+/,'')]:['p',l])}
+/* traços: [x0,y0,dx,dy,dx,dy...] numa área de 1000 x 400 */
+function pontos(t){const r=[];let x=0,y=0;for(let i=0;i+1<t.length;i+=2){x+=t[i];y+=t[i+1];r.push([x,y])}return r}
+function curvas(t){const p=pontos(t),r=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c;
+ r.push([b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1]])}return{ini:p[0]||[0,0],r}}
+function svg(d){const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg');s.setAttribute('viewBox','0 0 1000 400');s.setAttribute('role','img');s.setAttribute('aria-label','Assinatura');
+ for(const t of d){const c=curvas(t),p=document.createElementNS(N,'path');p.setAttribute('d','M'+c.ini.join(' ')+(c.r.length?c.r.map(v=>'C'+v.map(n=>n.toFixed(1)).join(' ')).join(''):'l1 1'));
+ p.setAttribute('fill','none');p.setAttribute('stroke','#1b2f7a');p.setAttribute('stroke-width','9');p.setAttribute('stroke-linecap','round');s.append(p)}return s}
+function mostra(){
+ const f=D.p.filter(p=>p.a).length,n=D.p.length;
+ $('tit').textContent=todos()?'Contrato assinado':'Contrato para assinatura';
+ $('sub').textContent=todos()?'Todas as partes já assinaram.':f?`${f} de ${n} assinaturas feitas.`:'Leia o contrato e toque no seu nome, no final, para assinar.';
+ const fo=$('folha');fo.replaceChildren(el('h3','t',D.t));
+ for(const[k,l]of linhas())fo.append(k==='h'?el('h3','',l):el('p',k==='b'?'b':'',l));
+ $('partes').replaceChildren(...D.p.map((p,i)=>{const d=el('div','parte');d.append(el('b','',p.n||p.r),el('small','',p.r));
+  if(p.a){d.append(svg(p.a.d),el('small','',`${p.a.n} · CPF ${mCpf(p.a.c)}${p.a.j?' · CNPJ '+mCnpj(p.a.j):''}`),el('small','feito','Assinado em '+quando(p.a.k)));
+   if((LS.get('meu:'+ID)||[]).includes(i)){const b=el('button','l','Refazer assinatura');b.onclick=()=>assinar(i);d.append(b)}}
+  else{const b=el('button','p','Assinar como '+(p.n||p.r));b.onclick=()=>assinar(i);d.append(b)}return d}));
+ const c=$('pronto');c.hidden=!f;c.replaceChildren();
+ if(f){
+  const env=el('button',todos()?'':'p',todos()?'Enviar link assinado pelo WhatsApp':'Enviar para a próxima pessoa assinar'),cop=el('button','','Copiar link');
+  env.onclick=async()=>{const falta=D.p.filter(p=>!p.a).map(p=>p.n||p.r).join(', ');
+   location.href='https://wa.me/?text='+encodeURIComponent((todos()?`${D.t}: assinado por todas as partes. Veja e baixe o PDF: `:`${D.t}. Falta assinar: ${falta}. Toque no link para ler e assinar: `)+await link())};
+  cop.onclick=async()=>{try{await navigator.clipboard.writeText(await link());toast('Link copiado')}catch(e){toast('Não foi possível copiar. Copie o endereço no navegador.')}};
+  if(todos()){const b=el('button','p','Baixar PDF assinado');b.onclick=baixar;c.append(el('h2','','Contrato concluído'),b,env,cop);
+   if(navigator.canShare){const s=el('button','','Compartilhar PDF');s.onclick=compartilha;c.append(s)}}
+  else c.append(el('h2','',`Falta${n-f>1?'m':''} ${n-f} assinatura${n-f>1?'s':''}`),el('p','aviso','O link abaixo já leva as assinaturas feitas até agora. Sem enviá-lo, a outra pessoa não vê a sua.'),env,cop);
+ }
+ tela('vDoc');
+}
+
+/* ---------- assinar ---------- */
+const pad=$('pad'),cx=pad.getContext('2d');let tr=[],at=null;
+function pinta(){const r=pad.getBoundingClientRect(),q=devicePixelRatio||1;if(pad.width!==Math.round(r.width*q)){pad.width=Math.round(r.width*q);pad.height=Math.round(r.width*.4*q)}
+ const k=pad.width/1000;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,pad.width,pad.height);cx.setTransform(k,0,0,k,0,0);
+ cx.strokeStyle='#c4cadb';cx.lineWidth=2;cx.beginPath();cx.moveTo(60,320);cx.lineTo(940,320);cx.stroke();
+ cx.strokeStyle='#1b2f7a';cx.lineWidth=9;cx.lineCap=cx.lineJoin='round';
+ for(const t of tr){cx.beginPath();t.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));if(t.length<2)cx.lineTo(t[0][0]+1,t[0][1]);cx.stroke()}}
+const pos=e=>{const r=pad.getBoundingClientRect(),l=v=>Math.max(4,v);return[Math.min(996,l(Math.round((e.clientX-r.left)/r.width*1000))),Math.min(396,l(Math.round((e.clientY-r.top)/r.height*400)))]};
+pad.onpointerdown=e=>{if(at)return;e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(_){}at=[pos(e)];at.id=e.pointerId;tr.push(at);pinta()};
+pad.onpointermove=e=>{if(!at||e.pointerId!==at.id)return;const p=pos(e),u=at[at.length-1];if(Math.hypot(p[0]-u[0],p[1]-u[1])>=7){at.push(p);pinta()}};
+pad.onpointerup=pad.onpointercancel=e=>{if(at&&e.pointerId===at.id)at=null};
+addEventListener('resize',()=>{if(!$('vAss').hidden)pinta()});
+function reduz(p,t=2.5){if(p.length<3)return p;const[a,b]=[p[0],p[p.length-1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let m=0,k=0;
+ for(let i=1;i<p.length-1;i++){const d=L?Math.abs((b[0]-a[0])*(a[1]-p[i][1])-(a[0]-p[i][0])*(b[1]-a[1]))/L:Math.hypot(p[i][0]-a[0],p[i][1]-a[1]);if(d>m){m=d;k=i}}
+ return m>t?reduz(p.slice(0,k+1),t).slice(0,-1).concat(reduz(p.slice(k),t)):[a,b]}
+const compacta=p=>{let x=0,y=0;return reduz(p).flatMap(([a,b])=>{const r=[a-x,b-y];x=a;y=b;return r})};
+function cpfOk(c){c=dig(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(const n of[9,10]){let s=0;for(let i=0;i<n;i++)s+=c[i]*(n+1-i);if((s*10%11)%10!=c[n])return false}return true}
+function cnpjOk(c){c=dig(c);if(c.length!==14||/^(\d)\1+$/.test(c))return false;for(const n of[12,13]){let s=0,w=n-7;for(let i=0;i<n;i++){s+=c[i]*w;w=w===2?9:w-1}const r=s%11;if((r<2?0:11-r)!=c[n])return false}return true}
+function assinar(i){quem=i;tr=[];at=null;const p=D.p[i];$('aTit').textContent='Assinar como '+p.r;$('aNome').value=p.a?p.a.n:(p.r.toLowerCase()==='contratante'?'':p.n);
+ $('aCpf').value=p.a?mCpf(p.a.c):'';$('aCnpj').value=p.a?mCnpj(p.a.j):'';$('aOk').checked=false;$('aErro').textContent='';tela('vAss');pinta()}
+$('aCpf').onblur=e=>e.target.value=mCpf(e.target.value)||e.target.value;$('aCnpj').onblur=e=>e.target.value=mCnpj(e.target.value)||e.target.value;
+$('vAss').oninput=()=>$('aErro').textContent='';$('aLimpar').onclick=()=>{tr=[];at=null;pinta()};$('aVolta').onclick=mostra;
+$('aConf').onclick=async()=>{const n=$('aNome').value.trim(),c=$('aCpf').value,j=$('aCnpj').value;
+ const comp=tr.reduce((s,t)=>s+t.slice(1).reduce((a,p,i)=>a+Math.hypot(p[0]-t[i][0],p[1]-t[i][1]),0),0);
+ const er=n.split(/\s+/).length<2?'Escreva o nome completo.':!cpfOk(c)?'Confira o CPF: o número não é válido.':dig(j)&&!cnpjOk(j)?'Confira o CNPJ: o número não é válido.':comp<250?'Faça sua assinatura no quadro.':!$('aOk').checked?'Marque que leu e concorda com o contrato.':'';
+ $('aErro').textContent=er;if(er)return;
+ D.p[quem].a={n,c:dig(c),j:dig(j),k:Date.now(),h:ID.slice(0,16),d:tr.map(compacta)};
+ LS.set('meu:'+ID,[...new Set([...(LS.get('meu:'+ID)||[]),quem])]);await guarda();mostra()};
+
+/* ---------- PDF ---------- */
+function pdf(){const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),M=22,W=166;let y=24;
+ const limpa=s=>s.replace(/[^\u0000-\u00ff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026]/g,'');
+ const cabe=h=>{if(y+h>272){d.addPage();y=22}};
+ const esc=(s,{b,z=11,x=0,dep=2.5,cor=[23,32,58],meio}={})=>{d.setFont('times',b?'bold':'normal');d.setFontSize(z);const h=z*.47;
+  for(const l of d.splitTextToSize(limpa(s),W-x)){cabe(h);d.setFont('times',b?'bold':'normal');d.setFontSize(z);d.setTextColor(...cor);meio?d.text(l,105,y,{align:'center'}):d.text(l,M+x,y);y+=h}y+=dep};
+ esc(D.t,{b:1,z:14,meio:1,dep:6});
+ for(const[k,l]of linhas()){if(k==='h'){y+=2;cabe(18);esc(l,{b:1})}else esc(l,{x:k==='b'?5:0,dep:k==='b'?.8:2.5})}
+ y+=6;
+ for(const p of D.p){cabe(48);const S=.06;d.setDrawColor(27,47,122);d.setLineWidth(.5);d.setLineCap('round');
+  for(const t of p.a.d){const c=curvas(t);let[a,b]=c.ini;const seg=c.r.map(v=>{const r=[v[0]-a,v[1]-b,v[2]-a,v[3]-b,v[4]-a,v[5]-b];a=v[4];b=v[5];return r});
+   d.lines(seg.length?seg:[[1,1]],M+10+c.ini[0]*S,y+c.ini[1]*S,[S,S],'S')}
+  y+=22;d.setDrawColor(120);d.setLineWidth(.25);d.line(M,y,M+90,y);y+=5;
+  esc(`${p.r}${p.n?' – '+p.n:''}`,{b:1,z:10.5,dep:0});esc(`Assinado por ${p.a.n}, CPF ${mCpf(p.a.c)}${p.a.j?', CNPJ '+mCnpj(p.a.j):''}`,{z:10,dep:0});esc(quando(p.a.k),{z:10,dep:3})}
+ cabe(24);esc('Registro da assinatura eletrônica',{b:1,z:10,dep:1});
+ esc('Cada parte declarou ter lido o contrato, concordado com todas as cláusulas e aceitado a assinatura eletrônica como válida entre as partes. Data e hora registradas pelo aparelho de quem assinou.',{z:9,dep:1});
+ esc('Código do documento (SHA-256): '+ID,{z:8});
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('times','normal');d.setFontSize(8);d.setTextColor(86,96,122);d.text('Documento '+ID.slice(0,16),M,287);d.text(`Página ${i} de ${n}`,M+W,287,{align:'right'})}
+ return d}
+const arq=()=>limpaNome(D.t)+' - assinado.pdf',limpaNome=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .-]/g,'').slice(0,70);
+const tem=()=>window.jspdf||(toast('O gerador de PDF ainda não carregou. Tente de novo.'),0);
+function baixar(){if(!tem())return;const u=URL.createObjectURL(pdf().output('blob')),a=el('a');a.href=u;a.download=arq();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function compartilha(){if(!tem())return;const f=new File([pdf().output('blob')],arq(),{type:'application/pdf'});
+ if(!navigator.canShare({files:[f]}))return baixar();try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')baixar()}}
+
+/* ---------- novo contrato ---------- */
+function maisParte(r='',n=''){const d=el('div','sg'),a=el('input','pr'),b=el('input','pn');a.placeholder='Contratante';b.placeholder='Nome';a.setAttribute('aria-label','Papel');b.setAttribute('aria-label','Nome');a.value=r;b.value=n;d.append(a,b);$('nPartes').append(d)}
+function rasc(){return{t:$('nTit').value,x:$('nTxt').value,p:[...document.querySelectorAll('.sg')].map(s=>({r:s.children[0].value.trim(),n:s.children[1].value.trim()}))}}
+function novo(){$('tit').textContent='Assinatura de contratos';$('sub').textContent='Cole o contrato, informe quem assina e envie o link.';const r=LS.get('ass-rascunho');$('nPartes').replaceChildren();
+ if(r){$('nTit').value=r.t;$('nTxt').value=r.x}(r&&r.p.length?r.p:[{r:'Contratante',n:''},{r:'Contratada',n:''}]).forEach(p=>maisParte(p.r,p.n));tela('vNovo')}
+$('vNovo').oninput=()=>LS.set('ass-rascunho',rasc());$('nMais').onclick=()=>maisParte();
+$('nGerar').onclick=async()=>{const r=rasc();r.t=r.t.trim();r.x=r.x.replace(/\*\*/g,'').split('\n').filter(l=>!/^[\s⸻—_-]+$/.test(l)||!l.trim()).join('\n').trim();r.p=r.p.filter(p=>p.r||p.n).map(p=>({r:p.r||'Parte',n:p.n}));
+ const er=!r.t?'Escreva o título.':r.x.length<40?'Cole o texto do contrato.':!r.p.length?'Informe quem vai assinar.':'';$('nErro').textContent=er;if(er)return;await abre(await codifica(r))};
+
+async function inicio(){const s=location.hash.slice(1);if(!s)return novo();try{await abre(s)}catch(e){novo();$('nErro').textContent='Este link está incompleto. Peça para enviarem o contrato de novo.'}}
+addEventListener('hashchange',inicio);inicio();
+}
+</script>
+</body>
+</html>
