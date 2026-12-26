@@ -232,6 +232,8 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 ## Minhas semijoias (Keller IA, estoque e vendas para revendedora)
 - App: https://kellercamilodeoliveira-del.github.io/apps/semijoias/ (sem login e sem banco na nuvem).
 - Cadastra peças por foto da etiqueta, Excel/CSV ou código; mostra disponível/reservada/vendida/devolvida; vendas, a receber, acerto com a marca (comissão) e legenda para o Instagram.
+- O código da etiqueta NÃO identifica a peça: a marca repete o mesmo código (e o mesmo código de barras) em modelos diferentes de mesmo preço. Quem identifica é `num` ("Peça 7"), dado pelo app; é esse número que vai na legenda.
+- A leitura acha primeiro o adesivo branco no cartão azul, endireita e lê só ele; confere o código com o preço (número × 0,054) e marca "confira" quando não bate. Códigos de trio: `BR-TR1800`.
 - Leitura da etiqueta no próprio aparelho (Tesseract, pasta `leitor/`, cerca de 11 MB, guardada no celular depois do primeiro uso). Padrão lido: referência `BR-1234` e preço `R$ 00,00`. O QR Code do cartão é igual em todas as peças e não é usado.
 - Dados ficam só no aparelho (IndexedDB `minhas-semijoias`, lojas `docs` e `fotos`; data da cópia em localStorage `semijoias.copia`). Não mudar esses nomes, senão o cadastro some. Cópia de segurança e restauração em Acerto.
 - `base.js` guarda os dados, lê a etiqueta e faz a cópia; `index.html` é a tela. Subir a VERSAO do `sw.js` a cada publicação.

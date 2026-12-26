@@ -132,7 +132,7 @@ progress{width:100%;height:10px;accent-color:var(--btn)}
 <p class="soft" id="revt" style="margin-top:4px"></p>
 <div id="itens"></div>
 <button class="mais" id="maisr" hidden>Mostrar mais itens</button>
-<div class="fim"><label id="lja" hidden>Quando o código já existir<select id="ja"><option value="atualizar">Atualizar os dados da peça</option><option value="somar">Somar à quantidade que já tenho</option></select></label>
+<div class="fim"><label id="lja" hidden>Quando a peça da planilha já existir<select id="ja"><option value="atualizar">Atualizar os dados da peça</option><option value="somar">Somar à quantidade que já tenho</option></select></label>
 <div class="row"><button class="p" id="salvar" style="flex:1">Salvar</button><button id="limpar">Descartar</button></div></div>
 </div>
 </section>
@@ -209,10 +209,24 @@ let pecas=[],movs=[],cfg={},rows=[],filtro='',limP=60,limR=40,aba='pecas',modo='
 let okP=false,okM=false,ocupado=false,plan=null,fotoCod=null;
 const pronto=()=>!!db&&okP&&okM;
 
+/* A marca usa o mesmo código em modelos diferentes (o código acompanha o preço).
+   Por isso quem identifica a peça é o número dela no app (num), nunca o código. */
+const mesmos=c=>porCod.get(chave(c))||[];
+let ultNum=0;const novoNum=()=>{ultNum=Math.max(ultNum,...pecas.map(p=>Number(p.num)||0))+1;return ultNum};
+const ref=p=>(p.num?'Peça '+p.num+' · ':'')+p.codigo;
+let numerando=false;
+async function numerar(){
+  if(numerando||!pronto())return;const vis=new Set(),sem=[];
+  for(const p of [...pecas].sort((a,b)=>(a.criado||0)-(b.criado||0)))if(p.num&&!vis.has(p.num))vis.add(p.num);else sem.push(p);
+  if(!sem.length)return;numerando=true;
+  try{for(const p of sem)await db.doc('pecas/'+p.id).update({num:novoNum()})}catch(e){console.error(e)}
+  numerando=false;
+}
+
 /* contas */
 let porId=new Map(),porCod=new Map();
 function indexar(){
-  porCod=new Map(pecas.map(p=>[chave(p.codigo),p]));porId=new Map(pecas.map(p=>[p.id,p]));
+  porCod=new Map();for(const p of pecas){const c=chave(p.codigo);porCod.has(c)?porCod.get(c).push(p):porCod.set(c,[p])}porId=new Map(pecas.map(p=>[p.id,p]));
   for(const p of pecas){p.vend=0;p.res=0;p.dev=0}
   for(const m of movs){const p=porId.get(m.pecaId);if(!p)continue;const q=Number(m.qtd)||1;if(m.tipo==='venda')p.vend+=q;else if(m.tipo==='reserva')p.res+=q;else p.dev+=q}
   for(const p of pecas)p.disp=Math.max(0,(Number(p.qtd)||0)-p.vend-p.res-p.dev);
@@ -232,8 +246,8 @@ function desenharLista(){
   const tipos=[...new Set(pecas.map(p=>p.tipo).filter(Boolean))].sort();
   const op='<option value="">Todos os tipos</option>'+tipos.map(x=>`<option>${esc(x)}</option>`).join('');
   if($('ft').dataset.o!==op){$('ft').innerHTML=op;$('ft').dataset.o=op;$('ft').value=tipos.includes(t)?t:''}
-  const v=pecas.filter(p=>(!q||semAc([p.codigo,p.nome,p.tipo,p.banho,...lb(p.barras)].join(' ')).includes(q))&&(!t||p.tipo===t)&&(!filtro||p[filtro]>0)).sort((a,b)=>(b.criado||0)-(a.criado||0));
-  $('lista').innerHTML=v.slice(0,limP).map(p=>{const [c,x]=situ(p);return `<button class="peca" data-p="${esc(p.id)}">${foto(p)}<strong>${esc(p.nome||p.tipo||'Peça sem nome')}</strong><span class="soft">${esc(p.codigo)}</span><span>${p.preco!=null?din(p.preco):'Sem preço'}</span><span class="st ${c}">${x}</span></button>`}).join('');
+  const v=pecas.filter(p=>(!q||semAc(['peca '+(p.num||''),p.codigo,p.nome,p.tipo,p.banho,...lb(p.barras)].join(' ')).includes(q))&&(!t||p.tipo===t)&&(!filtro||p[filtro]>0)).sort((a,b)=>(b.criado||0)-(a.criado||0));
+  $('lista').innerHTML=v.slice(0,limP).map(p=>{const [c,x]=situ(p);return `<button class="peca" data-p="${esc(p.id)}">${foto(p)}<strong>${esc(p.nome||p.tipo||'Peça sem nome')}</strong><span class="soft">${esc(ref(p))}</span><span>${p.preco!=null?din(p.preco):'Sem preço'}</span><span class="st ${c}">${x}</span></button>`}).join('');
   $('maisp').hidden=v.length<=limP;
   $('vazio').hidden=v.length>0||!okP;
   if(!v.length&&okP)$('vazio').innerHTML=pecas.length?'<h2>Nada encontrado</h2><p>Tente outro código ou limpe os filtros.</p><button data-a="limparf">Ver todas as peças</button>':'<h2>Cadastre a primeira peça</h2><p>Pode ser por foto, por planilha ou digitando o código da etiqueta.</p><button class="p" data-a="ircad">Cadastrar agora</button>';
@@ -245,7 +259,7 @@ const fechar=()=>$('dlg').close();
 const opTipos=v=>'<option value="">Escolha</option>'+[...new Set([...TIPOS,...(v?[v]:[])])].map(t=>`<option${t===v?' selected':''}>${esc(t)}</option>`).join('');
 function verPeca(id){
   const p=porId.get(id);if(!p)return;const [c,x]=situ(p),d=p.disp>0?'':' disabled';
-  abrir(`${foto(p)}<div><h2>${esc(p.nome||p.tipo||'Peça sem nome')}</h2><p class="soft">Código ${esc(p.codigo)}${p.banho?' · '+esc(p.banho):''}</p></div>
+  abrir(`${foto(p)}<div><h2>${esc(p.nome||p.tipo||'Peça sem nome')}</h2><p class="soft">${p.num?'Peça '+Number(p.num)+' · ':''}Código ${esc(p.codigo)}${p.banho?' · '+esc(p.banho):''}</p></div>
   <p><strong>${p.preco!=null?din(p.preco):'Sem preço'}</strong> · <span class="st ${c}">${x}</span></p>
   <p class="soft">Recebidas ${Number(p.qtd)||0} · vendidas ${p.vend} · reservadas ${p.res} · devolvidas ${p.dev}</p>${lb(p.barras).length?`<p class="soft">Código de barras ${esc(lb(p.barras).join(', '))}</p>`:''}
   <div class="g2"><button class="p" data-a="venda" data-id="${esc(id)}"${d}>Vender</button><button data-a="reserva" data-id="${esc(id)}"${d}>Reservar</button><button data-a="legenda" data-id="${esc(id)}">Copiar legenda</button><button data-a="editar" data-id="${esc(id)}">Editar ou pôr foto</button><button data-a="devolucao" data-id="${esc(id)}"${d}>Devolver à marca</button><button data-a="fechar">Fechar</button></div>`);
@@ -259,7 +273,7 @@ function editarPeca(id){
 }
 function movForm(tipo,id){
   const p=porId.get(id);if(!p)return;const T={venda:'Registrar venda',reserva:'Reservar peça',devolucao:'Devolver à marca'}[tipo];
-  abrir(`<h2>${T}</h2><p>${esc(p.nome||p.tipo||'Peça')} · ${esc(p.codigo)}</p><form id="fmov" class="painel" data-id="${esc(id)}" data-tipo="${tipo}">
+  abrir(`<h2>${T}</h2><p>${esc(p.nome||p.tipo||'Peça')} · ${esc(ref(p))}</p><form id="fmov" class="painel" data-id="${esc(id)}" data-tipo="${tipo}">
   ${tipo==='devolucao'?'':'<label>Cliente<input id="v-cli" placeholder="Nome de quem comprou"></label>'}
   <div class="g2"><label>Quantidade<input id="v-qtd" type="number" min="1" max="${p.disp}" value="1" required></label><label>Data<input id="v-data" type="date" value="${hoje()}" required></label>
   ${tipo==='venda'?`<label>Valor total (R$)<input id="v-val" inputmode="decimal" required value="${precoTxt(p.preco)}" data-u="${p.preco??''}"></label><label>Pagamento<select id="v-pg"><option value="1">Já pagou</option><option value="0">Vai pagar depois</option></select></label>`:''}</div>
@@ -269,7 +283,7 @@ function movForm(tipo,id){
 /* vendas */
 function desenharVendas(){
   const ord=(a,b)=>String(b.data).localeCompare(String(a.data))||(b.criado||0)-(a.criado||0);
-  const cartao=m=>`<div class="mv"><div class="row"><strong>${esc(m.nome||'Peça')}</strong><strong>${m.tipo==='venda'?din(m.valor):''}</strong></div><p class="soft">${esc(m.codigo)}${Number(m.qtd)>1?' · '+Number(m.qtd)+' unidades':''}${m.cliente?' · '+esc(m.cliente):''} · ${dia(m.data)}</p><div class="row a">${m.tipo==='reserva'?`<button class="p" data-a="virou" data-id="${esc(m.id)}">Virou venda</button>`:''}${m.tipo==='venda'&&!m.pago?`<button class="p" data-a="pagou" data-id="${esc(m.id)}">Recebi</button>`:''}<button data-a="desfazer" data-id="${esc(m.id)}">${m.tipo==='reserva'?'Cancelar reserva':'Desfazer'}</button></div></div>`;
+  const cartao=m=>`<div class="mv"><div class="row"><strong>${esc(m.nome||'Peça')}</strong><strong>${m.tipo==='venda'?din(m.valor):''}</strong></div><p class="soft">${esc(ref(m))}${Number(m.qtd)>1?' · '+Number(m.qtd)+' unidades':''}${m.cliente?' · '+esc(m.cliente):''} · ${dia(m.data)}</p><div class="row a">${m.tipo==='reserva'?`<button class="p" data-a="virou" data-id="${esc(m.id)}">Virou venda</button>`:''}${m.tipo==='venda'&&!m.pago?`<button class="p" data-a="pagou" data-id="${esc(m.id)}">Recebi</button>`:''}<button data-a="desfazer" data-id="${esc(m.id)}">${m.tipo==='reserva'?'Cancelar reserva':'Desfazer'}</button></div></div>`;
   const g=(t,l)=>l.length?`<div class="bloco"><h3>${t}</h3>${l.sort(ord).slice(0,200).map(cartao).join('')}</div>`:'';
   const v=movs.filter(m=>m.tipo==='venda'),ar=v.filter(m=>!m.pago);
   $('vendas').innerHTML=movs.length?g('Reservadas',movs.filter(m=>m.tipo==='reserva'))+g('A receber: '+din(ar.reduce((a,m)=>a+(Number(m.valor)||0),0)),ar)+g('Vendas pagas',v.filter(m=>m.pago))+g('Devolvidas à marca',movs.filter(m=>m.tipo==='devolucao')):'<div class="vazio"><p>Nenhuma venda ainda. Toque em uma peça e escolha Vender ou Reservar.</p><button data-a="irpecas">Ver peças</button></div>';
@@ -280,7 +294,7 @@ function desenharAcerto(){
   const t=cent(v.reduce((a,m)=>a+(Number(m.valor)||0),0)),c=cfg.comissao,g=c==null?null:cent(t*c/100);
   $('tot').innerHTML=`<div><b>${din(t)}</b>vendido em ${v.length} ${v.length===1?'venda':'vendas'}</div><div><b>${g==null?'–':din(g)}</b>${g==null?'preencha sua comissão':'fica com você'}</div><div><b>${g==null?'–':din(cent(t-g))}</b>para pagar à marca${cfg.acerto?' em '+dia(cfg.acerto):''}</div>`;
   const r=pecas.filter(p=>p.disp+p.res>0).sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo),'pt-BR',{numeric:true}));
-  $('devolver').innerHTML=r.length?r.map(p=>`<div class="mv"><div class="row"><span><strong>${esc(p.codigo)}</strong> ${esc(p.nome||p.tipo||'')}</span><span>${p.disp+p.res} un.</span></div></div>`).join(''):'<p style="padding:14px 0" class="soft">Nenhuma peça com você no momento.</p>';
+  $('devolver').innerHTML=r.length?r.map(p=>`<div class="mv"><div class="row"><span><strong>${esc(ref(p))}</strong> ${esc(p.nome||p.tipo||'')}</span><span>${p.disp+p.res} un.</span></div></div>`).join(''):'<p style="padding:14px 0" class="soft">Nenhuma peça com você no momento.</p>';
 }
 let salvandoCfg=false,cfgOk=false;
 async function mudarCfg(){
@@ -296,17 +310,21 @@ async function mudarCfg(){
 const novo=o=>({k:++seq,codigo:'',nome:'',tipo:'',banho:'',preco:null,qtd:null,duvida:false,origem:modo,...o});
 function mostrarRev(){
   $('rev').hidden=!rows.length;if(!rows.length)return;
-  $('itens').innerHTML=rows.slice(0,limR).map(r=>`<div class="it" data-k="${r.k}">${foto({prev:r.prev})}<div class="cp"><label>Código<input data-c="codigo" id="r${r.k}c" value="${esc(r.codigo)}"></label><label>Nome<input data-c="nome" id="r${r.k}n" value="${esc(r.nome)}"></label><label class="c2">Tipo<select data-c="tipo" id="r${r.k}t">${opTipos(r.tipo)}</select></label><label class="c2">Preço<input data-c="preco" id="r${r.k}p" inputmode="decimal" value="${precoTxt(r.preco)}"></label><label class="c2">Qtd.<input data-c="qtd" id="r${r.k}q" inputmode="numeric" placeholder="1" value="${r.qtd??''}"></label><p class="flag"></p><button class="c6" data-a="tirar">Tirar da lista</button></div></div>`).join('');
+  $('itens').innerHTML=rows.slice(0,limR).map(r=>`<div class="it" data-k="${r.k}">${foto({prev:r.prev})}<div class="cp"><label>Código<input data-c="codigo" id="r${r.k}c" value="${esc(r.codigo)}"></label><label>Nome<input data-c="nome" id="r${r.k}n" value="${esc(r.nome)}"></label><label class="c2">Tipo<select data-c="tipo" id="r${r.k}t">${opTipos(r.tipo)}</select></label><label class="c2">Preço<input data-c="preco" id="r${r.k}p" inputmode="decimal" value="${precoTxt(r.preco)}"></label><label class="c2">Qtd.<input data-c="qtd" id="r${r.k}q" inputmode="numeric" placeholder="1" value="${r.qtd??''}"></label><label class="c6 alvo" hidden>Esta peça é<select data-c="alvo" id="r${r.k}a"></select></label><p class="flag"></p><button class="c6" data-a="tirar">Tirar da lista</button></div></div>`).join('');
   $('maisr').hidden=rows.length<=limR;bandeiras();
 }
-const outra=(r,p)=>r.origem==='foto'&&r.qtd==null&&lb(p.barras).length>0&&lb(r.barras).some(b=>!lb(p.barras).includes(b));
+const igual=r=>r.origem==='excel'?mesmos(r.codigo).find(p=>semAc(p.nome)===semAc(r.nome)):null;
 function bandeiras(){
   if(!rows.length)return;
   const cont={};let falta=0,ja=0;
-  for(const r of rows){const c=chave(r.codigo);if(!c)falta++;else{cont[c]=(cont[c]||0)+1;if(porCod.has(c))ja++}}
+  for(const r of rows){const c=chave(r.codigo);if(!c)falta++;else{cont[c]=(cont[c]||0)+1;if(igual(r))ja++}}
   for(const el of $('itens').children){
     const r=rows.find(x=>x.k==el.dataset.k);if(!r)continue;const c=chave(r.codigo);
-    el.querySelector('.flag').textContent=!c?'Falta o código. Digite para poder salvar.':cont[c]>1?(r.origem==='foto'?'Código repetido: conta mais uma unidade. Se for a mesma etiqueta, tire uma da lista.':'Código repetido na lista: as quantidades serão somadas.'):r.duvida?'Leitura difícil. Confira o código e o preço.':porCod.has(c)?(outra(r,porCod.get(c))?'Outra unidade de um código já cadastrado: soma 1.':'Código já cadastrado.'):'';
+const ms=igual(r)?[]:mesmos(c),al=el.querySelector('.alvo'),sl=al.querySelector('select');
+    if(r.alvo&&!ms.some(p=>p.id===r.alvo))r.alvo='';
+    const op='<option value="">Outro modelo: cadastrar separado</option>'+ms.map(p=>`<option value="${esc(p.id)}">Mais uma igual a ${esc(p.nome||p.tipo||'peça')} (${esc(ref(p))})</option>`).join('');
+    al.hidden=!c||!ms.length;if(sl.dataset.o!==op){sl.innerHTML=op;sl.dataset.o=op}if(sl.value!==(r.alvo||''))sl.value=r.alvo||'';
+    el.querySelector('.flag').textContent=!c?'Falta o código. Digite para poder salvar.':r.duvida?'Leitura difícil. Confira o código e o preço.':igual(r)?'Peça já cadastrada.':cont[c]>1&&r.origem==='foto'?'Há outra foto com esse código na lista. Se for a mesma etiqueta, tire uma.':'';
   }
   $('lja').hidden=!ja;
   $('revt').textContent=`${rows.length} ${rows.length===1?'item':'itens'} na lista`+(ja?`, ${ja} já cadastrado${ja>1?'s':''}`:'')+(falta?`, ${falta} sem código`:'')+'.';
@@ -315,34 +333,33 @@ function bandeiras(){
 function progresso(t,a,b){$('prog').hidden=!t;if(t){$('progt').textContent=t;$('progb').max=b||1;$('progb').value=a||0}}
 function trava(v){ocupado=v;for(const i of ['cam','gal','xls','lote','limpar','salvar'])$(i).disabled=v;bandeiras()}
 
-async function gravar(r,como){
-  const c=chave(r.codigo),ja=porCod.get(c);let ft=null;
+async function gravar(r,como,ja){
+  let ft=null;
   if(r.blob&&assets&&!r.fotoId){const u=await assets.upload(r.blob);r.fotoId=u.id}
   ft=r.fotoId||null;const agora=Date.now();
   if(ja){
     const n={atualizado:agora};
-    for(const k of ['nome','tipo','banho'])if(r[k])n[k]=r[k];
+    for(const k of ['nome','tipo','banho'])if(r[k]&&!(r.alvo&&ja[k]))n[k]=r[k];
     if(r.preco!=null)n.preco=r.preco;if(ft&&!ja.foto)n.foto=ft;
     const tem=lb(ja.barras),nv=lb(r.barras).filter(b=>!tem.includes(b));if(nv.length)n.barras=[...tem,...nv];
     if(como==='somar')n.qtd=(Number(ja.qtd)||0)+(r.qtd||1);else if(r.qtd!=null)n.qtd=r.qtd;else if(r.origem==='foto'&&tem.length&&nv.length)n.qtd=(Number(ja.qtd)||0)+nv.length;
     await db.doc('pecas/'+ja.id).update(n);
   }else{
     r.id=r.id||crypto.randomUUID();
-    await db.doc('pecas/'+r.id).set({codigo:String(r.codigo).trim(),nome:r.nome||'',tipo:r.tipo||'',banho:r.banho||'',preco:r.preco??null,qtd:r.qtd||1,foto:ft,barras:lb(r.barras),criado:agora,atualizado:agora});
+    await db.doc('pecas/'+r.id).set({num:r.num=r.num||novoNum(),codigo:String(r.codigo).trim(),nome:r.nome||'',tipo:r.tipo||'',banho:r.banho||'',preco:r.preco??null,qtd:r.qtd||1,foto:ft,barras:lb(r.barras),criado:agora,atualizado:agora});
   }
 }
 function falhou(e){console.error(e);toast(e?.code==='quota_exceeded'?'O espaço do cadastro encheu. Exclua itens antigos.':e?.code==='resource_exhausted'?'Muitos itens de uma vez. Espere um minuto e tente de novo.':'Não consegui salvar. Confira a internet e tente de novo.')}
 async function salvarLista(){
   if(ocupado)return;if(!pronto())return toast('Espere o cadastro abrir e tente de novo.');
   const como=$('ja').value,gr=new Map();
-  for(const r of rows){const c=chave(r.codigo);if(!c)continue;const g=gr.get(c);
-    if(!g){gr.set(c,{r:{...r},ks:[r.k]});continue}
-    g.ks.push(r.k);for(const k of ['nome','tipo','banho','blob'])g.r[k]=g.r[k]||r[k];g.r.preco=g.r.preco??r.preco;
-    const an=lb(g.r.barras),nv=lb(r.barras).filter(b=>!an.includes(b));g.r.barras=[...an,...nv];
-    g.r.qtd=(g.r.qtd||1)+(r.qtd||1)}
+  for(const r of rows){const c=chave(r.codigo);if(!c)continue;
+    const ja=r.alvo?porId.get(r.alvo):igual(r),k=r.alvo?'a:'+r.alvo:r.origem==='excel'||r.origem==='lote'?'c:'+c+'|'+semAc(r.nome):'k:'+r.k,g=gr.get(k);
+    if(!g){gr.set(k,{r:{...r},ks:[r.k],ja,como:r.alvo?'somar':como});continue}
+    g.ks.push(r.k);for(const f of ['tipo','banho','blob'])g.r[f]=g.r[f]||r[f];g.r.preco=g.r.preco??r.preco;g.r.qtd=(g.r.qtd||1)+(r.qtd||1)}
   const fila=[...gr.values()],tot=fila.length;let ok=0,err=null;const feitos=new Set();
   trava(true);progresso('Salvando…',0,tot);
-  await Promise.all([0,1,2].map(async()=>{while(fila.length&&!err){const g=fila.shift();try{await gravar(g.r,como);ok++;g.ks.forEach(k=>feitos.add(k));progresso(`Salvando ${ok} de ${tot}`,ok,tot)}catch(e){err=e}}}));
+  await Promise.all([0,1,2].map(async()=>{while(fila.length&&!err){const g=fila.shift();try{await gravar(g.r,g.como,g.ja);ok++;g.ks.forEach(k=>feitos.add(k));progresso(`Salvando ${ok} de ${tot}`,ok,tot)}catch(e){err=e}}}));
   rows=rows.filter(r=>{if(feitos.has(r.k)){if(r.prev)URL.revokeObjectURL(r.prev);return false}return true});
   progresso();trava(false);mostrarRev();
   if(err)falhou(err);else{toast(`${ok} ${ok===1?'peça salva':'peças salvas'}.`);if(!rows.length){plan=null;$('mapa').hidden=true;filtro='';ir('pecas')}}
@@ -356,9 +373,8 @@ async function acharFoto(f){
   try{
     const b=await reduzir(f),j=await sample.json(PEDIDO,{images:[b],orig:f}),i=(Array.isArray(j?.itens)?j.itens:[]).find(x=>chave(x?.codigo)||lb(x?.barras).length);
     if(!i){abrir('<h2>Não consegui ler o código</h2><p>Chegue mais perto do adesivo branco e evite reflexo.</p><button data-a="fechar">Fechar</button>')}
-    else{const bs=lb(i.barras),c=String(i.codigo??'').trim().slice(0,60),p=porCod.get(chave(c))||(!c&&pecas.find(x=>lb(x.barras).some(y=>bs.includes(y))));
-      if(p)verPeca(p.id);
-      else{abrir(`<h2>Peça ainda não cadastrada</h2><p>Código lido: <strong>${esc(c||bs[0])}</strong></p><button class="p" id="qrcad">Cadastrar esta peça</button><button data-a="fechar">Fechar</button>`);
+    else{const bs=lb(i.barras),c=String(i.codigo??'').trim().slice(0,60),ps=c?mesmos(c):pecas.filter(x=>lb(x.barras).some(y=>bs.includes(y)));
+      {abrir(`<h2>${ps.length?'Qual é a peça?':'Peça ainda não cadastrada'}</h2><p>Código lido: <strong>${esc(c||bs[0])}</strong>${ps.length?'. Toque no modelo certo.':''}</p>${ps.length?`<div class="g2">${ps.map(p=>`<button class="peca" data-p="${esc(p.id)}">${foto(p)}<strong>${esc(p.nome||p.tipo||'Peça sem nome')}</strong><span class="soft">${esc(ref(p))}</span><span class="st ${situ(p)[0]}">${situ(p)[1]}</span></button>`).join('')}</div>`:''}<button class="${ps.length?'':'p'}" id="qrcad">${ps.length?'Nenhuma destas: cadastrar nova':'Cadastrar esta peça'}</button><button data-a="fechar">Fechar</button>`);
         $('qrcad').onclick=()=>{const nm=String(i.nome??'').slice(0,120);fechar();rows.push(novo({codigo:c,barras:bs,nome:nm,tipo:TIPOS.includes(i.tipo)?i.tipo:tipoDe(nm),preco:num(i.preco),duvida:!!i.duvida,blob:b,prev:URL.createObjectURL(b),origem:'foto'}));ir('cad');modoSet('foto');mostrarRev();$('rev').scrollIntoView()}}}
   }catch(e){fechar();toast(e?.code==='rate_limited'?'A leitura chegou ao limite por agora. Digite o código na busca.':'Não consegui ler agora. Digite o código na busca.')}
   ocupado=false;bandeiras();
@@ -459,7 +475,7 @@ async function baixar(nome,abas){
 function ir(t){aba=t;for(const [s,k] of [['pecas','pecas'],['cad','cad'],['vend','vend'],['acerto','acerto']])$('t-'+s).hidden=k!==t;for(const b of $('nav').children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');filtrar(filtro);scrollTo(0,0)}
 function filtrar(f){filtro=f;for(const b of $('nums').children)b.setAttribute('aria-pressed',String(!!f&&b.dataset.f===f));desenharLista()}
 function modoSet(m){modo=m;for(const b of $('modos').children)b.setAttribute('aria-pressed',String(b.dataset.m===m));for(const x of ['foto','excel','cod'])$('m-'+x).hidden=x!==m}
-function avisoCod(){const p=porCod.get(chave($('c-cod').value));$('c-ja').hidden=!p;if(p)$('c-ja').textContent=`Esse código já existe: ${p.nome||p.tipo||'peça sem nome'}, ${situ(p)[1].toLowerCase()}. Ao salvar, a quantidade será somada.`}
+function avisoCod(){const n=mesmos($('c-cod').value).length;$('c-ja').hidden=!n;if(n)$('c-ja').textContent=`Já ${n>1?'existem '+n+' peças':'existe uma peça'} com esse código. Esta entra separada. Se for uma igual, abra a peça e aumente a quantidade.`}
 async function copiar(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch{abrir(`<h2>Copie o texto</h2><textarea readonly>${esc(t)}</textarea><button data-a="fechar">Fechar</button>`)}}
 
 $('c-tipo').innerHTML=opTipos('');
@@ -473,7 +489,7 @@ $('qrf').onchange=e=>{const f=e.target.files[0];e.target.value='';acharFoto(f)};
 $('xls').onchange=async e=>{const f=e.target.files[0];e.target.value='';await lerPlanilha(f)};
 $('mapa').onchange=e=>{if(e.target.id==='x-aba'){plan.aba=e.target.value;lerAba();desenharMapa()}else if(e.target.dataset.col)plan.map[e.target.dataset.col]=e.target.value===''?null:+e.target.value;montar()};
 $('modelo').onclick=()=>baixar('modelo-semijoias.xlsx',[['Peças',[['Código','Nome','Tipo','Banho','Preço','Quantidade'],['EXEMPLO1','Brinco gota','Brinco','Ouro',89.9,1]]]]);
-$('exportar').onclick=()=>baixar('minhas-semijoias.xlsx',[['Peças',[['Código','Nome','Tipo','Banho','Preço','Recebidas','Disponíveis','Reservadas','Vendidas','Devolvidas'],...pecas.map(p=>[p.codigo,p.nome,p.tipo,p.banho,p.preco??'',p.qtd,p.disp,p.res,p.vend,p.dev])]],['Vendas',[['Data','Situação','Código','Nome','Cliente','Quantidade','Valor','Pago'],...movs.map(m=>[dia(m.data),{venda:'Venda',reserva:'Reserva',devolucao:'Devolução'}[m.tipo],m.codigo,m.nome,m.cliente||'',m.qtd,m.valor??'',m.tipo==='venda'?(m.pago?'Sim':'Não'):''])]]]);
+$('exportar').onclick=()=>baixar('minhas-semijoias.xlsx',[['Peças',[['Peça','Código','Nome','Tipo','Banho','Preço','Recebidas','Disponíveis','Reservadas','Vendidas','Devolvidas'],...pecas.map(p=>[p.num||'',p.codigo,p.nome,p.tipo,p.banho,p.preco??'',p.qtd,p.disp,p.res,p.vend,p.dev])]],['Vendas',[['Data','Situação','Peça','Código','Nome','Cliente','Quantidade','Valor','Pago'],...movs.map(m=>[dia(m.data),{venda:'Venda',reserva:'Reserva',devolucao:'Devolução'}[m.tipo],m.num||'',m.codigo,m.nome,m.cliente||'',m.qtd,m.valor??'',m.tipo==='venda'?(m.pago?'Sim':'Não'):''])]]]);
 $('itens').oninput=e=>{const el=e.target.closest('.it'),c=e.target.dataset.c;if(!el||!c)return;const r=rows.find(x=>x.k==el.dataset.k),v=e.target.value;r[c]=c==='preco'?num(v):c==='qtd'?inteiro(v):v;if(c==='codigo'||c==='preco')r.duvida=false;bandeiras()};
 $('itens').onclick=e=>{if(e.target.dataset.a!=='tirar'||ocupado)return;const k=e.target.closest('.it').dataset.k;rows=rows.filter(r=>r.k!=k);mostrarRev()};
 $('salvar').onclick=salvarLista;
@@ -486,7 +502,7 @@ $('c-foto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 $('fcod').onsubmit=async e=>{
   e.preventDefault();if(!pronto())return toast('Espere o cadastro abrir e tente de novo.');
   const b=e.submitter||$('fcod').querySelector('.p');if(!chave($('c-cod').value))return;b.disabled=true;
-  try{await gravar({codigo:$('c-cod').value.trim(),nome:$('c-nome').value.trim(),tipo:$('c-tipo').value,banho:$('c-banho').value.trim(),preco:num($('c-preco').value),qtd:inteiro($('c-qtd').value)||1,blob:fotoCod},'somar');
+  try{await gravar({codigo:$('c-cod').value.trim(),nome:$('c-nome').value.trim(),tipo:$('c-tipo').value,banho:$('c-banho').value.trim(),preco:num($('c-preco').value),qtd:inteiro($('c-qtd').value)||1,blob:fotoCod});
     $('fcod').reset();fotoCod=null;$('c-ft').textContent='Colocar foto (opcional)';avisoCod();toast('Peça salva.');$('c-cod').focus()}catch(x){falhou(x)}
   b.disabled=false;
 };
@@ -499,14 +515,14 @@ $('folha').addEventListener('submit',async e=>{
   e.preventDefault();if(!pronto())return toast('Espere o cadastro abrir.');const f=e.target,b=f.querySelector('.p'),p=porId.get(f.dataset.id);if(!p||b.disabled)return;b.disabled=true;
   try{
     if(f.id==='fed'){
-      const c=$('e-cod').value.trim(),o=porCod.get(chave(c));if(!c||(o&&o.id!==p.id)){toast(c?'Já existe outra peça com esse código.':'Digite o código.');b.disabled=false;return}
+      const c=$('e-cod').value.trim();if(!c){toast('Digite o código.');b.disabled=false;return}
       const n={codigo:c,nome:$('e-nome').value.trim(),tipo:$('e-tipo').value,banho:$('e-banho').value.trim(),preco:num($('e-preco').value),qtd:Math.max(0,Math.round(num($('e-qtd').value)||0)),atualizado:Date.now()};
       if(fotoEd){if(!assets)toast('As fotos não estão disponíveis agora.');else n.foto=(await assets.upload(fotoEd)).id}
       await db.doc('pecas/'+p.id).update(n);fotoEd=null;fechar();toast('Peça atualizada.');
     }else{
       const t=f.dataset.tipo,q=inteiro($('v-qtd').value)||1;if(q>p.disp){toast(`Só há ${p.disp} disponível.`);b.disabled=false;return}
       const v=t==='venda'?num($('v-val').value):null;if(t==='venda'&&v==null){toast('Digite o valor da venda.');b.disabled=false;return}
-      await db.doc('movimentos/'+crypto.randomUUID()).set({pecaId:p.id,codigo:p.codigo,nome:p.nome||p.tipo||'',tipo:t,qtd:q,valor:v,cliente:$('v-cli')?.value.trim()||'',pago:t==='venda'&&$('v-pg').value==='1',data:$('v-data').value||hoje(),criado:Date.now()});
+      await db.doc('movimentos/'+crypto.randomUUID()).set({pecaId:p.id,num:p.num||null,codigo:p.codigo,nome:p.nome||p.tipo||'',tipo:t,qtd:q,valor:v,cliente:$('v-cli')?.value.trim()||'',pago:t==='venda'&&$('v-pg').value==='1',data:$('v-data').value||hoje(),criado:Date.now()});
       fechar();toast({venda:'Venda registrada.',reserva:'Peça reservada.',devolucao:'Devolução registrada.'}[t]);
     }
   }catch(x){falhou(x);b.disabled=false}
@@ -519,7 +535,7 @@ document.addEventListener('click',async e=>{
   else if(a==='limparf'){$('q').value='';$('ft').value='';filtrar('')}
   else if(['venda','reserva','devolucao'].includes(a))movForm(a,id);
   else if(a==='editar')editarPeca(id);
-  else if(a==='legenda'){const p=porId.get(id);if(p)copiar([`✨ ${p.nome||p.tipo||'Semijoia'}`,'',...(p.banho?[`💛 Banho: ${p.banho}`]:[]),...(p.preco!=null?[`💰 ${din(p.preco)}`]:[]),`🔖 Código: ${p.codigo}`,'','Gostou? Me chama no WhatsApp pelo link da bio e manda o código. 😉','','#semijoias'].join('\n'),'Legenda copiada. É só colar no Instagram.')}
+  else if(a==='legenda'){const p=porId.get(id);if(p)copiar([`✨ ${p.nome||p.tipo||'Semijoia'}`,'',...(p.banho?[`💛 Banho: ${p.banho}`]:[]),...(p.preco!=null?[`💰 ${din(p.preco)}`]:[]),`🔖 ${ref(p)}`,'',`Gostou? Me chama no WhatsApp pelo link da bio e manda ${p.num?'"Quero a peça '+p.num+'"':'o código'}. 😉`,'','#semijoias'].join('\n'),'Legenda copiada. É só colar no Instagram.')}
   else if(['excluir','desfazer','virou','pagou'].includes(a)){
     if(!pronto())return toast('Espere o cadastro abrir.');
     if((a==='excluir'||a==='desfazer')&&!b.dataset.c)return armar(b,'Toque de novo para confirmar');
@@ -558,7 +574,7 @@ $('cpv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
   if(!db){$('aviso').textContent='Este navegador não deixa guardar dados. Abra o link no Safari ou no Chrome, fora da janela anônima.';return}
   const tm=setTimeout(()=>$('aviso').textContent='O cadastro está demorando para responder. Confira a internet.',10000);
   const morto=e=>{console.error(e);clearTimeout(tm);okP=okM=false;$('aviso').textContent='A ligação com o cadastro caiu. Feche e abra a página de novo.'};
-  const vivo=()=>{if(okP&&okM){clearTimeout(tm);$('aviso').textContent=pecas.length?`${pecas.length} ${pecas.length===1?'código cadastrado':'códigos cadastrados'}${Date.now()-copia.ultima()>7*864e5?'. Faça uma cópia de segurança em Acerto.':''}`:'Seu estoque de semijoias, na palma da mão.'}desenhar()};
+  const vivo=()=>{if(okP&&okM){clearTimeout(tm);$('aviso').textContent=pecas.length?`${pecas.length} ${pecas.length===1?'peça cadastrada':'peças cadastradas'}${Date.now()-copia.ultima()>7*864e5?'. Faça uma cópia de segurança em Acerto.':''}`:'Seu estoque de semijoias, na palma da mão.'}desenhar();numerar()};
   const ler=s=>s.docs.map(d=>({...d.data(),id:d.id}));
   db.collection('pecas').onSnapshot(s=>{pecas=ler(s);if(!s.metadata.fromCache)okP=true;vivo()},morto);
   db.collection('movimentos').onSnapshot(s=>{movs=ler(s);if(!s.metadata.fromCache)okM=true;vivo()},morto);

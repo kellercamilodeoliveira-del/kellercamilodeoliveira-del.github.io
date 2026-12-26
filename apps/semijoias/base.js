@@ -33,25 +33,53 @@ async function tela(f,max,corte){
   const e=Math.min(max/Math.max(w,h),corte?4:2),c=document.createElement('canvas');c.width=Math.round(w*e);c.height=Math.round(h*e);
   const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,x,y,w,h,0,0,c.width,c.height);if(u)URL.revokeObjectURL(u);im.close?.();return c;
 }
-const COD=/(?:^|[^A-Z0-9])([A-Z]{2,4})\s?[-–—_]\s?([0-9OQIl]{2,7})(?![0-9A-Z])/g;
-const cods=t=>[...t.toUpperCase().matchAll(COD)].map(m=>m[1]+'-'+m[2].replace(/[OQ]/g,'0').replace(/[IL]/g,'1'));
+const COD=/(?:^|[^A-Z0-9])([A-Z]{2,4})\s?[-–—_]\s?(T[RP]|[A-HJ-NP-Z]{2})?\s?([0-9OQIL]{2,7})(?![0-9A-Z])/g;
+const cods=t=>[...t.toUpperCase().matchAll(COD)].map(m=>m[1].replace(/^[8B]R+$/,'BR')+'-'+(m[2]||'').replace('TP','TR')+m[3].replace(/[OQ]/g,'0').replace(/[IL]/g,'1'));
 const valor=t=>{const m=t.match(/R\s?[$S5]\s*(\d{1,3}(?:[ .]?\d{3})*|\d+)\s?[,.]\s?(\d{2})(?!\d)/i);return m?Number(m[1].replace(/[ .]/g,'')+'.'+m[2]):null};
 const TIPO={BR:'Brinco',AN:'Anel',CO:'Colar',CL:'Colar',PU:'Pulseira',PL:'Pulseira',CJ:'Conjunto',TO:'Tornozeleira',PI:'Piercing',PG:'Pingente'};
-const item=(codigo,preco,duvida)=>{const t=TIPO[codigo.split('-')[0]]||'';return {codigo,nome:t,tipo:t,preco,qtd:null,duvida}};
+const item=(codigo,preco,duvida)=>{const t=TIPO[codigo.split('-')[0]]||'';return {codigo,nome:t==='Brinco'&&/-TR/.test(codigo)?'Trio de brincos':t,tipo:t,preco,qtd:null,duvida}};
+/* inclinação do adesivo pela borda de cima */
+function inclina(fila,z,W,x0,x1){
+  const n=x1-x0+1,topo=new Int32Array(n).fill(1e9);for(let i=0;i<z;i++){const x=fila[i]%W-x0,y=(fila[i]-fila[i]%W)/W;if(y<topo[x])topo[x]=y}
+  const inc=[];const a=Math.round(n*.15),e=Math.round(n*.85),d=Math.max(4,Math.round(n*.3));for(let x=a;x+d<e;x++)if(topo[x]<1e9&&topo[x+d]<1e9)inc.push((topo[x+d]-topo[x])/d);
+  if(!inc.length)return 0;inc.sort((p,q)=>p-q);const g=Math.atan(inc[inc.length>>1])*180/Math.PI;return Math.abs(g)<25?g:0;
+}
+/* acha o adesivo: mancha clara, sem cor, cercada pelo azul-escuro do cartão (a toalha de fundo atrapalha a leitura) */
+async function acharAdesivo(f){
+  const c=await tela(f,800),W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data,claro=new Uint8Array(W*H),azul=new Uint8Array(W*H);
+  for(let i=0,p=0;p<W*H;i+=4,p++){const r=d[i],g=d[i+1],b=d[i+2],M=Math.max(r,g,b),m=Math.min(r,g,b);if(m>125&&(M-m<M*.12||(b>=r&&M-m<M*.32)))claro[p]=1;else if(M<165&&b>=r*1.1&&b>=g-4)azul[p]=1}
+  const fila=new Int32Array(W*H),cand=[];
+  for(let s=0;s<W*H;s++){if(claro[s]!==1)continue;let a=0,z=0,x0=W,x1=0,y0=H,y1=0;fila[z++]=s;claro[s]=2;
+    while(a<z){const p=fila[a++],x=p%W,y=(p-x)/W;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      if(x&&claro[p-1]===1){claro[p-1]=2;fila[z++]=p-1}if(x<W-1&&claro[p+1]===1){claro[p+1]=2;fila[z++]=p+1}if(y&&claro[p-W]===1){claro[p-W]=2;fila[z++]=p-W}if(y<H-1&&claro[p+W]===1){claro[p+W]=2;fila[z++]=p+W}}
+    const w=x1-x0+1,h=y1-y0+1,ar=w*h;if(ar<W*H*.003||ar>W*H*.4||z<ar*.4||w/h>4||h/w>4)continue;
+    let n=0,t=0;const g=Math.max(5,Math.round(Math.min(w,h)*.12)),conta=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return;t++;n+=azul[y*W+x]};
+    for(let x=x0;x<=x1;x+=2){conta(x,y0-g);conta(x,y1+g)}for(let y=y0;y<=y1;y+=2){conta(x0-g,y);conta(x1+g,y)}
+    if(t&&n/t>.3)cand.push({p:ar*(n/t),r:[Math.max(0,x0-3)/W,Math.max(0,y0-3)/H,Math.min(W,w+6)/W,Math.min(H,h+6)/H],deitado:h>w*1.15,ang:inclina(fila,z,W,x0,x1)});
+  }
+  return cand.sort((a,b)=>b.p-a.p).slice(0,3);
+}
+const girar=(c,g)=>{const o=document.createElement('canvas'),s=Math.abs(Math.sin(g*Math.PI/180)),k=Math.abs(Math.cos(g*Math.PI/180));o.width=Math.ceil(c.width*k+c.height*s);o.height=Math.ceil(c.width*s+c.height*k);const x=o.getContext('2d');x.fillStyle='#e8ebf5';x.fillRect(0,0,o.width,o.height);x.translate(o.width/2,o.height/2);x.rotate(g*Math.PI/180);x.drawImage(c,-c.width/2,-c.height/2);return o};
 async function lerEtiqueta(f){
   const w=await ligar(),passa=async(c,psm)=>{await w.setParameters({tessedit_pageseg_mode:psm});return (await w.recognize(c)).data};
-  for(const [max,psm] of [[2200,'11'],[1500,'3'],[3000,'11']]){
-    const c=await tela(f,max),d=await passa(c,psm),todos=[...new Set(cods(d.text))];
-    if(!todos.length)continue;
-    if(todos.length>1){const it=[];for(const l of d.lines||[])for(const k of cods(l.text))if(!it.some(i=>i.codigo===k))it.push(item(k,valor(l.text),true));if(it.length>1)return {lista:true,itens:it}}
-    /* segunda leitura, só do adesivo, para conferir */
-    const cod=todos[0],lin=(d.lines||[]).find(l=>cods(l.text).includes(cod)),pal=lin&&((lin.words||[]).find(p=>cods(p.text).includes(cod))||lin);let t2='';
-    if(pal){const b=pal.bbox,h=b.y1-b.y0,L=b.x1-b.x0,x0=Math.max(0,b.x0-L*.3),y0=Math.max(0,b.y0-h*1.2),x1=Math.min(c.width,b.x1+L*1.7),y1=Math.min(c.height,b.y1+h*3.2);
-      t2=(await passa(await tela(f,1100,[x0/c.width,y0/c.height,(x1-x0)/c.width,(y1-y0)/c.height]),'6')).text}
-    const c2=cods(t2)[0],p1=valor(d.text),p2=valor(t2);
-    return {lista:false,itens:[item(c2||cod,p2??p1,!c2||c2!==cod||(p1!=null&&p2!=null&&p1!==p2)||(p1??p2)==null)]};
+  for(const a of await acharAdesivo(f)){
+    const lidos=[],precos=[];
+    for(const [tam,psm,g] of a.deitado?[[1000,'6',90],[1000,'6',270],[700,'6',90],[700,'6',270]]:[[1000,'6',-a.ang],[1000,'6',0],[700,'6',-a.ang],[1300,'4',-a.ang],[1000,'6',3-a.ang],[1000,'6',-3-a.ang],[520,'6',-a.ang]]){
+      let c=await tela(f,tam,a.r);if(g)c=girar(c,g);const t=(await passa(c,psm)).text,k=cods(t)[0],v=valor(t);
+      if(k)lidos.push(k);if(v!=null)precos.push(v);
+      if(k&&v!=null&&Math.abs(Number(k.match(/\d+$/)[0])*.054-v)<.011||lidos.length>1&&precos.length>1&&lidos.at(-1)===lidos.at(-2)&&precos.at(-1)===precos.at(-2))break;
+    }
+    if(!lidos.length)continue;
+    const mais=l=>[...l].sort((x,y)=>l.filter(z=>z===y).length-l.filter(z=>z===x).length)[0],votos=(l,v)=>l.filter(z=>z===v).length,p=precos.length?mais(precos):null,bate=k=>p!=null&&Math.abs(Number(k.match(/\d+$/)?.[0])*.054-p)<.011;
+    /* nesta marca, o número do código acompanha o preço (1600 = R$ 86,40): serve para conferir a leitura */
+    let c=lidos.find(bate);const certo=!!c;if(!c){c=mais(lidos);const n=p==null?0:Math.round(p/.054);if(votos(precos,p)>1&&n%100===0&&n>0)c=c.replace(/\d+$/,n)}
+    return {lista:false,itens:[item(c,p,!certo)]};
   }
-  return {itens:[]};
+  /* folha com lista, ou etiqueta de outro tipo */
+  const d=await passa(await tela(f,1800),'6'),it=[];
+  for(const l of d.lines||[])for(const k of cods(l.text))it.push(item(k,valor(l.text),true));
+  if(it.length===1&&it[0].preco==null)it[0].preco=valor(d.text);
+  return {lista:it.length>1,itens:it};
 }
 const sample=()=>{};sample.limits=async()=>({images:{}});
 sample.json=async(_,o)=>{try{return await lerEtiqueta(o.orig||o.images[0])}catch(e){console.error(e);throw {code:'upstream_error'}}};
