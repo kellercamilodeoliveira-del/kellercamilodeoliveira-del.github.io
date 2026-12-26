@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Minhas semijoias</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#3a1e30"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Semijoias"><meta property="og:title" content="Minhas semijoias"><meta property="og:description" content="Cadastre suas peças por foto, Excel ou código e controle vendas e acerto."><meta property="og:image" content="https://kellercamilodeoliveira-del.github.io/apps/semijoias/icone-512.png"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1016);--ink:light-dark(#2a1a24,#f6ece8);--soft:light-dark(#6b5562,#c4aebb);--line:light-dark(#e2d3da,#46303d);--tint:light-dark(#f8eef1,#291a23);--ameixa:#3a1e30;--rosa:light-dark(#a32f55,#f08fab);--btn:#a32f55;--ok:light-dark(#17694f,#7fd6b5);--av:light-dark(#8a5200,#f2bd6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito Sans',Arial,sans-serif;overflow-x:clip;padding-bottom:88px}
+h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;line-height:1.08;margin:0}
+h2{font-size:32px}h3{font-size:18px;margin:0;line-height:1.3}p{margin:0}
+.w{max-width:1100px;margin:0 auto;padding:0 16px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px}
+textarea{min-height:130px;resize:vertical}
+label{display:block;font-size:14px;font-weight:700;color:var(--soft)}label>input,label>select,label>textarea{margin-top:4px;font-weight:400;font-size:16px;color:var(--ink)}
+button{cursor:pointer;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 16px;font-weight:700}
+.p{background:var(--btn);border-color:var(--btn);color:#fff}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+.soft{color:var(--soft)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--ameixa);color:#fff;padding:24px 0 22px}
+header h1{font-size:38px}
+#aviso{margin-top:6px;color:#ecd3de;font-size:15px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.nums button{background:transparent;border:0;border-top:2px solid #8b6178;border-radius:0;color:#fff;text-align:left;padding:10px 0 4px;font-weight:600;font-size:14px}
+.nums button[aria-pressed=true]{border-top:5px solid #f0a5bb;padding-top:7px}
+.nums b{display:block;font:700 46px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums}
+</style>
+<header><div class="w">
+<h1>Minhas semijoias</h1>
+<p id="aviso" role="status">Abrindo seu cadastro…</p>
+<div class="nums" id="nums">
+<button data-f="disp" aria-pressed="false"><b id="nd">–</b>Disponíveis</button>
+<button data-f="res" aria-pressed="false"><b id="nr">–</b>Reservadas</button>
+<button data-f="vend" aria-pressed="false"><b id="nv">–</b>Vendidas</button>
+</div>
+</div></header>
+
+<style>
+main.w{padding-top:22px}
+.busca{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:10px;margin-bottom:16px}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:20px 14px}
+.peca{border:0;padding:0;text-align:left;background:none;font-weight:400;display:block;border-radius:10px}
+.foto{display:grid;place-items:center;aspect-ratio:1;width:100%;border-radius:10px;background:var(--tint);overflow:hidden;color:var(--rosa)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}.foto svg{width:44%}
+.peca .foto{display:grid}
+.peca strong{display:block;margin-top:8px;line-height:1.25;overflow-wrap:anywhere}.peca span:not(.foto){display:block;font-size:14px}
+.st{font-weight:800}.st.disp{color:var(--ok)}.st.res{color:var(--av)}.st.vend,.st.dev{color:var(--soft)}
+.qrb{margin-bottom:18px}
+.vazio{padding:36px 0;display:grid;gap:14px;justify-items:start;max-width:520px}
+.mais{margin:22px auto;display:block}
+</style>
+<style>#inst{background:var(--tint);padding:18px 0}#inst .w{display:grid;gap:10px}#inst ol{margin:0;padding-left:22px}</style>
+<div id="inst" hidden><div class="w"><h3>Antes de cadastrar, coloque o app na tela do celular</h3><p id="insttx"></p><div class="row"><button class="p" id="instb" hidden>Instalar agora</button><button id="instn">Agora não</button></div></div></div>
+<main class="w">
+<section id="t-pecas">
+<div class="busca"><input id="q" type="search" placeholder="Buscar código ou nome" aria-label="Buscar código ou nome"><select id="ft" aria-label="Tipo de peça"><option value="">Todos os tipos</option></select></div>
+<label class="arq sec qrb">Achar peça pela foto da etiqueta<input id="qrf" type="file" accept="image/*" capture="environment"></label>
+<div id="lista"></div>
+<button class="mais" id="maisp" hidden>Mostrar mais peças</button>
+<div class="vazio" id="vazio" hidden></div>
+</section>
+
+<style>
+.modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 20px}
+.modos button{display:grid;justify-items:center;gap:4px;padding:14px 4px;background:var(--tint);border-color:transparent}
+.modos button[aria-pressed=true]{background:var(--ameixa);color:#fff}.modos svg{width:30px;height:30px}
+.painel{display:grid;gap:14px;max-width:640px}
+.arq{position:relative;display:grid;place-items:center;min-height:54px;border-radius:10px;background:var(--btn);color:#fff;font-size:16px;text-align:center;padding:12px}
+.arq.sec{background:var(--tint);color:var(--ink)}
+.arq input{position:absolute;inset:0;opacity:0;margin:0;height:100%;cursor:pointer}.arq:focus-within{outline:3px solid var(--rosa);outline-offset:2px}
+.nota{background:var(--tint);border-radius:10px;padding:12px 14px;font-size:15px}
+#rev{margin-top:28px;border-top:2px solid var(--ink);padding-top:18px}
+.it{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.it .foto{width:72px}.it .cp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.it label{grid-column:span 3}.it .c2{grid-column:span 2}.it .c6{grid-column:span 6}
+.flag{grid-column:span 6;font-size:14px;font-weight:700;color:var(--av)}.flag:empty{display:none}
+.fim{position:sticky;bottom:72px;background:var(--bg);padding:12px 0;display:grid;gap:8px}
+progress{width:100%;height:10px;accent-color:var(--btn)}
+</style>
+<section id="t-cad" hidden>
+<h2>Cadastrar peças</h2>
+<div class="modos" id="modos">
+<button data-m="foto" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Foto</button>
+<button data-m="excel" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4zM4 9.500h16M4 15h16M10 4v16"/></svg>Excel</button>
+<button data-m="cod" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.500" cy="8.500" r="1.300"/></svg>Código</button>
+</div>
+
+<div class="painel" id="m-foto">
+<p>Fotografe o verso do cartão, onde está o adesivo. O sistema lê o código e o preço, e você só confere. Na primeira vez, demora um pouco mais.</p>
+<label class="arq">Tirar foto<input id="cam" type="file" accept="image/*" capture="environment"></label>
+<label class="arq sec">Escolher fotos da galeria<input id="gal" type="file" accept="image/*" multiple></label>
+<p class="nota">O código e o preço ficam no adesivo branco, atrás do cartão. Fotografe esse lado bem de perto e sem reflexo.</p>
+<p class="nota">Também serve para a folha com a lista de peças que veio com o mostruário: tire a foto bem de perto e reta.</p>
+</div>
+
+<div class="painel" id="m-excel" hidden>
+<p>Escolha a planilha. Ela pode estar em qualquer ordem: o sistema acha as colunas e você confere.</p>
+<label class="arq">Escolher planilha<input id="xls" type="file" accept=".xlsx,.xls,.csv,.xlsm,.ods"></label>
+<button id="modelo" hidden>Baixar planilha modelo</button>
+<div id="mapa" hidden></div>
+</div>
+
+<div class="painel" id="m-cod" hidden>
+<form id="fcod" class="painel" autocomplete="off">
+<label>Código da etiqueta<input id="c-cod" required></label>
+<p class="nota" id="c-ja" hidden></p>
+<label>Nome da peça<input id="c-nome" placeholder="Ex.: Brinco gota"></label>
+<div class="g2"><label>Tipo<select id="c-tipo"></select></label><label>Banho<input id="c-banho" placeholder="Ouro, ródio…"></label>
+<label>Preço de venda (R$)<input id="c-preco" inputmode="decimal" placeholder="0,00"></label><label>Quantidade<input id="c-qtd" type="number" min="1" value="1" inputmode="numeric"></label></div>
+<label class="arq sec"><span id="c-ft">Colocar foto (opcional)</span><input id="c-foto" type="file" accept="image/*"></label>
+<button class="p">Salvar e cadastrar outra</button>
+</form>
+<label>Ou cole vários códigos, um por linha<textarea id="c-lote" placeholder="BR1020&#10;BR1021&#10;CO330"></textarea></label>
+<button id="lote">Colocar na lista</button>
+</div>
+
+<div id="prog" hidden style="margin-top:18px;max-width:640px"><p id="progt" role="status"></p><progress id="progb" max="1" value="0"></progress></div>
+
+<div id="rev" hidden>
+<h2>Confira antes de salvar</h2>
+<p class="soft" id="revt" style="margin-top:4px"></p>
+<div id="itens"></div>
+<button class="mais" id="maisr" hidden>Mostrar mais itens</button>
+<div class="fim"><label id="lja" hidden>Quando o código já existir<select id="ja"><option value="atualizar">Atualizar os dados da peça</option><option value="somar">Somar à quantidade que já tenho</option></select></label>
+<div class="row"><button class="p" id="salvar" style="flex:1">Salvar</button><button id="limpar">Descartar</button></div></div>
+</div>
+</section>
+
+<style>
+.bloco{margin-top:26px}.bloco h3{padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.mv{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}.mv .row{justify-content:space-between}.mv .row.a{justify-content:flex-start}
+.mv button{min-height:44px;padding:6px 12px;font-size:15px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin:22px 0}
+.tot div{border-top:2px solid var(--ink);padding-top:10px}.tot b{display:block;font:700 42px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums}
+</style>
+<section id="t-vend" hidden><h2>Vendas e reservas</h2><div id="vendas"></div></section>
+
+<section id="t-acerto" hidden>
+<h2>Acerto com a marca</h2>
+<p class="soft" style="margin-top:6px">Preencha uma vez. As contas mudam sozinhas a cada venda.</p>
+<div class="g2" style="margin-top:16px;max-width:640px"><label>Sua comissão (%)<input id="a-com" inputmode="decimal" placeholder="Ex.: 50"></label><label>Vendas a partir de<input id="a-ini" type="date"></label><label>Data do acerto<input id="a-fim" type="date"></label></div>
+<div class="tot" id="tot"></div>
+<div class="row"><button id="exportar" hidden>Baixar tudo em Excel</button></div>
+<div class="bloco"><h3>Cópia de segurança</h3><p style="margin:12px 0">Suas peças ficam guardadas só neste aparelho. Faça uma cópia toda semana e mande para você mesma no WhatsApp ou no e-mail.</p><p class="soft" id="cpq" style="margin-bottom:12px"></p><div class="row"><button class="p" id="cpf">Fazer cópia</button><label class="arq sec" style="min-height:46px;padding:8px 16px">Trazer uma cópia<input id="cpv" type="file" accept=".json,application/json"></label></div></div>
+<div class="bloco"><h3>Peças que ainda estão com você</h3><div id="devolver"></div></div>
+<p class="soft" style="margin-top:32px;font-size:14px">Feito por Keller IA</p>
+</section>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px;margin:auto}
+nav button{border:0;border-radius:0;background:none;min-height:62px;padding:6px 2px;font-size:15px;color:var(--soft)}
+nav button[aria-current=page]{color:var(--rosa);box-shadow:inset 0 4px 0 var(--btn)}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:88vh;overflow:auto;padding:20px}
+dialog::backdrop{background:#1a1016b0}
+#folha>*+*{margin-top:14px}#folha .foto{max-width:260px;margin-inline:auto}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;max-width:480px;background:var(--ameixa);color:#fff;border-radius:10px;padding:12px 16px;z-index:9;text-align:center;font-weight:700}
+</style>
+<nav aria-label="Principal"><div id="nav"><button data-t="pecas" aria-current="page">Peças</button><button data-t="cad">Cadastrar</button><button data-t="vend">Vendas</button><button data-t="acerto">Acerto</button></div></nav>
+<dialog id="dlg" aria-label="Detalhes"><div id="folha"></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="base.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIPOS=['Brinco','Colar','Anel','Pulseira','Conjunto','Tornozeleira','Piercing','Pingente','Outro'];
+const JOIA='<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.500" aria-hidden="true"><path d="M6 6c2 26 46 26 48 0"/><path d="M30 26v6"/><path d="M30 32c-9 11-8 20 0 22 8-2 9-11 0-22z"/></svg>';
+const semAc=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const chave=c=>String(c??'').trim().toUpperCase().replace(/\s+/g,' ');
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dia=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s.split('-').reverse().join('/'):'';
+const din=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function num(v){
+  if(typeof v==='number')return isFinite(v)?v:null;
+  let s=String(v??'').replace(/[^\d.,-]/g,'');
+  if(!/\d/.test(s))return null;
+  if(s.includes(',')&&s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');
+  else if(s.includes(','))s=s.replace(/,/g,'');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const n=parseFloat(s);return isFinite(n)?n:null;
+}
+const lb=v=>[...new Set((Array.isArray(v)?v:[v]).map(x=>String(x??'').replace(/[^0-9A-Za-z]/g,'')).filter(Boolean))].slice(0,200);
+const inteiro=v=>{const n=num(v);return n==null||n<1?null:Math.round(n)};
+const cent=n=>Math.round(n*100)/100;
+const precoTxt=n=>n==null?'':Number(n).toFixed(2).replace('.',',');
+function tipoDe(...t){
+  const s=semAc(t.filter(Boolean).join(' '));
+  for(const [k,r] of [['Conjunto',/conjunto|\bkit\b/],['Brinco',/brinco|argola|ear ?cuff/],['Tornozeleira',/tornozel/],['Pulseira',/pulseira|bracelete/],['Colar',/colar|corrente|gargantilha|choker|escapul/],['Anel',/\banel|\baneis|alianca/],['Piercing',/piercing/],['Pingente',/pingente|berloque/]])if(r.test(s))return k;
+  return '';
+}
+let tt;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4200)};
+
+let db=null,assets=null,sample=null,down=null;
+let pecas=[],movs=[],cfg={},rows=[],filtro='',limP=60,limR=40,aba='pecas',modo='foto',seq=0;
+let okP=false,okM=false,ocupado=false,plan=null,fotoCod=null;
+const pronto=()=>!!db&&okP&&okM;
+
+/* contas */
+let porId=new Map(),porCod=new Map();
+function indexar(){
+  porCod=new Map(pecas.map(p=>[chave(p.codigo),p]));porId=new Map(pecas.map(p=>[p.id,p]));
+  for(const p of pecas){p.vend=0;p.res=0;p.dev=0}
+  for(const m of movs){const p=porId.get(m.pecaId);if(!p)continue;const q=Number(m.qtd)||1;if(m.tipo==='venda')p.vend+=q;else if(m.tipo==='reserva')p.res+=q;else p.dev+=q}
+  for(const p of pecas)p.disp=Math.max(0,(Number(p.qtd)||0)-p.vend-p.res-p.dev);
+}
+const situ=p=>p.disp>0?['disp',p.disp>1?p.disp+' disponíveis':'Disponível']:p.res>0?['res','Reservada']:p.vend>0?['vend','Vendida']:['dev',p.dev>0?'Devolvida':'Sem estoque'];
+const blobOk=id=>/^[\w.-]+$/.test(id||'');
+const foto=p=>`<span class="foto">${p.prev?`<img src="${esc(p.prev)}" alt="">`:fotoUrl(p.foto)?`<img src="${esc(fotoUrl(p.foto))}" alt="" loading="lazy">`:JOIA}</span>`;
+
+function desenhar(){
+  indexar();
+  const s=k=>pecas.reduce((a,p)=>a+p[k],0);
+  if(okP&&okM){$('nd').textContent=s('disp');$('nr').textContent=s('res');$('nv').textContent=movs.filter(m=>m.tipo==='venda').reduce((a,m)=>a+(Number(m.qtd)||1),0)}
+  desenharLista();desenharVendas();desenharAcerto();bandeiras();avisoCod();
+}
+function desenharLista(){
+  const q=semAc($('q').value),t=$('ft').value;
+  const tipos=[...new Set(pecas.map(p=>p.tipo).filter(Boolean))].sort();
+  const op='<option value="">Todos os tipos</option>'+tipos.map(x=>`<option>${esc(x)}</option>`).join('');
+  if($('ft').dataset.o!==op){$('ft').innerHTML=op;$('ft').dataset.o=op;$('ft').value=tipos.includes(t)?t:''}
+  const v=pecas.filter(p=>(!q||semAc([p.codigo,p.nome,p.tipo,p.banho,...lb(p.barras)].join(' ')).includes(q))&&(!t||p.tipo===t)&&(!filtro||p[filtro]>0)).sort((a,b)=>(b.criado||0)-(a.criado||0));
+  $('lista').innerHTML=v.slice(0,limP).map(p=>{const [c,x]=situ(p);return `<button class="peca" data-p="${esc(p.id)}">${foto(p)}<strong>${esc(p.nome||p.tipo||'Peça sem nome')}</strong><span class="soft">${esc(p.codigo)}</span><span>${p.preco!=null?din(p.preco):'Sem preço'}</span><span class="st ${c}">${x}</span></button>`}).join('');
+  $('maisp').hidden=v.length<=limP;
+  $('vazio').hidden=v.length>0||!okP;
+  if(!v.length&&okP)$('vazio').innerHTML=pecas.length?'<h2>Nada encontrado</h2><p>Tente outro código ou limpe os filtros.</p><button data-a="limparf">Ver todas as peças</button>':'<h2>Cadastre a primeira peça</h2><p>Pode ser por foto, por planilha ou digitando o código da etiqueta.</p><button class="p" data-a="ircad">Cadastrar agora</button>';
+}
+
+/* folha da peça */
+const abrir=h=>{$('folha').innerHTML=h;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
+const fechar=()=>$('dlg').close();
+const opTipos=v=>'<option value="">Escolha</option>'+[...new Set([...TIPOS,...(v?[v]:[])])].map(t=>`<option${t===v?' selected':''}>${esc(t)}</option>`).join('');
+function verPeca(id){
+  const p=porId.get(id);if(!p)return;const [c,x]=situ(p),d=p.disp>0?'':' disabled';
+  abrir(`${foto(p)}<div><h2>${esc(p.nome||p.tipo||'Peça sem nome')}</h2><p class="soft">Código ${esc(p.codigo)}${p.banho?' · '+esc(p.banho):''}</p></div>
+  <p><strong>${p.preco!=null?din(p.preco):'Sem preço'}</strong> · <span class="st ${c}">${x}</span></p>
+  <p class="soft">Recebidas ${Number(p.qtd)||0} · vendidas ${p.vend} · reservadas ${p.res} · devolvidas ${p.dev}</p>${lb(p.barras).length?`<p class="soft">Código de barras ${esc(lb(p.barras).join(', '))}</p>`:''}
+  <div class="g2"><button class="p" data-a="venda" data-id="${esc(id)}"${d}>Vender</button><button data-a="reserva" data-id="${esc(id)}"${d}>Reservar</button><button data-a="legenda" data-id="${esc(id)}">Copiar legenda</button><button data-a="editar" data-id="${esc(id)}">Editar ou pôr foto</button><button data-a="devolucao" data-id="${esc(id)}"${d}>Devolver à marca</button><button data-a="fechar">Fechar</button></div>`);
+}
+function editarPeca(id){
+  const p=porId.get(id);if(!p)return;
+  abrir(`<h2>Editar peça</h2><form id="fed" class="painel" data-id="${esc(id)}"><label>Código<input id="e-cod" required value="${esc(p.codigo)}"></label><label>Nome<input id="e-nome" value="${esc(p.nome)}"></label>
+  <div class="g2"><label>Tipo<select id="e-tipo">${opTipos(p.tipo)}</select></label><label>Banho<input id="e-banho" value="${esc(p.banho)}"></label><label>Preço (R$)<input id="e-preco" inputmode="decimal" value="${precoTxt(p.preco)}"></label><label>Quantidade recebida<input id="e-qtd" type="number" min="0" value="${Number(p.qtd)||0}"></label></div>
+  <label class="arq sec"><span id="e-ft">${p.foto?'Trocar a foto':'Colocar foto'}</span><input id="e-foto" type="file" accept="image/*"></label>
+  <button class="p">Salvar</button><div class="g2"><button type="button" data-a="fechar">Cancelar</button><button type="button" data-a="excluir" data-id="${esc(id)}">Excluir peça</button></div></form>`);
+}
+function movForm(tipo,id){
+  const p=porId.get(id);if(!p)return;const T={venda:'Registrar venda',reserva:'Reservar peça',devolucao:'Devolver à marca'}[tipo];
+  abrir(`<h2>${T}</h2><p>${esc(p.nome||p.tipo||'Peça')} · ${esc(p.codigo)}</p><form id="fmov" class="painel" data-id="${esc(id)}" data-tipo="${tipo}">
+  ${tipo==='devolucao'?'':'<label>Cliente<input id="v-cli" placeholder="Nome de quem comprou"></label>'}
+  <div class="g2"><label>Quantidade<input id="v-qtd" type="number" min="1" max="${p.disp}" value="1" required></label><label>Data<input id="v-data" type="date" value="${hoje()}" required></label>
+  ${tipo==='venda'?`<label>Valor total (R$)<input id="v-val" inputmode="decimal" required value="${precoTxt(p.preco)}" data-u="${p.preco??''}"></label><label>Pagamento<select id="v-pg"><option value="1">Já pagou</option><option value="0">Vai pagar depois</option></select></label>`:''}</div>
+  <button class="p">Confirmar</button><button type="button" data-a="fechar">Cancelar</button></form>`);
+}
+
+/* vendas */
+function desenharVendas(){
+  const ord=(a,b)=>String(b.data).localeCompare(String(a.data))||(b.criado||0)-(a.criado||0);
+  const cartao=m=>`<div class="mv"><div class="row"><strong>${esc(m.nome||'Peça')}</strong><strong>${m.tipo==='venda'?din(m.valor):''}</strong></div><p class="soft">${esc(m.codigo)}${Number(m.qtd)>1?' · '+Number(m.qtd)+' unidades':''}${m.cliente?' · '+esc(m.cliente):''} · ${dia(m.data)}</p><div class="row a">${m.tipo==='reserva'?`<button class="p" data-a="virou" data-id="${esc(m.id)}">Virou venda</button>`:''}${m.tipo==='venda'&&!m.pago?`<button class="p" data-a="pagou" data-id="${esc(m.id)}">Recebi</button>`:''}<button data-a="desfazer" data-id="${esc(m.id)}">${m.tipo==='reserva'?'Cancelar reserva':'Desfazer'}</button></div></div>`;
+  const g=(t,l)=>l.length?`<div class="bloco"><h3>${t}</h3>${l.sort(ord).slice(0,200).map(cartao).join('')}</div>`:'';
+  const v=movs.filter(m=>m.tipo==='venda'),ar=v.filter(m=>!m.pago);
+  $('vendas').innerHTML=movs.length?g('Reservadas',movs.filter(m=>m.tipo==='reserva'))+g('A receber: '+din(ar.reduce((a,m)=>a+(Number(m.valor)||0),0)),ar)+g('Vendas pagas',v.filter(m=>m.pago))+g('Devolvidas à marca',movs.filter(m=>m.tipo==='devolucao')):'<div class="vazio"><p>Nenhuma venda ainda. Toque em uma peça e escolha Vender ou Reservar.</p><button data-a="irpecas">Ver peças</button></div>';
+}
+function desenharAcerto(){
+  for(const [i,k] of [['a-com','comissao'],['a-ini','inicio'],['a-fim','acerto']])if(document.activeElement!==$(i)&&!salvandoCfg)$(i).value=k==='comissao'?(cfg[k]==null?'':String(cfg[k]).replace('.',',')):(cfg[k]||'');
+  const v=movs.filter(m=>m.tipo==='venda'&&(!cfg.inicio||m.data>=cfg.inicio));
+  const t=cent(v.reduce((a,m)=>a+(Number(m.valor)||0),0)),c=cfg.comissao,g=c==null?null:cent(t*c/100);
+  $('tot').innerHTML=`<div><b>${din(t)}</b>vendido em ${v.length} ${v.length===1?'venda':'vendas'}</div><div><b>${g==null?'–':din(g)}</b>${g==null?'preencha sua comissão':'fica com você'}</div><div><b>${g==null?'–':din(cent(t-g))}</b>para pagar à marca${cfg.acerto?' em '+dia(cfg.acerto):''}</div>`;
+  const r=pecas.filter(p=>p.disp+p.res>0).sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo),'pt-BR',{numeric:true}));
+  $('devolver').innerHTML=r.length?r.map(p=>`<div class="mv"><div class="row"><span><strong>${esc(p.codigo)}</strong> ${esc(p.nome||p.tipo||'')}</span><span>${p.disp+p.res} un.</span></div></div>`).join(''):'<p style="padding:14px 0" class="soft">Nenhuma peça com você no momento.</p>';
+}
+let salvandoCfg=false,cfgOk=false;
+async function mudarCfg(){
+  if(!db||!cfgOk)return toast('Espere o cadastro abrir.');
+  const c=num($('a-com').value);
+  if(c!=null&&(c<0||c>100))return toast('A comissão vai de 0 a 100.');
+  const n={comissao:c,inicio:$('a-ini').value,acerto:$('a-fim').value};salvandoCfg=true;
+  try{await db.doc('config/geral').set(n);cfg=n;toast('Acerto atualizado.')}catch(e){falhou(e)}
+  salvandoCfg=false;desenharAcerto();
+}
+
+/* conferência */
+const novo=o=>({k:++seq,codigo:'',nome:'',tipo:'',banho:'',preco:null,qtd:null,duvida:false,origem:modo,...o});
+function mostrarRev(){
+  $('rev').hidden=!rows.length;if(!rows.length)return;
+  $('itens').innerHTML=rows.slice(0,limR).map(r=>`<div class="it" data-k="${r.k}">${foto({prev:r.prev})}<div class="cp"><label>Código<input data-c="codigo" id="r${r.k}c" value="${esc(r.codigo)}"></label><label>Nome<input data-c="nome" id="r${r.k}n" value="${esc(r.nome)}"></label><label class="c2">Tipo<select data-c="tipo" id="r${r.k}t">${opTipos(r.tipo)}</select></label><label class="c2">Preço<input data-c="preco" id="r${r.k}p" inputmode="decimal" value="${precoTxt(r.preco)}"></label><label class="c2">Qtd.<input data-c="qtd" id="r${r.k}q" inputmode="numeric" placeholder="1" value="${r.qtd??''}"></label><p class="flag"></p><button class="c6" data-a="tirar">Tirar da lista</button></div></div>`).join('');
+  $('maisr').hidden=rows.length<=limR;bandeiras();
+}
+const outra=(r,p)=>r.origem==='foto'&&r.qtd==null&&lb(p.barras).length>0&&lb(r.barras).some(b=>!lb(p.barras).includes(b));
+function bandeiras(){
+  if(!rows.length)return;
+  const cont={};let falta=0,ja=0;
+  for(const r of rows){const c=chave(r.codigo);if(!c)falta++;else{cont[c]=(cont[c]||0)+1;if(porCod.has(c))ja++}}
+  for(const el of $('itens').children){
+    const r=rows.find(x=>x.k==el.dataset.k);if(!r)continue;const c=chave(r.codigo);
+    el.querySelector('.flag').textContent=!c?'Falta o código. Digite para poder salvar.':cont[c]>1?(r.origem==='foto'?'Código repetido: conta mais uma unidade. Se for a mesma etiqueta, tire uma da lista.':'Código repetido na lista: as quantidades serão somadas.'):r.duvida?'Leitura difícil. Confira o código e o preço.':porCod.has(c)?(outra(r,porCod.get(c))?'Outra unidade de um código já cadastrado: soma 1.':'Código já cadastrado.'):'';
+  }
+  $('lja').hidden=!ja;
+  $('revt').textContent=`${rows.length} ${rows.length===1?'item':'itens'} na lista`+(ja?`, ${ja} já cadastrado${ja>1?'s':''}`:'')+(falta?`, ${falta} sem código`:'')+'.';
+  $('salvar').textContent=`Salvar ${rows.length-falta} ${rows.length-falta===1?'item':'itens'}`;$('salvar').disabled=ocupado||rows.length===falta;
+}
+function progresso(t,a,b){$('prog').hidden=!t;if(t){$('progt').textContent=t;$('progb').max=b||1;$('progb').value=a||0}}
+function trava(v){ocupado=v;for(const i of ['cam','gal','xls','lote','limpar','salvar'])$(i).disabled=v;bandeiras()}
+
+async function gravar(r,como){
+  const c=chave(r.codigo),ja=porCod.get(c);let ft=null;
+  if(r.blob&&assets&&!r.fotoId){const u=await assets.upload(r.blob);r.fotoId=u.id}
+  ft=r.fotoId||null;const agora=Date.now();
+  if(ja){
+    const n={atualizado:agora};
+    for(const k of ['nome','tipo','banho'])if(r[k])n[k]=r[k];
+    if(r.preco!=null)n.preco=r.preco;if(ft&&!ja.foto)n.foto=ft;
+    const tem=lb(ja.barras),nv=lb(r.barras).filter(b=>!tem.includes(b));if(nv.length)n.barras=[...tem,...nv];
+    if(como==='somar')n.qtd=(Number(ja.qtd)||0)+(r.qtd||1);else if(r.qtd!=null)n.qtd=r.qtd;else if(r.origem==='foto'&&tem.length&&nv.length)n.qtd=(Number(ja.qtd)||0)+nv.length;
+    await db.doc('pecas/'+ja.id).update(n);
+  }else{
+    r.id=r.id||crypto.randomUUID();
+    await db.doc('pecas/'+r.id).set({codigo:String(r.codigo).trim(),nome:r.nome||'',tipo:r.tipo||'',banho:r.banho||'',preco:r.preco??null,qtd:r.qtd||1,foto:ft,barras:lb(r.barras),criado:agora,atualizado:agora});
+  }
+}
+function falhou(e){console.error(e);toast(e?.code==='quota_exceeded'?'O espaço do cadastro encheu. Exclua itens antigos.':e?.code==='resource_exhausted'?'Muitos itens de uma vez. Espere um minuto e tente de novo.':'Não consegui salvar. Confira a internet e tente de novo.')}
+async function salvarLista(){
+  if(ocupado)return;if(!pronto())return toast('Espere o cadastro abrir e tente de novo.');
+  const como=$('ja').value,gr=new Map();
+  for(const r of rows){const c=chave(r.codigo);if(!c)continue;const g=gr.get(c);
+    if(!g){gr.set(c,{r:{...r},ks:[r.k]});continue}
+    g.ks.push(r.k);for(const k of ['nome','tipo','banho','blob'])g.r[k]=g.r[k]||r[k];g.r.preco=g.r.preco??r.preco;
+    const an=lb(g.r.barras),nv=lb(r.barras).filter(b=>!an.includes(b));g.r.barras=[...an,...nv];
+    g.r.qtd=(g.r.qtd||1)+(r.qtd||1)}
+  const fila=[...gr.values()],tot=fila.length;let ok=0,err=null;const feitos=new Set();
+  trava(true);progresso('Salvando…',0,tot);
+  await Promise.all([0,1,2].map(async()=>{while(fila.length&&!err){const g=fila.shift();try{await gravar(g.r,como);ok++;g.ks.forEach(k=>feitos.add(k));progresso(`Salvando ${ok} de ${tot}`,ok,tot)}catch(e){err=e}}}));
+  rows=rows.filter(r=>{if(feitos.has(r.k)){if(r.prev)URL.revokeObjectURL(r.prev);return false}return true});
+  progresso();trava(false);mostrarRev();
+  if(err)falhou(err);else{toast(`${ok} ${ok===1?'peça salva':'peças salvas'}.`);if(!rows.length){plan=null;$('mapa').hidden=true;filtro='';ir('pecas')}}
+}
+
+/* achar pela etiqueta */
+async function acharFoto(f){
+  if(!f||ocupado)return;if(!pronto())return toast('Espere o cadastro abrir e tente de novo.');
+  const l=sample&&await sample.limits().catch(()=>null);if(!l?.images)return toast('A leitura não está liberada. Digite o código na busca.');
+  ocupado=true;abrir('<h2>Lendo a etiqueta…</h2><p>Leva alguns segundos.</p>');
+  try{
+    const b=await reduzir(f),j=await sample.json(PEDIDO,{images:[b],orig:f}),i=(Array.isArray(j?.itens)?j.itens:[]).find(x=>chave(x?.codigo)||lb(x?.barras).length);
+    if(!i){abrir('<h2>Não consegui ler o código</h2><p>Chegue mais perto do adesivo branco e evite reflexo.</p><button data-a="fechar">Fechar</button>')}
+    else{const bs=lb(i.barras),c=String(i.codigo??'').trim().slice(0,60),p=porCod.get(chave(c))||(!c&&pecas.find(x=>lb(x.barras).some(y=>bs.includes(y))));
+      if(p)verPeca(p.id);
+      else{abrir(`<h2>Peça ainda não cadastrada</h2><p>Código lido: <strong>${esc(c||bs[0])}</strong></p><button class="p" id="qrcad">Cadastrar esta peça</button><button data-a="fechar">Fechar</button>`);
+        $('qrcad').onclick=()=>{const nm=String(i.nome??'').slice(0,120);fechar();rows.push(novo({codigo:c,barras:bs,nome:nm,tipo:TIPOS.includes(i.tipo)?i.tipo:tipoDe(nm),preco:num(i.preco),duvida:!!i.duvida,blob:b,prev:URL.createObjectURL(b),origem:'foto'}));ir('cad');modoSet('foto');mostrarRev();$('rev').scrollIntoView()}}}
+  }catch(e){fechar();toast(e?.code==='rate_limited'?'A leitura chegou ao limite por agora. Digite o código na busca.':'Não consegui ler agora. Digite o código na busca.')}
+  ocupado=false;bandeiras();
+}
+
+/* fotos */
+async function reduzir(f,max=1400){
+  let im,u;
+  try{im=await createImageBitmap(f,{imageOrientation:'from-image'})}catch{u=URL.createObjectURL(f);im=new Image();im.src=u;await im.decode()}
+  const w=im.width,h=im.height,e=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.round(w*e);c.height=Math.round(h*e);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  if(u)URL.revokeObjectURL(u);im.close?.();
+  return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('imagem')),'image/jpeg',.86));
+}
+const PEDIDO='';
+async function lerFotos(fs){
+  fs=[...fs];if(!fs.length||ocupado)return;modoSet('foto');trava(true);
+  let ia=!!sample,msg='',n=0;
+  if(ia){const l=await sample.limits().catch(()=>null);if(!l?.images)ia=false}
+  for(const f of fs){
+    n++;progresso(`Lendo foto ${n} de ${fs.length}…`,n-1,fs.length);
+    let b;try{b=await reduzir(f)}catch{msg='Não consegui abrir uma das fotos. Tente tirar de novo.';continue}
+    const vazio=()=>rows.push(novo({blob:b,prev:URL.createObjectURL(b),origem:'foto'}));
+    if(!ia){vazio();continue}
+    try{
+      const j=await sample.json(PEDIDO,{images:[b],orig:f}),its=Array.isArray(j?.itens)?j.itens:[];
+      if(!its.length){vazio();msg='Não achei etiqueta em uma das fotos. Digite o código.';continue}
+      for(const i of its){const nm=String(i?.nome??'').slice(0,120),guarda=!j.lista;
+        const ci=String(i?.codigo??'').trim().slice(0,60);
+        rows.push(novo({codigo:ci,barras:lb(i?.barras),nome:nm,tipo:TIPOS.includes(i?.tipo)?i.tipo:tipoDe(nm),banho:String(i?.banho??'').slice(0,40),preco:num(i?.preco),qtd:inteiro(i?.qtd),duvida:!!i?.duvida,origem:j.lista?'folha':'foto',...(guarda?{blob:b,prev:URL.createObjectURL(b)}:{})}))}
+    }catch(e){
+      vazio();
+      if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','images_unavailable'].includes(e?.code)){ia=false;msg='A leitura automática não está liberada. Digite os códigos ao lado das fotos.'}
+      else if(e?.code==='rate_limited'){ia=false;msg='A leitura automática chegou ao limite por agora. Digite os códigos ou tente mais tarde.'}
+      else msg='Não consegui ler uma das fotos. Digite o código dela.';
+    }
+  }
+  progresso();trava(false);mostrarRev();
+  if(!ia&&!msg)msg='Fotos prontas. Digite o código de cada uma.';
+  if(msg)toast(msg);if(rows.length)$('rev').scrollIntoView({block:'start'});
+}
+
+/* planilha */
+let carga;const xlsx=()=>self.XLSX?Promise.resolve():carga??=new Promise((r,j)=>{const s=document.createElement('script');s.src='xlsx.full.min.js';s.onload=()=>r();s.onerror=()=>{carga=null;s.remove();j(new Error('xlsx'))};document.head.append(s)});
+const CAMPOS=[['barras','Código de barras',['codigo de barras','cod barras','barras','ean']],['codigo','Código',['codigo','cod','referencia','ref','sku','codigo do produto','etiqueta']],['nome','Nome',['descricao','nome','produto','peca','descricao do produto','modelo','item']],['tipo','Tipo',['tipo','categoria','grupo','familia','linha']],['banho','Banho',['banho','acabamento','material','cor']],['preco','Preço',['preco de venda','preco','valor de venda','valor unitario','preco unitario','valor','venda','unitario','vlr']],['qtd','Quantidade',['quantidade','qtd','qtde','quant','estoque','unidades','pecas']]];
+function achar(cab){
+  const n=cab.map(c=>semAc(c).replace(/[^a-z0-9]+/g,' ').trim()),out={},us=new Set(),cand=[];
+  for(const [k,,sin] of CAMPOS)n.forEach((h,c)=>{if(!h||h.length>40)return;let p=0;sin.forEach((s,i)=>{const v=h===s?100-i:(' '+h+' ').includes(' '+s+' ')?50-i:0;p=Math.max(p,v)});if(k==='preco'&&/custo|total|comissao/.test(h))p-=45;if(k==='codigo'&&/barra|ean/.test(h))p=0;if(p>0)cand.push([p,k,c])});
+  for(const [,k,c] of cand.sort((a,b)=>b[0]-a[0]))if(out[k]==null&&!us.has(c)){out[k]=c;us.add(c)}
+  return out;
+}
+function lerAba(){
+  const ws=plan.wb.Sheets[plan.aba];
+  plan.raw=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',blankrows:true});
+  plan.txt=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',blankrows:true});
+  let best=0;plan.cab=-1;plan.map={};
+  plan.txt.slice(0,25).forEach((l,i)=>{const m=achar(l),q=Object.keys(m).length;if(q>best&&(q>1||m.codigo!=null)){best=q;plan.cab=i;plan.map=m}});
+  plan.cols=plan.txt.reduce((a,l)=>Math.max(a,l.length),0);
+  if(plan.map.codigo==null&&plan.cab<0&&plan.cols)plan.map={codigo:0};
+}
+function montar(){
+  rows.forEach(r=>r.prev&&URL.revokeObjectURL(r.prev));rows=rows.filter(r=>r.origem!=='excel');const m=plan.map;
+  for(let i=plan.cab+1;i<plan.raw.length;i++){
+    const R=plan.raw[i]||[],T=plan.txt[i]||[],tx=k=>m[k]==null?'':String(T[m[k]]??'').trim(),rw=k=>m[k]==null?'':R[m[k]];
+    let c=tx('codigo');const rc=rw('codigo');if(typeof rc==='number'&&/e\+/i.test(c))c=String(rc);
+    const nome=tx('nome');
+    if(!c&&(!nome||/^(sub)?\s*total/i.test(nome)))continue;if(/^(sub)?\s*total\b/i.test(c))continue;
+    const tp=tx('tipo');rows.push(novo({codigo:c.slice(0,60),nome:nome.slice(0,120),tipo:tipoDe(tp)||tp.slice(0,30)||tipoDe(nome),barras:lb(tx('barras')),banho:tx('banho').slice(0,40),preco:num(rw('preco')),qtd:inteiro(rw('qtd')),origem:'excel'}));
+  }
+  limR=40;mostrarRev();
+}
+function desenharMapa(){
+  const L=i=>XLSX.utils.encode_col(i),ex=c=>{for(let i=plan.cab+1;i<Math.min(plan.txt.length,plan.cab+15);i++){const v=String(plan.txt[i]?.[c]??'').trim();if(v)return v.slice(0,22)}return 'vazia'};
+  const op=v=>'<option value="">Não tem</option>'+Array.from({length:plan.cols},(_,c)=>`<option value="${c}"${v===c?' selected':''}>${esc((plan.cab>=0&&String(plan.txt[plan.cab][c]||'').trim())||'Coluna '+L(c))} (${esc(ex(c))})</option>`).join('');
+  $('mapa').hidden=false;
+  $('mapa').innerHTML=`<h3>Colunas da planilha</h3><p class="soft" style="margin:4px 0 12px">Troque se alguma estiver errada.</p><div class="g2">${plan.wb.SheetNames.length>1?`<label>Aba<select id="x-aba">${plan.wb.SheetNames.map(s=>`<option${s===plan.aba?' selected':''}>${esc(s)}</option>`).join('')}</select></label>`:''}${CAMPOS.map(([k,n])=>`<label>${n}<select data-col="${k}" id="x-${k}">${op(plan.map[k])}</select></label>`).join('')}</div>`;
+}
+async function lerPlanilha(f){
+  if(!f||ocupado)return;trava(true);progresso('Abrindo a planilha…',0,1);
+  try{
+    await xlsx();const buf=await f.arrayBuffer();let wb;
+    if(/\.csv$/i.test(f.name)){let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{s=new TextDecoder('windows-1252').decode(buf)}wb=XLSX.read(s.replace(/^\uFEFF/,''),{type:'string',raw:true})}
+    else wb=XLSX.read(buf,{type:'array'});
+    const tam=s=>XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1}).length;
+    plan={wb,aba:wb.SheetNames.slice().sort((a,b)=>tam(b)-tam(a))[0]};
+    lerAba();desenharMapa();montar();
+    toast(rows.some(r=>r.origem==='excel')?'Planilha lida. Confira os itens abaixo.':'Não achei peças nessa planilha. Confira as colunas.');
+  }catch(e){console.error(e);toast('Não consegui abrir essa planilha. Salve como .xlsx e tente de novo.')}
+  progresso();trava(false);
+}
+async function baixar(nome,abas){
+  try{await xlsx();const wb=XLSX.utils.book_new();for(const [n,l] of abas){const ws=XLSX.utils.aoa_to_sheet(l);ws['!cols']=l[0].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,ws,n)}
+    await down.save({filename:nome,data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});
+  }catch(e){console.error(e);if(!/declin|cancel/i.test(e?.code||''))toast('Não consegui baixar agora. Tente de novo.')}
+}
+
+/* navegação */
+function ir(t){aba=t;for(const [s,k] of [['pecas','pecas'],['cad','cad'],['vend','vend'],['acerto','acerto']])$('t-'+s).hidden=k!==t;for(const b of $('nav').children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');filtrar(filtro);scrollTo(0,0)}
+function filtrar(f){filtro=f;for(const b of $('nums').children)b.setAttribute('aria-pressed',String(!!f&&b.dataset.f===f));desenharLista()}
+function modoSet(m){modo=m;for(const b of $('modos').children)b.setAttribute('aria-pressed',String(b.dataset.m===m));for(const x of ['foto','excel','cod'])$('m-'+x).hidden=x!==m}
+function avisoCod(){const p=porCod.get(chave($('c-cod').value));$('c-ja').hidden=!p;if(p)$('c-ja').textContent=`Esse código já existe: ${p.nome||p.tipo||'peça sem nome'}, ${situ(p)[1].toLowerCase()}. Ao salvar, a quantidade será somada.`}
+async function copiar(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch{abrir(`<h2>Copie o texto</h2><textarea readonly>${esc(t)}</textarea><button data-a="fechar">Fechar</button>`)}}
+
+$('c-tipo').innerHTML=opTipos('');
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)ir(b.dataset.t)};
+$('nums').onclick=e=>{const b=e.target.closest('button');if(b){const f=filtro===b.dataset.f?'':b.dataset.f;limP=60;ir('pecas');filtrar(f)}};
+$('modos').onclick=e=>{const b=e.target.closest('button');if(b)modoSet(b.dataset.m)};
+$('q').oninput=$('ft').onchange=()=>{limP=60;desenharLista()};
+$('maisp').onclick=()=>{limP+=60;desenharLista()};$('maisr').onclick=()=>{limR+=40;mostrarRev()};
+for(const i of ['cam','gal'])$(i).onchange=async e=>{const f=[...e.target.files];e.target.value='';await lerFotos(f)};
+$('qrf').onchange=e=>{const f=e.target.files[0];e.target.value='';acharFoto(f)};
+$('xls').onchange=async e=>{const f=e.target.files[0];e.target.value='';await lerPlanilha(f)};
+$('mapa').onchange=e=>{if(e.target.id==='x-aba'){plan.aba=e.target.value;lerAba();desenharMapa()}else if(e.target.dataset.col)plan.map[e.target.dataset.col]=e.target.value===''?null:+e.target.value;montar()};
+$('modelo').onclick=()=>baixar('modelo-semijoias.xlsx',[['Peças',[['Código','Nome','Tipo','Banho','Preço','Quantidade'],['EXEMPLO1','Brinco gota','Brinco','Ouro',89.9,1]]]]);
+$('exportar').onclick=()=>baixar('minhas-semijoias.xlsx',[['Peças',[['Código','Nome','Tipo','Banho','Preço','Recebidas','Disponíveis','Reservadas','Vendidas','Devolvidas'],...pecas.map(p=>[p.codigo,p.nome,p.tipo,p.banho,p.preco??'',p.qtd,p.disp,p.res,p.vend,p.dev])]],['Vendas',[['Data','Situação','Código','Nome','Cliente','Quantidade','Valor','Pago'],...movs.map(m=>[dia(m.data),{venda:'Venda',reserva:'Reserva',devolucao:'Devolução'}[m.tipo],m.codigo,m.nome,m.cliente||'',m.qtd,m.valor??'',m.tipo==='venda'?(m.pago?'Sim':'Não'):''])]]]);
+$('itens').oninput=e=>{const el=e.target.closest('.it'),c=e.target.dataset.c;if(!el||!c)return;const r=rows.find(x=>x.k==el.dataset.k),v=e.target.value;r[c]=c==='preco'?num(v):c==='qtd'?inteiro(v):v;if(c==='codigo'||c==='preco')r.duvida=false;bandeiras()};
+$('itens').onclick=e=>{if(e.target.dataset.a!=='tirar'||ocupado)return;const k=e.target.closest('.it').dataset.k;rows=rows.filter(r=>r.k!=k);mostrarRev()};
+$('salvar').onclick=salvarLista;
+$('limpar').onclick=e=>{if(e.target.dataset.c){rows.forEach(r=>r.prev&&URL.revokeObjectURL(r.prev));rows=[];plan=null;$('mapa').hidden=true;mostrarRev();soltar(e.target)}else armar(e.target,'Toque de novo')};
+const armar=(b,t)=>{b.dataset.c='1';b.dataset.o=b.textContent;b.textContent=t;setTimeout(()=>soltar(b),3500)},soltar=b=>{if(b.dataset.c){b.textContent=b.dataset.o;delete b.dataset.c}};
+$('lote').onclick=()=>{const l=$('c-lote').value.split(/[\n;]+/).map(s=>s.trim()).filter(Boolean);if(!l.length)return toast('Cole pelo menos um código.');for(const c of l)rows.push(novo({codigo:c.slice(0,60),origem:'lote'}));$('c-lote').value='';mostrarRev();$('rev').scrollIntoView()};
+$('c-cod').oninput=avisoCod;
+$('c-nome').onchange=()=>{if(!$('c-tipo').value)$('c-tipo').value=tipoDe($('c-nome').value)};
+$('c-foto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{fotoCod=await reduzir(f);$('c-ft').textContent='Foto pronta. Toque para trocar'}catch{toast('Não consegui abrir essa foto.')}};
+$('fcod').onsubmit=async e=>{
+  e.preventDefault();if(!pronto())return toast('Espere o cadastro abrir e tente de novo.');
+  const b=e.submitter||$('fcod').querySelector('.p');if(!chave($('c-cod').value))return;b.disabled=true;
+  try{await gravar({codigo:$('c-cod').value.trim(),nome:$('c-nome').value.trim(),tipo:$('c-tipo').value,banho:$('c-banho').value.trim(),preco:num($('c-preco').value),qtd:inteiro($('c-qtd').value)||1,blob:fotoCod},'somar');
+    $('fcod').reset();fotoCod=null;$('c-ft').textContent='Colocar foto (opcional)';avisoCod();toast('Peça salva.');$('c-cod').focus()}catch(x){falhou(x)}
+  b.disabled=false;
+};
+for(const i of ['a-com','a-ini','a-fim'])$(i).onchange=mudarCfg;
+
+$('folha').addEventListener('input',e=>{if(e.target.id==='v-qtd'&&$('v-val')?.dataset.u)$('v-val').value=precoTxt(cent($('v-val').dataset.u*(inteiro(e.target.value)||1)))});
+let fotoEd=null;
+$('folha').addEventListener('change',async e=>{if(e.target.id!=='e-foto'||!e.target.files[0])return;try{fotoEd=await reduzir(e.target.files[0]);$('e-ft').textContent='Foto pronta. Toque em Salvar'}catch{toast('Não consegui abrir essa foto.')}});
+$('folha').addEventListener('submit',async e=>{
+  e.preventDefault();if(!pronto())return toast('Espere o cadastro abrir.');const f=e.target,b=f.querySelector('.p'),p=porId.get(f.dataset.id);if(!p||b.disabled)return;b.disabled=true;
+  try{
+    if(f.id==='fed'){
+      const c=$('e-cod').value.trim(),o=porCod.get(chave(c));if(!c||(o&&o.id!==p.id)){toast(c?'Já existe outra peça com esse código.':'Digite o código.');b.disabled=false;return}
+      const n={codigo:c,nome:$('e-nome').value.trim(),tipo:$('e-tipo').value,banho:$('e-banho').value.trim(),preco:num($('e-preco').value),qtd:Math.max(0,Math.round(num($('e-qtd').value)||0)),atualizado:Date.now()};
+      if(fotoEd){if(!assets)toast('As fotos não estão disponíveis agora.');else n.foto=(await assets.upload(fotoEd)).id}
+      await db.doc('pecas/'+p.id).update(n);fotoEd=null;fechar();toast('Peça atualizada.');
+    }else{
+      const t=f.dataset.tipo,q=inteiro($('v-qtd').value)||1;if(q>p.disp){toast(`Só há ${p.disp} disponível.`);b.disabled=false;return}
+      const v=t==='venda'?num($('v-val').value):null;if(t==='venda'&&v==null){toast('Digite o valor da venda.');b.disabled=false;return}
+      await db.doc('movimentos/'+crypto.randomUUID()).set({pecaId:p.id,codigo:p.codigo,nome:p.nome||p.tipo||'',tipo:t,qtd:q,valor:v,cliente:$('v-cli')?.value.trim()||'',pago:t==='venda'&&$('v-pg').value==='1',data:$('v-data').value||hoje(),criado:Date.now()});
+      fechar();toast({venda:'Venda registrada.',reserva:'Peça reservada.',devolucao:'Devolução registrada.'}[t]);
+    }
+  }catch(x){falhou(x);b.disabled=false}
+});
+$('dlg').onclick=e=>{if(e.target===$('dlg'))fechar()};$('dlg').onclose=()=>fotoEd=null;
+document.addEventListener('click',async e=>{
+  const pc=e.target.closest('[data-p]');if(pc)return verPeca(pc.dataset.p);
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='fechar')fechar();else if(a==='ircad')ir('cad');else if(a==='irpecas')ir('pecas');
+  else if(a==='limparf'){$('q').value='';$('ft').value='';filtrar('')}
+  else if(['venda','reserva','devolucao'].includes(a))movForm(a,id);
+  else if(a==='editar')editarPeca(id);
+  else if(a==='legenda'){const p=porId.get(id);if(p)copiar([`✨ ${p.nome||p.tipo||'Semijoia'}`,'',...(p.banho?[`💛 Banho: ${p.banho}`]:[]),...(p.preco!=null?[`💰 ${din(p.preco)}`]:[]),`🔖 Código: ${p.codigo}`,'','Gostou? Me chama no WhatsApp pelo link da bio e manda o código. 😉','','#semijoias'].join('\n'),'Legenda copiada. É só colar no Instagram.')}
+  else if(['excluir','desfazer','virou','pagou'].includes(a)){
+    if(!pronto())return toast('Espere o cadastro abrir.');
+    if((a==='excluir'||a==='desfazer')&&!b.dataset.c)return armar(b,'Toque de novo para confirmar');
+    b.disabled=true;
+    try{
+      if(a==='excluir'){await db.doc('pecas/'+id).delete();fechar();toast('Peça excluída.')}
+      else{const m=movs.find(x=>x.id===id),r=db.doc('movimentos/'+id);
+        if(a==='desfazer'){await r.delete();toast('Pronto. A peça voltou para a lista.')}
+        else if(a==='pagou'){await r.update({pago:true});toast('Pagamento registrado.')}
+        else{const p=porId.get(m.pecaId);if(p?.preco==null){b.disabled=false;return toast('Coloque o preço da peça antes de virar venda.')}await r.update({tipo:'venda',valor:cent((Number(p?.preco)||0)*(Number(m.qtd)||1)),pago:false,data:hoje()});toast('Virou venda. Está em A receber.')}}
+    }catch(x){falhou(x);b.disabled=false}
+  }
+});
+
+/* estado entre versões da página */
+const hot=self.claude?.hot;
+hot?.snapshot(()=>({aba,modo,rows:rows.map(({blob,prev,fotoId,...r})=>r),f:['c-cod','c-nome','c-tipo','c-banho','c-preco','c-qtd','c-lote','q'].map(i=>[i,$(i).value])}));
+const inicio=d=>{(d?.f||[]).forEach(([i,v])=>{if($(i))$(i).value=v});if(d?.rows?.length){rows=d.rows;seq=Math.max(...rows.map(r=>r.k));mostrarRev()}if(d?.modo)modoSet(d.modo);if(d?.aba)ir(d.aba)};
+hot?.ready?hot.ready(inicio):inicio(hot?.data);
+
+/* instalar e cópia */
+{const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/mac/i.test(navigator.platform)&&navigator.maxTouchPoints>1),cel=ios||/android/i.test(navigator.userAgent);
+let pede;addEventListener('beforeinstallprompt',e=>{e.preventDefault();pede=e;$('instb').hidden=false});
+if(!app&&cel){$('inst').hidden=false;$('insttx').textContent=ios?'No Safari, toque no botão Compartilhar (quadrado com seta), depois em Adicionar à Tela de Início. Use sempre pelo ícone novo: o cadastro fica guardado nele.':'Se o link abriu dentro do WhatsApp, abra no Chrome. Depois toque nos três pontinhos e em Instalar app ou Adicionar à tela inicial.'}
+$('instb').onclick=()=>pede?.prompt();$('instn').onclick=()=>$('inst').hidden=true;addEventListener('appinstalled',()=>$('inst').hidden=true)}
+const quando=()=>{const u=copia.ultima();$('cpq').textContent=u?'Última cópia: '+new Date(u).toLocaleDateString('pt-BR'):'Você ainda não fez nenhuma cópia.'};quando();
+$('cpf').onclick=async()=>{try{await copia.fazer();quando();toast('Cópia pronta. Guarde o arquivo.')}catch(e){if(e?.code!=='declined'){console.error(e);toast('Não consegui fazer a cópia. Tente de novo.')}}};
+$('cpv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=await copia.voltar(f);toast(`${n} ${n===1?'peça trazida':'peças trazidas'} da cópia.`)}catch(x){console.error(x);toast('Esse arquivo não é uma cópia deste app.')}};
+
+/* ligações */
+(async()=>{
+  if(!self.claude?.use){$('aviso').textContent='Não consegui abrir o app. Atualize a página.';return}
+  claude.use('sample').then(s=>sample=s);claude.use('assets').then(a=>assets=a);
+  claude.use('downloads').then(d=>{down=d;$('modelo').hidden=$('exportar').hidden=!d});
+  db=await claude.use('db');
+  if(!db){$('aviso').textContent='Este navegador não deixa guardar dados. Abra o link no Safari ou no Chrome, fora da janela anônima.';return}
+  const tm=setTimeout(()=>$('aviso').textContent='O cadastro está demorando para responder. Confira a internet.',10000);
+  const morto=e=>{console.error(e);clearTimeout(tm);okP=okM=false;$('aviso').textContent='A ligação com o cadastro caiu. Feche e abra a página de novo.'};
+  const vivo=()=>{if(okP&&okM){clearTimeout(tm);$('aviso').textContent=pecas.length?`${pecas.length} ${pecas.length===1?'código cadastrado':'códigos cadastrados'}${Date.now()-copia.ultima()>7*864e5?'. Faça uma cópia de segurança em Acerto.':''}`:'Seu estoque de semijoias, na palma da mão.'}desenhar()};
+  const ler=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+  db.collection('pecas').onSnapshot(s=>{pecas=ler(s);if(!s.metadata.fromCache)okP=true;vivo()},morto);
+  db.collection('movimentos').onSnapshot(s=>{movs=ler(s);if(!s.metadata.fromCache)okM=true;vivo()},morto);
+  db.doc('config/geral').onSnapshot(s=>{if(s.exists)cfg=s.data();if(!s.metadata.fromCache)cfgOk=true;desenharAcerto()},morto);
+})();
+}
+</script>
+</body>
+</html>

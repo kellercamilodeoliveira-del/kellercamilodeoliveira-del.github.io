@@ -228,3 +228,11 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - App: https://kellercamilodeoliveira-del.github.io/apps/assinatura/ (arquivo único `apps/assinatura/index.html`, sem banco de dados e sem login).
 - O contrato e as assinaturas viajam dentro do próprio link (depois do `#`) e ficam no aparelho de quem abriu (localStorage `ass:<código>`). Nunca colocar contrato, nome ou CPF de cliente neste repositório: ele é público.
 - Links do mesmo contrato abertos no mesmo aparelho juntam as assinaturas. Não mudar o formato do link (`codifica`/`decodifica`, `base()`): os links já enviados precisam continuar abrindo.
+
+## Minhas semijoias (Keller IA, estoque e vendas para revendedora)
+- App: https://kellercamilodeoliveira-del.github.io/apps/semijoias/ (sem login e sem banco na nuvem).
+- Cadastra peças por foto da etiqueta, Excel/CSV ou código; mostra disponível/reservada/vendida/devolvida; vendas, a receber, acerto com a marca (comissão) e legenda para o Instagram.
+- Leitura da etiqueta no próprio aparelho (Tesseract, pasta `leitor/`, cerca de 11 MB, guardada no celular depois do primeiro uso). Padrão lido: referência `BR-1234` e preço `R$ 00,00`. O QR Code do cartão é igual em todas as peças e não é usado.
+- Dados ficam só no aparelho (IndexedDB `minhas-semijoias`, lojas `docs` e `fotos`; data da cópia em localStorage `semijoias.copia`). Não mudar esses nomes, senão o cadastro some. Cópia de segurança e restauração em Acerto.
+- `base.js` guarda os dados, lê a etiqueta e faz a cópia; `index.html` é a tela. Subir a VERSAO do `sw.js` a cada publicação.
+- Repositório público: nunca colocar aqui peças, clientes ou vendas de ninguém.
