@@ -1,5 +1,5 @@
 // Minhas semijoias: abre sem internet depois de aberto uma vez. Subir a VERSAO a cada publicação.
-const PREFIXO='semijoias-',VERSAO=PREFIXO+'v3',LEITOR=PREFIXO+'leitor-1';
+const PREFIXO='semijoias-',VERSAO=PREFIXO+'v4',LEITOR=PREFIXO+'leitor-1';
 const ARQUIVOS=['./','./index.html','./base.js','./manifest.json','./xlsx.full.min.js','./icone-180.png','./icone-192.png','./icone-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSAO).then(c=>c.addAll(ARQUIVOS.map(a=>new Request(a,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIXO)&&k!==VERSAO&&k!==LEITOR)await caches.delete(k);await self.clients.claim()})()));
