@@ -238,3 +238,4 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Dados ficam só no aparelho (IndexedDB `minhas-semijoias`, lojas `docs` e `fotos`; data da cópia em localStorage `semijoias.copia`). Não mudar esses nomes, senão o cadastro some. Cópia de segurança e restauração em Acerto.
 - `base.js` guarda os dados, lê a etiqueta e faz a cópia; `index.html` é a tela. Subir a VERSAO do `sw.js` a cada publicação.
 - Repositório público: nunca colocar aqui peças, clientes ou vendas de ninguém.
+- Página de entrega: `apps/semijoias/comece/` (abrir o app, link do WhatsApp e posts prontos). O link `apps/semijoias/#pecas` traz `carga-inicial.json` uma única vez por aparelho (localStorage `semijoias.carga`) e usa `manifest-pecas.json`, para o ícone instalado também receber as peças. Esse arquivo é público: só peças que vão para o Instagram, nunca clientes ou vendas.

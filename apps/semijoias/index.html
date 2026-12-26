@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Minhas semijoias</title>
-<meta name="robots" content="noindex"><meta name="theme-color" content="#3a1e30"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Semijoias"><meta property="og:title" content="Minhas semijoias"><meta property="og:description" content="Cadastre suas peças por foto, Excel ou código e controle vendas e acerto."><meta property="og:image" content="https://kellercamilodeoliveira-del.github.io/apps/semijoias/icone-512.png"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#3a1e30"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Semijoias"><meta property="og:title" content="Minhas semijoias"><meta property="og:description" content="Cadastre suas peças por foto, Excel ou código e controle vendas e acerto."><meta property="og:image" content="https://kellercamilodeoliveira-del.github.io/apps/semijoias/icone-512.png"><link rel="manifest" id="mf" href="manifest.json"><script>if(location.hash==="#pecas")document.getElementById("mf").href="manifest-pecas.json"</script><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap">
 <style>
@@ -575,6 +575,9 @@ $('cpv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
   const tm=setTimeout(()=>$('aviso').textContent='O cadastro está demorando para responder. Confira a internet.',10000);
   const morto=e=>{console.error(e);clearTimeout(tm);okP=okM=false;$('aviso').textContent='A ligação com o cadastro caiu. Feche e abra a página de novo.'};
   const vivo=()=>{if(okP&&okM){clearTimeout(tm);$('aviso').textContent=pecas.length?`${pecas.length} ${pecas.length===1?'peça cadastrada':'peças cadastradas'}${Date.now()-copia.ultima()>7*864e5?'. Faça uma cópia de segurança em Acerto.':''}`:'Seu estoque de semijoias, na palma da mão.'}desenhar();numerar()};
+  /* link com #pecas: traz as peças iniciais uma única vez neste aparelho */
+  if(location.hash==='#pecas'){let ja;try{ja=localStorage.getItem('semijoias.carga')}catch{}
+    if(!ja)fetch('carga-inicial.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>copia.voltar(b)).then(n=>{try{localStorage.setItem('semijoias.carga','1')}catch{}toast(`${n} peças já estão no seu app.`)}).catch(e=>{console.error(e);toast('Não consegui trazer as peças. Confira a internet e abra de novo.')})}
   const ler=s=>s.docs.map(d=>({...d.data(),id:d.id}));
   db.collection('pecas').onSnapshot(s=>{pecas=ler(s);if(!s.metadata.fromCache)okP=true;vivo()},morto);
   db.collection('movimentos').onSnapshot(s=>{movs=ler(s);if(!s.metadata.fromCache)okM=true;vivo()},morto);
