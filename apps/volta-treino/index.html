@@ -92,8 +92,9 @@ if(LK&&(!st||!Array.isArray(st.al))){try{const b=new Uint8Array(await(await fetc
  st={demo:false,cfg:{nome:d.nome},al:d.al.map(([n,t,c],i)=>({id:'l'+i,n,t,c,u:'',m:0,tr:'',s:'',h:'',ex:1}))};localStorage.setItem(K,JSON.stringify(st));navigator.storage?.persist?.()}catch{erroLista=!st}}
 if(!st||!Array.isArray(st.al)||st.demo)st=demo();if(/Faz um tempo que você não treina|gravamos este vídeo para você/.test(st.cfg?.m4||''))delete st.cfg.m4;if(st.cfg?.m5?.includes('Estamos preparando um vídeo'))delete st.cfg.m5;st.cfg={...CFG(),...st.cfg};
 // vídeo já pronto de cada academia; entra uma vez e pode ser trocado em Ajustes
-const VIDEO={'9b19f21f':'https://kellercamilodeoliveira-del.github.io/apps/volta-treino/mt/'};
-if(LK&&VIDEO[LK[1]]&&!st.demo&&!st.cfg.vOk){if(!st.cfg.video)st.cfg.video=VIDEO[LK[1]];st.cfg.vOk=1;try{localStorage.setItem(K,JSON.stringify(st))}catch{}}
+if(LK&&LK[1]==='9b19f21f'){document.title='Volte a treinar';document.querySelector('meta[name=apple-mobile-web-app-title]').content='Volte a treinar';for(const l of document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]'))l.href='/volte/icone-180.png'}
+const VIDEO={'9b19f21f':'https://kellercamilodeoliveira-del.github.io/volte/'};
+if(LK&&VIDEO[LK[1]]&&!st.demo&&st.cfg.vOk!==2){if(!st.cfg.video||st.cfg.video.endsWith('/apps/volta-treino/mt/'))st.cfg.video=VIDEO[LK[1]];st.cfg.vOk=2;try{localStorage.setItem(K,JSON.stringify(st))}catch{}}
 const salva=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch{semMemoria=true}};
 let pulo=new Set(),max=60;
 // 1 = primeira mensagem, 2 = lembrete depois de 5 dias sem resposta, 0 = não chamar agora

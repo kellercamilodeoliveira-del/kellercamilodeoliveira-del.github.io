@@ -245,4 +245,4 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - A pessoa da academia toca em "Chamar no WhatsApp" e envia. Não ligar envio automático por QR Code no número do cliente.
 - Lista já pronta: `listas/<id>.bin`, criptografada (AES-GCM). A chave vai só no link do cliente (depois do #) e NUNCA pode ser escrita neste repositório. Nunca subir lista de alunos aberta.
 - O andamento (quem já foi chamado) fica só no aparelho (localStorage `voltatreino-<id>`). Não mudar essa chave: a pessoa perderia o andamento e mandaria repetido.
-- Vídeo da academia: página `apps/volta-treino/mt/` (vídeo + prévia para o WhatsApp). O mapa `VIDEO` do index.html liga o vídeo à lista.
+- Academia MT: página do vídeo em `volte/` (vídeo, logo e prévia para o WhatsApp) e entrada do app em `volte/app/` (só passa para o app, com a logo na prévia). `apps/volta-treino/mt/` só redireciona. O mapa `VIDEO` do index.html liga o vídeo à lista.
