@@ -239,3 +239,9 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - `base.js` guarda os dados, lê a etiqueta e faz a cópia; `index.html` é a tela. Subir a VERSAO do `sw.js` a cada publicação.
 - Repositório público: nunca colocar aqui peças, clientes ou vendas de ninguém.
 - Página de entrega: `apps/semijoias/comece/` (abrir o app, link do WhatsApp e posts prontos). O link `apps/semijoias/#pecas` traz `carga-inicial.json` uma única vez por aparelho (localStorage `semijoias.carga`) e usa `manifest-pecas.json`, para o ícone instalado também receber as peças. Esse arquivo é público: só peças que vão para o Instagram, nunca clientes ou vendas.
+
+## Volta Treino (produto Keller IA, academias)
+- App: https://kellercamilodeoliveira-del.github.io/apps/volta-treino/ (arquivo único `apps/volta-treino/index.html`). Sem lista, abre um exemplo com nomes inventados.
+- A pessoa da academia toca em "Chamar no WhatsApp" e envia. Não ligar envio automático por QR Code no número do cliente.
+- Lista já pronta: `listas/<id>.bin`, criptografada (AES-GCM). A chave vai só no link do cliente (depois do #) e NUNCA pode ser escrita neste repositório. Nunca subir lista de alunos aberta.
+- O andamento (quem já foi chamado) fica só no aparelho (localStorage `voltatreino-<id>`). Não mudar essa chave: a pessoa perderia o andamento e mandaria repetido.
