@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Horário Certo — Agenda online | Keller IA</title>
+<title>Império Al Capone Barbershop — Agende seu horário</title>
 <meta name="description" content="Agenda online da barbearia: corte de cabelo, barba e sobrancelha: o cliente agenda sozinho e o dono vê tudo no painel.">
-<meta name="theme-color" content="#4b2fd6">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -11,7 +11,7 @@
 @font-face{font-family:Inter;src:url(../../fonts/inter-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(../../fonts/inter-500.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Inter;src:url(../../fonts/inter-600.woff2) format("woff2");font-weight:600 700;font-display:swap}
-:root{--p:#4b2fd6;--p2:#7a5cff;--pl:#efebff;--ac:#ff6b4a;--ink:#16142a;--mut:#6b6880;--line:#e7e5ef;--bg:#f6f5fb;--card:#fff;--ok:#0f9d63;--okbg:#e6f7ef;--red:#d93838;--redbg:#fdecec;--amb:#a86a00;--ambbg:#fff4dc;--r:16px}
+:root{--p:#141414;--p2:#4a4a4a;--pl:#efefef;--ac:#ff6b4a;--ink:#16142a;--mut:#6b6880;--line:#e7e5ef;--bg:#f6f5fb;--card:#fff;--ok:#0f9d63;--okbg:#e6f7ef;--red:#d93838;--redbg:#fdecec;--amb:#a86a00;--ambbg:#fff4dc;--r:16px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#e9e7f3;color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 button,input,select{font:inherit;color:inherit}
@@ -58,6 +58,11 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
 .nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 10px;font-size:11.5px;color:var(--mut)}
 .nav svg{width:22px;height:22px}.nav .on{color:var(--p);font-weight:600}
 .cover{height:170px;position:relative;display:flex;align-items:flex-end;padding:16px;color:#fff}
+.cover.lg{height:250px;justify-content:center;align-items:center;padding:14px 16px 26px}
+.cover .lgo{height:100%;max-width:86%;object-fit:contain}
+.cv img{width:88%;height:88%;object-fit:contain}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ptop .plogo{width:40px;height:40px;border-radius:11px;background:#000;display:grid;place-items:center;overflow:hidden;border:1px solid #ffffff30}.ptop .plogo img{width:90%;height:90%;object-fit:contain}
 .cover .ico{position:absolute;top:14px;background:#ffffffe6;border:0;color:var(--ink)}
 .cover h1{font-size:22px;text-shadow:0 1px 8px #0003}
 .cover .big{position:absolute;right:18px;top:40px;font-size:64px;opacity:.35}
@@ -99,7 +104,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px 14px;text-align:left;margin:16px 0}
 .sum .row{padding:11px 0}
-.note{background:var(--pl);color:#3a2aa0;border-radius:14px;padding:11px 13px;font-size:13px;display:flex;gap:9px;align-items:flex-start;text-align:left}
+.note{background:var(--pl);color:#222;border-radius:14px;padding:11px 13px;font-size:13px;display:flex;gap:9px;align-items:flex-start;text-align:left}
 .sheet-bg{position:fixed;inset:0;background:#130f2a73;z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 .sheet{background:var(--bg);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .25s ease-out}
 .sheet .grab{width:40px;height:5px;border-radius:5px;background:#d4d1e0;margin:4px auto 12px}
@@ -111,7 +116,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
 .opt input{accent-color:var(--p);width:18px;height:18px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:60;box-shadow:0 8px 24px #0003;animation:fade .2s;max-width:90%}
 /* painel */
-.ptop{background:linear-gradient(120deg,#1d1450,var(--p));color:#fff;padding:14px 16px 16px}
+.ptop{background:linear-gradient(120deg,#000,#2b2b2b);color:#fff;padding:14px 16px 16px}
 .ptop select{background:#ffffff1f;border:1px solid #ffffff40;color:#fff;border-radius:12px;padding:9px 10px;width:100%;font-weight:600;margin-top:10px}
 .ptop select option{color:var(--ink)}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
@@ -156,7 +161,7 @@ const NOMES_F=['Ana Paula','Bruna','Camila','Daniela','Eduarda','Fernanda','Gabr
 const NOMES_M=['André','Bruno','Caio','Danilo','Eduardo','Felipe','Gustavo','Henrique','Igor','João Pedro','Lucas','Mateus','Nícolas','Otávio','Rafael','Samuel','Tiago','Vinícius','Wesley','Leandro'];
 const SOBRE=['Silva','Souza','Oliveira','Santos','Lima','Costa','Pereira','Almeida','Ribeiro','Martins','Rocha','Carvalho','Gomes','Barbosa'];
 const BIZ=[
- {id:'navalha',art:'da',nome:'Barbearia Navalha de Ouro',tipo:'Barbearia',nota:4.9,aval:528,dist:'800 m',end:'Av. Brasil, 455 — Centro',cor:['#1f2937','#b7791f'],e:'💈',nomes:NOMES_M,
+ {id:'navalha',art:'da',nome:'Império Al Capone Barbershop',tipo:'Barbearia',nota:0,aval:0,dist:'',end:'',logo:'logo-branco.png',cor:['#000000','#1c1c1c'],e:'💈',nomes:NOMES_M,
   sobre:'Corte de cabelo, barba e sobrancelha. De segunda a quinta com hora marcada, sem fila. Sexta e sábado por ordem de chegada.',
   pros:[{id:'diego',nome:'Diego',f:'Barbeiro',c:'#b7791f'}],
   servs:[
@@ -195,7 +200,7 @@ const getS=(b,id)=>b.servs.find(s=>s.id===id);
 const getP=(b,id)=>b.pros.find(p=>p.id===id);
 function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const KEY='horario-certo-demo-v3';
+const KEY='horario-certo-demo-v4';
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2400)}
 
 /* ================= Agenda de exemplo (gerada para parecer real) ================= */
@@ -251,7 +256,7 @@ DB.ag=DB.ag.filter(a=>getB(a.biz)&&getS(getB(a.biz),a.serv)&&getP(getB(a.biz),a.
 BIZ.forEach(b=>b.servs.forEach(s=>{const v=DB.precos[b.id+'.'+s.id];if(typeof v==='number'&&v>0)s.preco=v}));
 
 /* ================= Pagamento (Pix, débito, crédito) ================= */
-const PAG_DEMO={bella:{chave:'pix@studiobella.demo',nome:'Studio Bella',cidade:'Areiopolis'},navalha:{chave:'pix@navalhadeouro.demo',nome:'Navalha de Ouro',cidade:'Areiopolis'},fada:{chave:'pix@maosdefada.demo',nome:'Maos de Fada',cidade:'Areiopolis'},zen:{chave:'pix@espacozen.demo',nome:'Espaco Zen',cidade:'Areiopolis'}};
+const PAG_DEMO={bella:{chave:'pix@studiobella.demo',nome:'Studio Bella',cidade:'Areiopolis'},navalha:{chave:'pix@imperioalcapone.demo',nome:'Imperio Al Capone',cidade:'Areiopolis'},fada:{chave:'pix@maosdefada.demo',nome:'Maos de Fada',cidade:'Areiopolis'},zen:{chave:'pix@espacozen.demo',nome:'Espaco Zen',cidade:'Areiopolis'}};
 const cfgPag=bid=>Object.assign({},PAG_DEMO[bid],DB.pag[bid]||{});
 const pixDemo=bid=>!(DB.pag[bid]&&DB.pag[bid].chave);
 const semAc=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -310,6 +315,7 @@ const navHTML=at=>`<nav class="nav">
  <button class="${at==='home'?'on':''}" onclick="aba('home')">${I.home}Início</button>
  <button class="${at==='meus'?'on':''}" onclick="aba('meus')">${I.cal}Meus horários</button>
  <button class="${at==='painel'?'on':''}" onclick="aba('painel')">${I.shop}Painel do dono</button></nav>`;
+const thumb=b=>b.logo?`<img src="${b.logo}" alt="">`:b.e;
 const cover=(b,sz)=>`background:linear-gradient(135deg,${b.cor[0]},${b.cor[1]})`;
 
 /* ================= Telas do cliente ================= */
@@ -337,7 +343,7 @@ function listaHTML(lista){
  if(!lista.length)return `<div class="empty"><i>🔎</i>Nada encontrado. Tente outra palavra.</div>`;
  return lista.map(b=>{const menor=Math.min(...b.servs.map(s=>s.preco));
   const s0=b.servs[0];let prox='';for(let k=0;k<7&&!prox;k++){const ds=ymd(addD(parse(hoje()),k));const l=horariosLivres(b,s0,'any',ds);if(l.length)prox=(k===0?'Hoje':k===1?'Amanhã':DS[parse(ds).getDay()])+' '+hm(l[0].t)}
-  return `<button class="biz" onclick="abrirBiz('${b.id}')"><div class="cv" style="${cover(b)}">${b.e}</div><div class="in"><b>${esc(b.nome)}</b>
+  return `<button class="biz" onclick="abrirBiz('${b.id}')"><div class="cv" style="${cover(b)}">${thumb(b)}</div><div class="in"><b>${esc(b.nome)}</b>
   <div class="meta"><span class="star">★ ${b.nota.toFixed(1).replace('.',',')}</span>(${b.aval}) · ${b.dist}</div>
   <div class="meta">${esc(b.tipo)} · a partir de ${brl(menor)}</div>
   ${prox?`<div><span class="tag">Livre ${prox}</span></div>`:''}</div></button>`}).join('');
@@ -361,12 +367,12 @@ function tBiz(home){const b=getB(S.biz);
   corpo=`<div class="list">${[1,2,3,4,5,6,0].map(d=>`<div class="row"><div class="in"><b style="font-weight:500">${DL[d][0].toUpperCase()+DL[d].slice(1)}</b></div><span class="${ABRE[d]?'':'meta'}" style="text-align:right">${ABRE[d]?ABRE[d][0]+':00 – '+ABRE[d][1]+':00'+(diasAg(b.id).includes(d)?' · hora marcada':' · ordem de chegada'):'Fechado'}</span></div>`).join('')}</div><div class="pad meta" style="margin-bottom:16px">${esc(b.sobre)}</div>`;
  }
  const prox=home&&DB.ag.filter(a=>a.mine&&a.biz===b.id&&a.status==='confirmado'&&(a.data>hoje()||(a.data===hoje()&&toM(a.hora)>nowM()))).sort((x,y)=>(x.data+x.hora).localeCompare(y.data+y.hora))[0];
- return `${home?'<div class="demo">Demonstração — os dados são de exemplo</div>':''}<div class="cover" style="${cover(b)}">${home?'':`<button class="ico" style="left:14px" onclick="voltar()" aria-label="Voltar">${I.back}</button>`}<span class="big">${b.e}</span><h1>${esc(b.nome)}</h1></div>
- <div class="info"><div class="meta"><span class="star">★ ${b.nota.toFixed(1).replace('.',',')}</span> ${b.aval} avaliações · ${esc(b.tipo)}</div><div class="meta">📍 ${esc(b.end)} · ${b.dist}</div><div class="meta">📅 Hora marcada: ${diasLista(b.id)} · ${chegadaLista(b.id).toLowerCase()}: ordem de chegada</div><div class="meta">💳 Pix ou cartão, pago antes pelo app</div></div>
- <div class="tabs">${[['serv','Serviços'],['precos','Tabela de valores'],['equipe','Equipe'],['aval','Avaliações'],['info','Horários']].map(t=>`<button class="${S.bizTab===t[0]?'on':''}" onclick="S.bizTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
+ return `${home?'<div class="demo">Demonstração — os dados são de exemplo</div>':''}<div class="cover ${b.logo?'lg':''}" style="${cover(b)}">${home?'':`<button class="ico" style="left:14px" onclick="voltar()" aria-label="Voltar">${I.back}</button>`}${b.logo?`<img class="lgo" src="${b.logo}" alt="${esc(b.nome)}"><h1 class="sr">${esc(b.nome)}</h1>`:`<span class="big">${b.e}</span><h1>${esc(b.nome)}</h1>`}</div>
+ <div class="info"><div class="meta"><b style="color:var(--ink)">${esc(b.nome)}</b></div><div class="meta">${b.nota?`<span class="star">★ ${b.nota.toFixed(1).replace('.',',')}</span> ${b.aval} avaliações · `:''}💈 ${esc(b.tipo)}${b.end?' · 📍 '+esc(b.end):''}</div><div class="meta">📅 Hora marcada: ${diasLista(b.id)} · ${chegadaLista(b.id).toLowerCase()}: ordem de chegada</div><div class="meta">💳 Pix ou cartão, pago antes pelo app</div></div>
+ <div class="tabs">${[['serv','Serviços'],['precos','Tabela de valores'],['equipe','Equipe'],['info','Horários']].concat(b.nota?[['aval','Avaliações']]:[]).map(t=>`<button class="${S.bizTab===t[0]?'on':''}" onclick="S.bizTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
  ${prox&&S.bizTab==='serv'?cardProx(prox):''}
  ${corpo}
- ${home?`<div class="foot">Quer essa agenda no seu negócio?<br><a href="https://wa.me/${KELLER}?text=${encodeURIComponent('Olá! Vi a demonstração da agenda online e quero para o meu negócio.')}" target="_blank" rel="noopener">Fale com a Keller IA</a></div>${navHTML('home')}`:''}`;
+ ${home?`<div class="foot">Agenda online feita pela <a href="https://wa.me/${KELLER}?text=${encodeURIComponent('Olá! Vi a agenda online da barbearia e quero uma para o meu negócio.')}" target="_blank" rel="noopener">Keller IA</a></div>${navHTML('home')}`:''}`;
 }
 function tabelaHTML(b){
  const cats=[...new Set(b.servs.map(s=>s.cat))];
@@ -392,7 +398,7 @@ function tBook(){
  const grupo=(n,f)=>{const l=livres.filter(f);return l.length?`<div class="lbl">${n}</div><div class="slots">${l.map(x=>`<button class="slot ${S.slot&&S.slot.t===x.t?'on':''}" onclick="S.slot={t:${x.t},pro:'${x.pro}'};render()">${hm(x.t)}</button>`).join('')}</div>`:''};
  const p=S.slot?getP(b,S.slot.pro):null;
  return `<header class="top"><button class="ico" onclick="voltar()" aria-label="Voltar">${I.back}</button><h1>${S.remarcar?'Remarcar':'Agendar'}</h1></header>
- <div class="list"><div class="row"><div class="cv" style="${cover(b)};width:46px;height:46px;font-size:20px;border-radius:12px">${b.e}</div><div class="in"><b>${esc(s.nome)}</b><span class="meta">${dur(s.min)} · ${esc(b.nome)}</span></div><div class="price">${brl(s.preco)}</div></div></div>
+ <div class="list"><div class="row"><div class="cv" style="${cover(b)};width:46px;height:46px;font-size:20px;border-radius:12px">${thumb(b)}</div><div class="in"><b>${esc(s.nome)}</b><span class="meta">${dur(s.min)} · ${esc(b.nome)}</span></div><div class="price">${brl(s.preco)}</div></div></div>
  ${um?`<div class="lbl">Com ${esc(ativos(b)[0].nome)}</div>`:'<div class="lbl">Profissional</div>'}
  <div class="pros" ${um?'style="display:none"':''}>${pros.map(x=>{const pode=x.id==='any'||s.pros.includes(x.id);return `<button class="pro ${S.pro===x.id?'on':''} ${pode?'':'off'}" ${pode?`onclick="S.pro='${x.id}';S.slot=null;render()"`:'disabled'}><div class="av" style="background:${x.c}">${x.id==='any'?'★':ini(x.nome)}</div>${esc(x.nome)}</button>`}).join('')}</div>
  <div class="lbl">${S.dia?(()=>{const d=parse(S.dia);return MS[d.getMonth()][0].toUpperCase()+MS[d.getMonth()].slice(1)+' de '+d.getFullYear()})():'Dia'}</div>
@@ -439,7 +445,7 @@ function confirmar(){
 function tPagar(){
  const a=DB.ag.find(x=>x.id===S.pagId);if(!a)return tHome();
  const b=getB(a.biz),s=getS(b,a.serv),p=getP(b,a.pro);const met=S.pagMet||a.pg||'pix';
- const resumo=`<div class="list" style="margin:0 16px 14px"><div class="row"><div class="cv" style="${cover(b)};width:46px;height:46px;font-size:20px;border-radius:12px">${b.e}</div><div class="in"><b>${esc(s.nome)}</b><span class="meta">${fmtD(a.data)} às ${a.hora} · com ${esc(p.nome)}</span></div><div class="price">${brl(s.preco)}</div></div></div>`;
+ const resumo=`<div class="list" style="margin:0 16px 14px"><div class="row"><div class="cv" style="${cover(b)};width:46px;height:46px;font-size:20px;border-radius:12px">${thumb(b)}</div><div class="in"><b>${esc(s.nome)}</b><span class="meta">${fmtD(a.data)} às ${a.hora} · com ${esc(p.nome)}</span></div><div class="price">${brl(s.preco)}</div></div></div>`;
  const tabs=`<div class="tabs">${['pix','credito','debito'].map(m=>`<button class="${met===m?'on':''}" onclick="S.pagMet='${m}';render()">${{pix:'Pix',credito:'Crédito',debito:'Débito'}[m]}</button>`).join('')}</div>`;
  if(a.pago)return `<header class="top"><button class="ico" onclick="aba('meus')" aria-label="Voltar">${I.back}</button><h1>Pagamento</h1></header>${resumo}<div class="empty"><i>✅</i>Esse horário já está pago (${esc(PGN[a.pg]||'')}).</div>`;
  let corpo='';
@@ -475,7 +481,7 @@ function comprovanteTxt(a){
  const b=getB(a.biz),s=getS(b,a.serv),p=getP(b,a.pro);
  return (a.pago?'✅ *Pagamento confirmado*\n':'📅 *Horário reservado*\n')+`*Comprovante de agendamento — ${b.nome}*\n\n👤 ${a.cliente}\n✂️ ${s.nome} com ${p.nome}\n📅 ${dLongo(a.data)} às ${a.hora}\n`+
   (a.pago?`💰 ${brl(s.preco)} pago (${PGN[a.pg]||'Pix'})\n`:`💰 ${brl(s.preco)} — falta pagar\n👉 ${linkPagar(a.id)}\n`)+
-  `🔖 Código: ${codigo(a)}\n📍 ${b.end}\n\nChegue 5 minutos antes. Para remarcar ou cancelar, use o app ou responda esta mensagem.`;
+  `🔖 Código: ${codigo(a)}\n${b.end?'📍 '+b.end+'\n':''}\nChegue 5 minutos antes. Para remarcar ou cancelar, use o app ou responda esta mensagem.`;
 }
 function celularHTML(a){
  return `<div style="background:#efeae2;border-radius:16px;padding:10px;text-align:left;border:1px solid var(--line)">
@@ -555,7 +561,7 @@ function tPainel(){
  else if(S.pTab==='equipe')corpo=equipeHTML(b);
  else corpo=lembretesHTML(b);
  return `<div class="demo">Demonstração — os dados são de exemplo</div>
- <div class="ptop"><div style="display:flex;align-items:center;gap:10px"><div class="logo" style="background:#ffffff26">${I.shop}</div><div style="flex:1"><b style="font-size:17px">Painel do dono</b><div style="font-size:12px;opacity:.8">O que a barbearia vê, em tempo real</div></div>${novos?`<button class="btn wh sm" onclick="verNovos()">🔔 ${novos} novo${novos>1?'s':''}</button>`:''}</div>
+ <div class="ptop"><div style="display:flex;align-items:center;gap:10px">${b.logo?`<div class="plogo"><img src="${b.logo}" alt=""></div>`:`<div class="logo" style="background:#ffffff26">${I.shop}</div>`}<div style="flex:1"><b style="font-size:17px">Painel do dono</b><div style="font-size:12px;opacity:.8">O que a barbearia vê, em tempo real</div></div>${novos?`<button class="btn wh sm" onclick="verNovos()">🔔 ${novos} novo${novos>1?'s':''}</button>`:''}</div>
  ${BIZ.length>1?'':`<div style="margin-top:10px;font-weight:600">${esc(b.nome)}</div>`}<select ${BIZ.length>1?'':'hidden'} onchange="S.pBiz=this.value;render()" aria-label="Estabelecimento">${BIZ.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
  <div class="kpis"><div class="kpi"><small>Atendimentos</small><b>${doDia.length}</b></div><div class="kpi"><small>Faturamento</small><b>${brl(fat).replace(',00','')}</b></div><div class="kpi"><small>Ocupação</small><b>${minTot?Math.round(minUso/minTot*100):0}%</b></div></div></div>
  <div class="tabs" style="padding-top:12px">${[['agenda','Agenda'],['zap','WhatsApp'],['precos','Preços e pagamento'],['equipe','Equipe'],['clientes','Clientes'],['lemb','Lembretes']].map(t=>`<button class="${S.pTab===t[0]?'on':''}" onclick="S.pTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
