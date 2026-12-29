@@ -445,9 +445,9 @@ function tPagar(){
   <div class="pad" style="display:grid;gap:10px;margin-bottom:20px"><button class="btn lt w" onclick="copiar('${esc(cod)}')">Copiar código Pix</button><button class="btn ok w" onclick="pagou('pix')">Já paguei</button>
   <div class="note">${I.bell}<span>Quando o Pix cai, o horário fica marcado como pago no painel da barbearia e o cliente recebe o recibo no WhatsApp.</span></div></div>`;
  }else{
-  const link=cfgPag(b.id).linkCartao;
+  const cp=cfgPag(b.id);const link=(cp.links||{})[s.id]||cp.linkCartao;
   corpo=`<div class="list" style="padding:16px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div style="font-size:30px">💳</div><div><b>${PGN[met]}</b><div class="meta">${met==='credito'?'Em até 3x sem juros de '+brl(s.preco/3):'Desconta na hora da sua conta'}</div></div></div>
-  <div class="meta">Você vai para a página segura da maquininha da barbearia (Mercado Pago, InfinitePay, PagSeguro…). A barbearia não vê os dados do seu cartão.</div></div>
+  <div class="meta">Você vai para a página segura de pagamento da ${esc(cp.maq||'Stone')}. A barbearia não vê os dados do seu cartão.</div></div>
   <div class="pad" style="display:grid;gap:10px;margin-bottom:20px">${link?`<a class="btn w" style="text-decoration:none" href="${esc(link)}" target="_blank" rel="noopener" onclick="setTimeout(()=>pagou('${met}',true),800)">Pagar ${brl(s.preco)} no cartão</a>`:`<button class="btn w" onclick="simularCartao('${met}')">Pagar ${brl(s.preco)} no cartão</button><div class="meta" style="justify-content:center">Demonstração: o pagamento é simulado</div>`}</div>`;
  }
  return `<header class="top"><button class="ico" onclick="if(hist.length)voltar();else{S.okId=S.pagId;S.tela='ok';render()}" aria-label="Voltar">${I.back}</button><h1>Pagamento</h1></header>
@@ -690,7 +690,11 @@ function precosHTML(b){
   <label class="fld">Chave Pix da barbearia<input id="cpix" value="${esc(dm?'':c.chave)}" placeholder="CNPJ, celular, e-mail ou chave aleatória"></label>
   <label class="fld">Nome que aparece no Pix<input id="cnome" value="${esc(c.nome)}" maxlength="25"></label>
   <label class="fld">Cidade<input id="ccid" value="${esc(c.cidade)}" maxlength="15"></label>
-  <label class="fld">Link de pagamento no cartão (opcional)<input id="clink" value="${esc(c.linkCartao||'')}" placeholder="https://link.mercadopago.com.br/..." inputmode="url"></label>
+  <div class="fld" style="margin-bottom:4px">Maquininha / conta do cartão</div>
+  <select id="cmaq" style="border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;width:100%;margin-bottom:12px">${['Stone','Ton','Mercado Pago','InfinitePay','PagSeguro','Outra'].map(m=>`<option ${(c.maq||'Stone')===m?'selected':''}>${m}</option>`).join('')}</select>
+  <div class="note" style="margin-bottom:10px;background:#eef7f1;color:#0b6b45">🟢<span><b>Stone:</b> no app da Stone, toque em <b>Link de Pagamento → Criar link</b>, faça um link para cada serviço com o valor dele e cole aqui embaixo. O dinheiro cai na Conta Stone da barbearia.</span></div>
+  ${b.servs.map(sv=>`<label class="fld">Link do cartão — ${esc(sv.nome)} (${brl(sv.preco)})<input class="clinks" data-s="${sv.id}" value="${esc((c.links||{})[sv.id]||'')}" placeholder="https://link.stone.com.br/..." inputmode="url"></label>`).join('')}
+  <label class="fld">Link geral, se for o mesmo para tudo (opcional)<input id="clink" value="${esc(c.linkCartao||'')}" placeholder="https://..." inputmode="url"></label>
   <label class="opt" style="margin-bottom:12px"><input type="checkbox" ${antes(b.id)?'checked':''} onchange="setAntes('${b.id}',this.checked)"> <span style="flex:1"><b>Cobrar antes do atendimento</b><span class="meta" style="display:block">O cliente paga pelo link antes de ir. Desligado, ele pode escolher pagar na barbearia.</span></span></label>
   <button class="btn w" onclick="salvarPag('${b.id}')">Salvar forma de recebimento</button>
  </div>
@@ -699,8 +703,9 @@ function precosHTML(b){
 function setPreco(bid,sid,v){v=Math.round(parseFloat(String(v).replace(',','.')));if(!(v>0)){toast('Valor inválido');render();return}const s=getS(getB(bid),sid);s.preco=v;DB.precos[bid+'.'+sid]=v;salvar();toast(s.nome+': '+brl(v))}
 function salvarPag(bid){
  const ch=$('#cpix').value.trim(),lk=$('#clink').value.trim();
- if(lk&&!/^https:\/\//i.test(lk)){toast('O link do cartão precisa começar com https://');return}
- const o={nome:$('#cnome').value.trim()||PAG_DEMO[bid].nome,cidade:$('#ccid').value.trim()||PAG_DEMO[bid].cidade,linkCartao:lk};
+ const links={};let ruim=false;document.querySelectorAll('.clinks').forEach(i=>{const v=i.value.trim();if(v){if(!/^https:\/\//i.test(v))ruim=true;links[i.dataset.s]=v}});
+ if(ruim||(lk&&!/^https:\/\//i.test(lk))){toast('Os links precisam começar com https://');return}
+ const o={nome:$('#cnome').value.trim()||PAG_DEMO[bid].nome,cidade:$('#ccid').value.trim()||PAG_DEMO[bid].cidade,linkCartao:lk,links,maq:$('#cmaq').value};
  if(ch)o.chave=ch;if(DB.pag[bid]&&'antes' in DB.pag[bid])o.antes=DB.pag[bid].antes;DB.pag[bid]=o;salvar();toast('Forma de recebimento salva');render();
 }
 
