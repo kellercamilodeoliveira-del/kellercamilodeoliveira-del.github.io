@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agenda online da sua barbearia — Keller IA</title>
+<meta name="description" content="Como fica a agenda online da barbearia: o cliente marca, paga antes e recebe o comprovante no celular. O WhatsApp responde sozinho só sobre agenda.">
+<meta name="theme-color" content="#111318">
+<meta property="og:title" content="Agenda online da sua barbearia — Keller IA">
+<meta property="og:description" content="O cliente marca, paga antes e recebe o comprovante no celular. Você só corta.">
+<meta property="og:image" content="img/01-inicio.jpg">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+@font-face{font-family:Inter;src:url(../../../fonts/inter-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(../../../fonts/inter-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url(../../../fonts/inter-600.woff2) format("woff2");font-weight:600 800;font-display:swap}
+:root{--bg:#111318;--bg2:#181b22;--ink:#f4f1ea;--mut:#a7a49c;--gold:#d4a24c;--gold2:#f0c873;--line:#ffffff1a;--ok:#3ccf8e;--red:#ff7a6b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+section{scroll-snap-align:start;min-height:100vh;min-height:100svh;position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,72px);padding:clamp(28px,6vh,72px) clamp(20px,6vw,96px) clamp(56px,9vh,84px);overflow:hidden}
+section:nth-child(even){background:var(--bg2)}
+.txt{flex:1 1 0;max-width:560px}
+.kick{display:inline-flex;align-items:center;gap:8px;color:var(--gold);font-weight:700;font-size:clamp(12px,1.4vw,14px);letter-spacing:.12em;text-transform:uppercase;margin-bottom:clamp(8px,1.6vh,16px)}
+.kick b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#111;font-size:13px;letter-spacing:0}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.08}
+h1{font-size:clamp(32px,5.6vw,64px)}
+h2{font-size:clamp(25px,3.6vw,44px)}
+h1 em,h2 em{font-style:normal;color:var(--gold2)}
+.lead{color:var(--mut);font-size:clamp(15px,1.7vw,20px);margin:clamp(10px,2vh,20px) 0 0;max-width:30em}
+ul{list-style:none;margin:clamp(12px,2.4vh,26px) 0 0;padding:0;display:grid;gap:clamp(8px,1.4vh,14px)}
+li{display:block;position:relative;padding-left:22px;font-size:clamp(15px,1.6vw,19px)}
+li:before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+li b{color:#fff}
+.phones{flex:0 1 auto;display:flex;gap:clamp(12px,2vw,28px);align-items:center;justify-content:center}
+.phone{height:min(74vh,640px);height:min(74svh,640px);aspect-ratio:390/844;border-radius:clamp(22px,3.4vh,38px);padding:clamp(5px,.8vh,8px);background:#2a2d35;box-shadow:0 0 0 1px #ffffff22,0 30px 60px #00000080;position:relative;flex:none}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:clamp(17px,2.7vh,31px);display:block;background:#fff}
+.phone.sm{height:min(62vh,560px);height:min(62svh,560px)}
+.phone .cap{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--mut);font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px);margin-top:clamp(14px,3vh,30px)}
+.card{background:#ffffff0d;border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2.4vh,24px)}
+.card h3{margin:0 0 10px;font-size:clamp(16px,1.8vw,21px)}
+.card.no h3{color:var(--red)}.card.yes h3{color:var(--ok)}
+.card.no li:before{background:var(--red)}.card.yes li:before{background:var(--ok)}
+.card ul{margin-top:0}
+.steps{display:grid;gap:clamp(10px,2vh,16px);margin-top:clamp(14px,3vh,28px)}
+.step{display:flex;gap:16px;align-items:flex-start;background:#ffffff0d;border:1px solid var(--line);border-radius:18px;padding:clamp(12px,2.2vh,20px)}
+.step i{flex:none;font-style:normal;width:40px;height:40px;border-radius:12px;background:var(--gold);color:#111;display:grid;place-items:center;font-weight:800;font-size:18px}
+.step b{display:block;font-size:clamp(16px,1.7vw,19px)}.step span{color:var(--mut);font-size:clamp(14px,1.4vw,16px)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(16px,3vh,28px)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:14px;background:var(--gold);color:#111;font-weight:700;text-decoration:none;font-size:16px}
+.btn.gh{background:#ffffff14;color:#fff;border:1px solid var(--line)}
+.btn.wa{background:#25d366;color:#05301a}
+.qr{background:#fff;border-radius:22px;padding:16px;width:min(300px,70vw);text-align:center;color:#111;flex:none}
+.qr div svg{width:100%;height:auto;display:block}
+.qr small{display:block;font-weight:600;margin-top:8px}
+.brand{position:absolute;left:clamp(20px,6vw,96px);bottom:clamp(16px,3vh,26px);font-size:13px;color:var(--mut);font-weight:600;letter-spacing:.02em}
+.brand b{color:var(--gold)}
+.note{margin-top:clamp(12px,2.4vh,22px);font-size:13.5px;color:var(--mut);border-left:3px solid var(--gold);padding-left:12px}
+.nav{position:fixed;right:clamp(14px,3vw,30px);bottom:clamp(12px,2.6vh,22px);z-index:10;display:flex;gap:8px;align-items:center}
+.nav span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;margin-right:4px;background:#000a;padding:6px 10px;border-radius:10px}
+.nav button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#1d2028e6;color:#fff;font-size:18px;cursor:pointer}
+.nav button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.hero-badge{display:inline-flex;gap:10px;align-items:center;margin-top:clamp(16px,3vh,28px);padding:10px 14px;border-radius:14px;background:#ffffff0f;border:1px solid var(--line);font-size:14px;color:var(--mut)}
+.hero-badge b{color:var(--ink)}
+/* celular em pé: texto em cima, telas embaixo */
+@media (max-aspect-ratio:1/1){
+ section{flex-direction:column;justify-content:flex-start;gap:clamp(14px,2.4vh,24px);padding-top:clamp(26px,5vh,48px)}
+ .txt{max-width:none;flex:0 0 auto;width:100%}
+ .phone{height:min(46vh,520px);height:min(46svh,520px)}
+ .phone.sm{height:min(42vh,480px);height:min(42svh,480px)}
+ .phones.one .phone{height:min(52vh,560px);height:min(52svh,560px)}
+ .cols{grid-template-columns:1fr}
+ ul{gap:8px}
+ .hide-p{display:none}
+ #s1 .phones.one .phone{height:min(40vh,480px);height:min(40svh,480px)}
+ .qr{width:min(200px,52vw);padding:10px}
+ .hero-badge{font-size:13px}
+}
+@media (max-aspect-ratio:1/1) and (max-height:700px){.lead{display:none}}
+@media print{html{scroll-snap-type:none}section{page-break-after:always;min-height:100vh}.nav{display:none}}
+</style>
+</head><body>
+
+<section id="s1">
+ <div class="txt">
+  <div class="kick">Keller IA · Agenda online</div>
+  <h1>Sua barbearia com <em>agenda que trabalha sozinha</em></h1>
+  <p class="lead">O cliente marca, paga antes de vir e recebe o comprovante no celular. O WhatsApp responde sozinho quando o assunto é horário. Você só corta.</p>
+  <div class="hero-badge">✂️ <span>Exemplo com a <b>Barbearia Navalha de Ouro</b>. No seu app entram <b>o seu nome, o seu barbeiro e os seus preços</b>.</span></div>
+ </div>
+ <div class="phones one"><div class="phone"><img src="img/01-inicio.jpg" alt="Tela inicial do app da barbearia com os serviços e preços"></div></div>
+ <div class="brand">Keller IA · <b>(14) 98832-4456</b></div>
+</section>
+
+<section id="s2">
+ <div class="txt" style="max-width:980px">
+  <div class="kick">O que muda</div>
+  <h2>Do caderno e do WhatsApp lotado para <em>tudo organizado</em></h2>
+  <div class="cols">
+   <div class="card no"><h3>Hoje</h3><ul>
+    <li>Parar o corte para responder "tem horário?"</li>
+    <li>Cliente marca, esquece e não aparece</li>
+    <li>Pagamento só no fim, às vezes fiado</li>
+    <li>Agenda no papel ou na cabeça</li></ul></div>
+   <div class="card yes"><h3>Com o app</h3><ul>
+    <li>Cliente marca sozinho, 24 horas por dia</li>
+    <li>Lembrete automático no WhatsApp: menos faltas</li>
+    <li>Paga antes de vir: Pix ou cartão pela Stone</li>
+    <li>Agenda, clientes e faturamento no celular</li></ul></div>
+  </div>
+ </div>
+ <div class="brand">Keller IA</div>
+</section>
+
+<section id="s3">
+ <div class="txt">
+  <div class="kick"><b>1</b> O cliente agenda</div>
+  <h2>Escolhe o serviço e um <em>horário livre</em></h2>
+  <ul>
+   <li><b>Corte, barba ou sobrancelha</b> com o preço na tela</li>
+   <li>Só aparecem os horários <b>que estão vagos</b>. Não tem como marcar em cima de outro.</li>
+   <li>Leva menos de 30 segundos</li>
+  </ul>
+ </div>
+ <div class="phones"><div class="phone sm"><img src="img/02-horarios.jpg" alt="Tela de escolher dia e horário"></div><div class="phone sm hide-p"><img src="img/03-confirmar.jpg" alt="Tela de confirmar nome, WhatsApp e forma de pagamento"></div></div>
+ <div class="brand">Keller IA</div>
+</section>
+
+<section id="s4">
+ <div class="txt">
+  <div class="kick"><b>2</b> Paga antes de vir</div>
+  <h2>O horário só fica garantido <em>quando paga</em></h2>
+  <ul>
+   <li><b>Pix:</b> QR Code com o valor certo. Cai direto na conta da barbearia, <b>sem taxa</b>.</li>
+   <li><b>Cartão de crédito ou débito:</b> abre o <b>link de pagamento da sua Stone</b>. O dinheiro cai na sua Conta Stone.</li>
+   <li>Acabou o "depois eu te pago" e o cliente que some</li>
+  </ul>
+ </div>
+ <div class="phones"><div class="phone sm"><img src="img/04-pix.jpg" alt="Tela de pagamento por Pix com QR Code"></div><div class="phone sm"><img src="img/05-cartao.jpg" alt="Tela de pagamento no cartão pela Stone"></div></div>
+ <div class="brand">Keller IA</div>
+</section>
+
+<section id="s5">
+ <div class="txt">
+  <div class="kick"><b>3</b> Comprovante no celular</div>
+  <h2>Pagou, o comprovante <em>chega no WhatsApp dele</em></h2>
+  <ul>
+   <li>Nome, serviço, dia, hora, valor pago e um <b>código</b></li>
+   <li>Um toque e o horário vai para a <b>agenda do celular</b>, com lembrete</li>
+   <li>Em "Meus horários" ele remarca ou cancela sozinho, e o horário volta a ficar livre</li>
+  </ul>
+ </div>
+ <div class="phones"><div class="phone sm"><img src="img/06-comprovante.jpg" alt="Tela Pago e agendado com o comprovante no WhatsApp"></div><div class="phone sm hide-p"><img src="img/07-meus.jpg" alt="Tela Meus horários"></div></div>
+ <div class="brand">Keller IA</div>
+</section>
+
+<section id="s6">
+ <div class="txt">
+  <div class="kick"><b>4</b> WhatsApp da barbearia</div>
+  <h2>O assistente responde sozinho, <em>só sobre agenda</em></h2>
+  <ul>
+   <li>Cliente pergunta "tem horário amanhã?" e ele <b>mostra os horários livres e marca</b></li>
+   <li>Já manda o <b>preço</b> e o <b>link para pagar</b> antes de vir</li>
+   <li>Também desmarca e remarca, e tudo entra na hora na sua agenda</li>
+  </ul>
+ </div>
+ <div class="phones"><div class="phone sm"><img src="img/08-whats-agenda.jpg" alt="Conversa no WhatsApp com o assistente mostrando horários livres"></div><div class="phone sm"><img src="img/09-whats-link.jpg" alt="Assistente confirma o horário e manda o link de pagamento"></div></div>
+ <div class="brand">Keller IA</div>
+</section>
+
+<section id="s7">
+ <div class="txt">
+  <div class="kick">Sua conversa continua sua</div>
+  <h2>Família, amigos e fornecedor: <em>ele não se mete</em></h2>
+  <ul>
+   <li>Se não é sobre <b>horário, preço ou pagamento</b>, o assistente fica quieto</li>
+   <li>Se você mesmo responder, ele <b>sai da conversa</b></li>
+   <li>Dá para <b>desligar</b> o assistente quando quiser</li>
+  </ul>
+ </div>
+ <div class="phones one"><div class="phone"><img src="img/10-whats-familia.jpg" alt="Mensagem de família: o assistente não respondeu"></div></div>
+ <div class="brand">Keller IA</div>
+</section>
+
+<section id="s8">
+ <div class="txt">
+  <div class="kick"><b>5</b> Painel do dono</div>
+  <h2>Você vê o dia inteiro <em>numa tela só</em></h2>
+  <ul>
+   <li>Agenda do dia, <b>quantos atendimentos</b>, <b>faturamento</b> e ocupação</li>
+   <li>Aviso de <b>novo agendamento</b> e de pagamento recebido, com o nome do cliente</li>
+   <li>Marca <b>atendido</b> ou <b>faltou</b> e encaixa quem chega no balcão</li>
+  </ul>
+ </div>
+ <div class="phones one"><div class="phone"><img src="img/11-painel.jpg" alt="Painel do dono com a agenda do dia"></div></div>
+ <div class="brand">Keller IA</div>
+</section>
+
+<section id="s9">
+ <div class="txt">
+  <div class="kick">Menos faltas</div>
+  <h2>Lembrete automático <em>um dia antes</em></h2>
+  <ul>
+   <li>Todo dia às 18h sai a mensagem para quem tem horário amanhã, e de novo 2 horas antes</li>
+   <li>Quem ainda não pagou recebe o <b>link de pagamento</b> junto</li>
+   <li>Responde 1 para confirmar ou 2 para remarcar</li>
+  </ul>
+ </div>
+ <div class="phones one"><div class="phone"><img src="img/14-lembretes.jpg" alt="Lembretes do dia seguinte prontos para sair no WhatsApp"></div></div>
+ <div class="brand">Keller IA</div>
+</section>
+
+<section id="s10">
+ <div class="txt">
+  <div class="kick">Cresce junto</div>
+  <h2>Começa com você e <em>cresce com a barbearia</em></h2>
+  <ul>
+   <li>Hoje: <b>1 barbeiro</b>. Contratou mais um? Toque em <b>Adicionar barbeiro</b> e ele ganha a agenda dele.</li>
+   <li>Você muda os <b>preços</b> quando quiser</li>
+   <li>Os links da <b>Stone</b> e a <b>chave Pix</b> você cadastra uma vez só</li>
+  </ul>
+ </div>
+ <div class="phones"><div class="phone sm"><img src="img/12-equipe.jpg" alt="Aba Equipe com o botão Adicionar barbeiro"></div><div class="phone sm"><img src="img/13-stone.jpg" alt="Configuração dos links de pagamento da Stone"></div></div>
+ <div class="brand">Keller IA</div>
+</section>
+
+<section id="s11">
+ <div class="txt" style="max-width:760px">
+  <div class="kick">Como começamos</div>
+  <h2>3 passos e <em>está no ar</em></h2>
+  <div class="steps">
+   <div class="step"><i>1</i><div><b>Você me passa os dados</b><span>Nome da barbearia, dias e horários de funcionamento, serviços e preços.</span></div></div>
+   <div class="step"><i>2</i><div><b>Pagamento</b><span>Você cria 3 links no app da Stone (corte, barba e sobrancelha) e me passa a chave Pix. Eu mostro como, leva 5 minutos.</span></div></div>
+   <div class="step"><i>3</i><div><b>Liga no WhatsApp</b><span>Você escaneia um QR Code com o WhatsApp da barbearia, uma vez só. Pronto: o link vai para o Instagram e para os clientes.</span></div></div>
+  </div>
+ </div>
+ <div class="brand">Keller IA</div>
+</section>
+
+<section id="s12">
+ <div class="txt">
+  <div class="kick">Teste agora</div>
+  <h2>Abra no seu celular e <em>marque um horário</em></h2>
+  <p class="lead">É uma demonstração: pode testar à vontade, ninguém é cobrado.</p>
+  <div class="btns">
+   <a class="btn" href="../" target="_blank" rel="noopener">✂️ Abrir como cliente</a>
+   <a class="btn gh" href="../?dono=1" target="_blank" rel="noopener">📊 Abrir o painel do dono</a>
+   <a class="btn wa" href="https://wa.me/5514988324456?text=Ol%C3%A1%20Keller!%20Vi%20a%20apresenta%C3%A7%C3%A3o%20da%20agenda%20online%20e%20quero%20para%20a%20minha%20barbearia." target="_blank" rel="noopener">Falar com a Keller IA</a>
+  </div>
+  <p class="note">Keller IA · Areiópolis-SP · WhatsApp (14) 98832-4456</p>
+ </div>
+ <div class="qr"><div id="qr"></div><small>Aponte a câmera para abrir o app</small></div>
+ <div class="brand">Keller IA</div>
+</section>
+
+<div class="nav" aria-label="Navegação dos slides"><span id="cnt">1 / 12</span><button id="prev" aria-label="Slide anterior">↑</button><button id="next" aria-label="Próximo slide">↓</button></div>
+<script>
+const secs=[...document.querySelectorAll('section')];
+const cur=()=>{let i=0,best=1e9;secs.forEach((s,k)=>{const d=Math.abs(s.getBoundingClientRect().top);if(d<best){best=d;i=k}});return i};
+const ir=i=>secs[Math.max(0,Math.min(secs.length-1,i))].scrollIntoView({behavior:'smooth'});
+document.getElementById('next').onclick=()=>ir(cur()+1);
+document.getElementById('prev').onclick=()=>ir(cur()-1);
+addEventListener('keydown',e=>{if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();ir(cur()+1)}if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();ir(cur()-1)}});
+const cnt=document.getElementById('cnt');addEventListener('scroll',()=>{cnt.textContent=(cur()+1)+' / '+secs.length},{passive:true});
+try{const url=new URL('../',location.href).href;const q=qrcode(0,'M');q.addData(url);q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){document.querySelector('.qr').style.display='none'}
+</script>
+</body></html>
