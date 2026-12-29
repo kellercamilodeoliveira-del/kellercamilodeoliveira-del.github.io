@@ -153,16 +153,16 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
 /* ================= Dados da demonstração ================= */
 const CATS=[{id:'todos',n:'Todos',e:'✨'},{id:'cabelo',n:'Corte de cabelo',e:'✂️'},{id:'barba',n:'Barba',e:'🧔'},{id:'sobrancelha',n:'Sobrancelha',e:'👁️'}];
 const NOMES_F=['Ana Paula','Bruna','Camila','Daniela','Eduarda','Fernanda','Gabriela','Juliana','Larissa','Mariana','Patrícia','Renata','Tatiane','Vanessa','Aline','Beatriz','Letícia','Sabrina','Débora','Priscila'];
-const NOMES_M=['André','Bruno','Caio','Diego','Eduardo','Felipe','Gustavo','Henrique','Igor','João Pedro','Lucas','Mateus','Nícolas','Otávio','Rafael','Samuel','Tiago','Vinícius','Wesley','Leandro'];
+const NOMES_M=['André','Bruno','Caio','Danilo','Eduardo','Felipe','Gustavo','Henrique','Igor','João Pedro','Lucas','Mateus','Nícolas','Otávio','Rafael','Samuel','Tiago','Vinícius','Wesley','Leandro'];
 const SOBRE=['Silva','Souza','Oliveira','Santos','Lima','Costa','Pereira','Almeida','Ribeiro','Martins','Rocha','Carvalho','Gomes','Barbosa'];
 const BIZ=[
  {id:'navalha',art:'da',nome:'Barbearia Navalha de Ouro',tipo:'Barbearia',nota:4.9,aval:528,dist:'800 m',end:'Av. Brasil, 455 — Centro',cor:['#1f2937','#b7791f'],e:'💈',nomes:NOMES_M,
   sobre:'Corte de cabelo, barba e sobrancelha. Atendimento com hora marcada, sem fila.',
-  pros:[{id:'diego',nome:'Diego',f:'Barbeiro',c:'#b7791f'},{id:'rafa',nome:'Rafael',f:'Barbeiro',c:'#2563eb'},{id:'thiago',nome:'Thiago',f:'Barbeiro',c:'#059669'}],
+  pros:[{id:'diego',nome:'Diego',f:'Barbeiro',c:'#b7791f'}],
   servs:[
-   {id:'corte',nome:'Corte de cabelo',min:30,preco:45,cat:'cabelo',pros:['diego','rafa','thiago']},
-   {id:'barba',nome:'Barba',min:30,preco:35,cat:'barba',pros:['diego','rafa','thiago']},
-   {id:'sobr',nome:'Sobrancelha',min:15,preco:20,cat:'sobrancelha',pros:['diego','rafa','thiago']}]}
+   {id:'corte',nome:'Corte de cabelo',min:30,preco:45,cat:'cabelo',pros:['diego']},
+   {id:'barba',nome:'Barba',min:30,preco:35,cat:'barba',pros:['diego']},
+   {id:'sobr',nome:'Sobrancelha',min:15,preco:20,cat:'sobrancelha',pros:['diego']}]}
 ];
 const ABRE={1:[9,19],2:[9,19],3:[9,19],4:[9,19],5:[9,19],6:[9,15]}; // domingo fechado
 const STEP=30;
@@ -191,21 +191,25 @@ const getS=(b,id)=>b.servs.find(s=>s.id===id);
 const getP=(b,id)=>b.pros.find(p=>p.id===id);
 function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const KEY='horario-certo-demo-v2';
+const KEY='horario-certo-demo-v3';
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2400)}
 
 /* ================= Agenda de exemplo (gerada para parecer real) ================= */
 let DB=store.get(KEY,null);
+const CORES=['#b7791f','#2563eb','#059669','#db2777','#7c3aed','#c2410c','#0891b2','#4b5563'];
+const ativos=b=>b.pros.filter(p=>p.ativo!==false);
+function syncServs(b){b.servs.forEach(s=>{s.pros=ativos(b).filter(p=>!p.servs||p.servs.includes(s.id)).map(p=>p.id)})}
+BIZ.forEach(b=>{const eq=DB&&DB.equipe&&DB.equipe[b.id];if(Array.isArray(eq)&&eq.length)b.pros=eq;syncServs(b)});
 function gerarDemo(){
  const out=[];const base=parse(hoje());
  BIZ.forEach(b=>{
   for(let k=-10;k<=10;k++){
    const d=addD(base,k);const h=ABRE[d.getDay()];if(!h)continue;const ds=ymd(d);
-   b.pros.forEach(p=>{
+   ativos(b).forEach(p=>{
     const r=rng(b.id+p.id+ds);let t=h[0]*60;const fim=h[1]*60;
     const cheio=k<=0?.72:k<=2?.62:k<=5?.42:.22;
     while(t<fim){
-     const servs=b.servs.filter(s=>s.pros.includes(p.id));const s=servs[Math.floor(r()*servs.length)];
+     const servs=b.servs.filter(s=>s.pros.includes(p.id));if(!servs.length)return;const s=servs[Math.floor(r()*servs.length)];
      if(t>=12*60&&t<13*60&&r()<.7){t+=60;continue}
      if(r()<cheio&&t+s.min<=fim){
       const nome=b.nomes[Math.floor(r()*b.nomes.length)]+' '+SOBRE[Math.floor(r()*SOBRE.length)];
@@ -223,7 +227,7 @@ function gerarDemo(){
 function carregar(){
  if(!DB||DB.dia!==hoje()){
   const meus=(DB?.ag||[]).filter(a=>!a.demo);
-  DB={dia:hoje(),ag:gerarDemo().concat(meus),perfil:DB?.perfil||{nome:'',tel:''},aval:DB?.aval||{},precos:DB?.precos||{},pag:DB?.pag||{}};
+  DB={dia:hoje(),ag:gerarDemo().concat(meus),perfil:DB?.perfil||{nome:'',tel:''},aval:DB?.aval||{},precos:DB?.precos||{},pag:DB?.pag||{},equipe:DB?.equipe||{}};
   // um horário passado "seu" para mostrar o reagendar e avaliar
   if(!meus.length){
    const d=addD(parse(hoje()),-12);while(!ABRE[d.getDay()])d.setDate(d.getDate()-1);
@@ -234,7 +238,7 @@ function carregar(){
 }
 function salvar(){store.set(KEY,DB)}
 carregar();
-DB.precos=DB.precos||{};DB.pag=DB.pag||{};
+DB.precos=DB.precos||{};DB.pag=DB.pag||{};DB.equipe=DB.equipe||{};
 DB.ag=DB.ag.filter(a=>getB(a.biz)&&getS(getB(a.biz),a.serv)&&getP(getB(a.biz),a.pro));
 BIZ.forEach(b=>b.servs.forEach(s=>{const v=DB.precos[b.id+'.'+s.id];if(typeof v==='number'&&v>0)s.preco=v}));
 
@@ -299,6 +303,7 @@ const cover=(b,sz)=>`background:linear-gradient(135deg,${b.cor[0]},${b.cor[1]})`
 
 /* ================= Telas do cliente ================= */
 function tHome(){
+ if(BIZ.length===1){S.biz=BIZ[0].id;return tBiz(true)}
  const q=S.q.toLowerCase();
  const lista=BIZ.filter(b=>(S.cat==='todos'||b.servs.some(s=>s.cat===S.cat))&&(!q||(b.nome+' '+b.tipo+' '+b.servs.map(s=>s.nome).join(' ')).toLowerCase().includes(q)));
  const prox=DB.ag.filter(a=>a.mine&&a.status==='confirmado'&&(a.data>hoje()||(a.data===hoje()&&toM(a.hora)>nowM()))).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora))[0];
@@ -328,7 +333,7 @@ function listaHTML(lista){
 function renderLista(){const q=S.q.toLowerCase();$('#lista').innerHTML=listaHTML(BIZ.filter(b=>(S.cat==='todos'||b.servs.some(s=>s.cat===S.cat))&&(!q||(b.nome+' '+b.tipo+' '+b.servs.map(s=>s.nome).join(' ')).toLowerCase().includes(q))))}
 function abrirBiz(id){ir('biz',{biz:id,bizTab:'serv'})}
 
-function tBiz(){const b=getB(S.biz);
+function tBiz(home){const b=getB(S.biz);
  const avs=[['Mariana S.',5,'Atendimento impecável, saí do jeito que eu queria. E marcar pelo app foi muito fácil!'],['Lucas R.',5,'Pontual, lugar limpo e o lembrete no WhatsApp ajudou demais.'],['Fernanda T.',4,'Gostei muito, só achei o estacionamento difícil.']];
  let corpo='';
  if(S.bizTab==='serv'){
@@ -337,16 +342,19 @@ function tBiz(){const b=getB(S.biz);
  }else if(S.bizTab==='precos'){
   corpo=tabelaHTML(b)+`<div class="pad" style="display:grid;gap:10px;margin-bottom:20px"><a class="btn gh w" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(tabelaTexto(b))}" target="_blank" rel="noopener">${I.wa} Mandar a tabela no WhatsApp</a></div>`;
  }else if(S.bizTab==='equipe'){
-  corpo=`<div class="list">${b.pros.map(p=>`<div class="row"><div class="av" style="background:${p.c}">${ini(p.nome)}</div><div class="in"><b>${esc(p.nome)}</b><span class="meta">${esc(p.f)}</span></div><span class="star">★ ${(4.7+((p.nome.length*7)%3)/10).toFixed(1).replace('.',',')}</span></div>`).join('')}</div>`;
+  corpo=`<div class="list">${ativos(b).map(p=>`<div class="row"><div class="av" style="background:${p.c}">${ini(p.nome)}</div><div class="in"><b>${esc(p.nome)}</b><span class="meta">${esc(p.f)}</span></div><span class="star">★ ${(4.7+((p.nome.length*7)%3)/10).toFixed(1).replace('.',',')}</span></div>`).join('')}</div>`;
  }else if(S.bizTab==='aval'){
   corpo=`<div class="list">${avs.map(a=>`<div class="row" style="align-items:flex-start"><div class="av" style="background:#c4bfe0;width:40px;height:40px;font-size:14px">${ini(a[0])}</div><div class="in"><b>${a[0]} <span class="star" style="font-size:13px">${'★'.repeat(a[1])}</span></b><span class="meta" style="display:block">${a[2]}</span></div></div>`).join('')}</div>`;
  }else{
   corpo=`<div class="list">${[1,2,3,4,5,6,0].map(d=>`<div class="row"><div class="in"><b style="font-weight:500">${DL[d][0].toUpperCase()+DL[d].slice(1)}</b></div><span class="${ABRE[d]?'':'meta'}">${ABRE[d]?ABRE[d][0]+':00 – '+ABRE[d][1]+':00':'Fechado'}</span></div>`).join('')}</div><div class="pad meta" style="margin-bottom:16px">${esc(b.sobre)}</div>`;
  }
- return `<div class="cover" style="${cover(b)}"><button class="ico" style="left:14px" onclick="voltar()" aria-label="Voltar">${I.back}</button><span class="big">${b.e}</span><h1>${esc(b.nome)}</h1></div>
+ const prox=home&&DB.ag.filter(a=>a.mine&&a.biz===b.id&&a.status==='confirmado'&&(a.data>hoje()||(a.data===hoje()&&toM(a.hora)>nowM()))).sort((x,y)=>(x.data+x.hora).localeCompare(y.data+y.hora))[0];
+ return `${home?'<div class="demo">Demonstração — os dados são de exemplo</div>':''}<div class="cover" style="${cover(b)}">${home?'':`<button class="ico" style="left:14px" onclick="voltar()" aria-label="Voltar">${I.back}</button>`}<span class="big">${b.e}</span><h1>${esc(b.nome)}</h1></div>
  <div class="info"><div class="meta"><span class="star">★ ${b.nota.toFixed(1).replace('.',',')}</span> ${b.aval} avaliações · ${esc(b.tipo)}</div><div class="meta">📍 ${esc(b.end)} · ${b.dist}</div><div class="meta">💳 Pix, cartão ou no local</div></div>
  <div class="tabs">${[['serv','Serviços'],['precos','Tabela de valores'],['equipe','Equipe'],['aval','Avaliações'],['info','Horários']].map(t=>`<button class="${S.bizTab===t[0]?'on':''}" onclick="S.bizTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
- ${corpo}`;
+ ${prox&&S.bizTab==='serv'?cardProx(prox):''}
+ ${corpo}
+ ${home?`<div class="foot">Quer essa agenda no seu negócio?<br><a href="https://wa.me/${KELLER}?text=${encodeURIComponent('Olá! Vi a demonstração da agenda online e quero para o meu negócio.')}" target="_blank" rel="noopener">Fale com a Keller IA</a></div>${navHTML('home')}`:''}`;
 }
 function tabelaHTML(b){
  const cats=[...new Set(b.servs.map(s=>s.cat))];
@@ -366,15 +374,15 @@ function iniciar(sid,remarcar){
 }
 function tBook(){
  const b=getB(S.biz),s=getS(b,S.serv);
- const pros=[{id:'any',nome:'Qualquer um',c:'#9a95b5'}].concat(b.pros);
+ const um=ativos(b).length===1;const pros=[{id:'any',nome:'Qualquer um',c:'#9a95b5'}].concat(ativos(b));
  const dias=[];for(let k=0;k<21;k++)dias.push(ymd(addD(parse(hoje()),k)));
  const livres=S.dia?horariosLivres(b,s,S.pro,S.dia,S.remarcar):[];
  const grupo=(n,f)=>{const l=livres.filter(f);return l.length?`<div class="lbl">${n}</div><div class="slots">${l.map(x=>`<button class="slot ${S.slot&&S.slot.t===x.t?'on':''}" onclick="S.slot={t:${x.t},pro:'${x.pro}'};render()">${hm(x.t)}</button>`).join('')}</div>`:''};
  const p=S.slot?getP(b,S.slot.pro):null;
  return `<header class="top"><button class="ico" onclick="voltar()" aria-label="Voltar">${I.back}</button><h1>${S.remarcar?'Remarcar':'Agendar'}</h1></header>
  <div class="list"><div class="row"><div class="cv" style="${cover(b)};width:46px;height:46px;font-size:20px;border-radius:12px">${b.e}</div><div class="in"><b>${esc(s.nome)}</b><span class="meta">${dur(s.min)} · ${esc(b.nome)}</span></div><div class="price">${brl(s.preco)}</div></div></div>
- <div class="lbl">Profissional</div>
- <div class="pros">${pros.map(x=>{const pode=x.id==='any'||s.pros.includes(x.id);return `<button class="pro ${S.pro===x.id?'on':''} ${pode?'':'off'}" ${pode?`onclick="S.pro='${x.id}';S.slot=null;render()"`:'disabled'}><div class="av" style="background:${x.c}">${x.id==='any'?'★':ini(x.nome)}</div>${esc(x.nome)}</button>`}).join('')}</div>
+ ${um?`<div class="lbl">Com ${esc(ativos(b)[0].nome)}</div>`:'<div class="lbl">Profissional</div>'}
+ <div class="pros" ${um?'style="display:none"':''}>${pros.map(x=>{const pode=x.id==='any'||s.pros.includes(x.id);return `<button class="pro ${S.pro===x.id?'on':''} ${pode?'':'off'}" ${pode?`onclick="S.pro='${x.id}';S.slot=null;render()"`:'disabled'}><div class="av" style="background:${x.c}">${x.id==='any'?'★':ini(x.nome)}</div>${esc(x.nome)}</button>`}).join('')}</div>
  <div class="lbl">${S.dia?(()=>{const d=parse(S.dia);return MS[d.getMonth()][0].toUpperCase()+MS[d.getMonth()].slice(1)+' de '+d.getFullYear()})():'Dia'}</div>
  <div class="days">${dias.map(ds=>{const d=parse(ds);const fech=!ABRE[d.getDay()];return `<button class="day ${S.dia===ds?'on':''}" ${fech?'disabled':''} onclick="S.dia='${ds}';S.slot=null;render()">${ds===hoje()?'hoje':DS[d.getDay()]}<b>${d.getDate()}</b>${fech?'fech.':''}</button>`}).join('')}</div>
  ${livres.length?grupo('Manhã',x=>x.t<12*60)+grupo('Tarde',x=>x.t>=12*60&&x.t<18*60)+grupo('Noite',x=>x.t>=18*60):`<div class="empty"><i>📅</i>Sem horários livres neste dia.<br>Escolha outro dia ou outro profissional.</div>`}
@@ -507,7 +515,7 @@ function tPainel(){
  const b=getB(S.pBiz);const ds=S.pDia;const d=parse(ds);const h=ABRE[d.getDay()];
  const doDia=DB.ag.filter(a=>a.biz===b.id&&a.data===ds&&a.status!=='cancelado');
  const fat=doDia.filter(a=>a.status!=='faltou').reduce((t,a)=>t+getS(b,a.serv).preco,0);
- const minTot=h?(h[1]-h[0])*60*b.pros.length:0;const minUso=doDia.reduce((t,a)=>t+getS(b,a.serv).min,0);
+ const minTot=h?(h[1]-h[0])*60*ativos(b).length:0;const minUso=doDia.reduce((t,a)=>t+getS(b,a.serv).min,0);
  const novos=DB.ag.filter(a=>a.biz===b.id&&a.novo&&!a.visto).length;
  const dias=[];for(let k=-3;k<=14;k++)dias.push(ymd(addD(parse(hoje()),k)));
  let corpo='';
@@ -515,12 +523,13 @@ function tPainel(){
  else if(S.pTab==='clientes')corpo=clientesHTML(b);
  else if(S.pTab==='zap')corpo=zapHTML(b);
  else if(S.pTab==='precos')corpo=precosHTML(b);
+ else if(S.pTab==='equipe')corpo=equipeHTML(b);
  else corpo=lembretesHTML(b);
  return `<div class="demo">Demonstração — os dados são de exemplo</div>
  <div class="ptop"><div style="display:flex;align-items:center;gap:10px"><div class="logo" style="background:#ffffff26">${I.shop}</div><div style="flex:1"><b style="font-size:17px">Painel do dono</b><div style="font-size:12px;opacity:.8">O que a barbearia vê, em tempo real</div></div>${novos?`<button class="btn wh sm" onclick="verNovos()">🔔 ${novos} novo${novos>1?'s':''}</button>`:''}</div>
  ${BIZ.length>1?'':`<div style="margin-top:10px;font-weight:600">${esc(b.nome)}</div>`}<select ${BIZ.length>1?'':'hidden'} onchange="S.pBiz=this.value;render()" aria-label="Estabelecimento">${BIZ.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
  <div class="kpis"><div class="kpi"><small>Atendimentos</small><b>${doDia.length}</b></div><div class="kpi"><small>Faturamento</small><b>${brl(fat).replace(',00','')}</b></div><div class="kpi"><small>Ocupação</small><b>${minTot?Math.round(minUso/minTot*100):0}%</b></div></div></div>
- <div class="tabs" style="padding-top:12px">${[['agenda','Agenda'],['zap','WhatsApp'],['precos','Preços e pagamento'],['clientes','Clientes'],['lemb','Lembretes']].map(t=>`<button class="${S.pTab===t[0]?'on':''}" onclick="S.pTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
+ <div class="tabs" style="padding-top:12px">${[['agenda','Agenda'],['zap','WhatsApp'],['precos','Preços e pagamento'],['equipe','Equipe'],['clientes','Clientes'],['lemb','Lembretes']].map(t=>`<button class="${S.pTab===t[0]?'on':''}" onclick="S.pTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
  ${S.pTab==='agenda'?`<div class="days">${dias.map(x=>{const dd=parse(x);return `<button class="day ${x===ds?'on':''}" onclick="S.pDia='${x}';render()">${x===hoje()?'hoje':DS[dd.getDay()]}<b>${dd.getDate()}</b></button>`}).join('')}</div>`:''}
  ${corpo}
  ${S.pTab==='agenda'&&h?`<button class="fab" onclick="novoBalcao()" aria-label="Novo agendamento">${I.plus}</button>`:''}
@@ -532,9 +541,9 @@ function gradeHTML(b,ds,h){
  const linhas=[];for(let t=t0;t<=t1;t+=30)linhas.push(t);
  const top=t=>(t-t0)/30*ROW;
  const agora=nowM();const nowL=ds===hoje()&&agora>t0&&agora<t1?`<div class="now" style="top:${top(agora)}px"></div>`:'';
- return `<div class="grid"><div class="gh"><div class="tc"></div>${b.pros.map(p=>`<div><span class="av" style="background:${p.c}">${ini(p.nome)}</span>${esc(p.nome)}</div>`).join('')}</div>
+ return `<div class="grid"><div class="gh"><div class="tc"></div>${ativos(b).map(p=>`<div><span class="av" style="background:${p.c}">${ini(p.nome)}</span>${esc(p.nome)}</div>`).join('')}</div>
  <div class="gb" style="height:${H+8}px"><div class="tcol">${linhas.filter(t=>t%60===0).map(t=>`<span style="top:${top(t)+4}px">${hm(t)}</span>`).join('')}</div>
- ${b.pros.map(p=>`<div class="pcol" style="margin-top:4px">${linhas.map(t=>`<div class="hl ${t%60===0?'h':''}" style="top:${top(t)}px"></div>`).join('')}
+ ${ativos(b).map(p=>`<div class="pcol" style="margin-top:4px">${linhas.map(t=>`<div class="hl ${t%60===0?'h':''}" style="top:${top(t)}px"></div>`).join('')}
   ${DB.ag.filter(a=>a.biz===b.id&&a.pro===p.id&&a.data===ds&&a.status!=='cancelado').map(a=>{const s=getS(b,a.serv);const y=top(toM(a.hora));const hh=s.min/30*ROW-3;
    return `<button class="blk ${a.status}" style="top:${y+1}px;height:${hh}px;background:${p.c}1f;border-left-color:${p.c}" onclick="detalhe('${a.id}')">${a.novo&&!a.visto?'<i class="nw"></i>':''}<b>${a.origem==='whatsapp'?'💬 ':''}${a.hora} ${esc(a.cliente.split(' ')[0])}${a.pago?' 💲':''}</b>${hh>40?`<span>${esc(s.nome)}</span>`:''}</button>`}).join('')}
   ${nowL}</div>`).join('')}</div></div>
@@ -608,6 +617,39 @@ function lembretesHTML(b){
  return `<div class="note" style="margin:0 16px 14px">${I.bell}<span><b>Funciona sozinho:</b> todo dia às 18h o sistema manda o lembrete no WhatsApp de quem tem horário no dia seguinte, e de novo 2 horas antes. Quem responde 2 recebe o link para remarcar. Isso derruba as faltas.</span></div>
  <div class="sec"><h2>${fmtD(alvo)}: ${l.length} lembrete${l.length===1?'':'s'}</h2><span class="tag">Programado 18:00</span></div>
  ${l.length?l.slice(0,12).map(a=>`<div class="appt" style="gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(a.cliente)}</b><span class="meta">${esc(a.tel)}</span></div><div class="msg">${esc(msg(a))}</div></div>`).join(''):`<div class="empty"><i>📭</i>Nenhum horário marcado para esse dia ainda.</div>`}`;
+}
+
+/* ================= Equipe (dono) ================= */
+function equipeHTML(b){
+ const at=ativos(b).length;
+ return `<div class="sec"><h2>Equipe</h2><span class="meta">${at} barbeiro${at===1?'':'s'} atendendo</span></div>
+ <div class="list">${b.pros.map(p=>{const on=p.ativo!==false;const sv=b.servs.filter(s=>!p.servs||p.servs.includes(s.id)).map(s=>s.nome).join(', ');
+  return `<div class="row" style="${on?'':'opacity:.55'}"><div class="av" style="background:${p.c};width:46px;height:46px;font-size:16px">${ini(p.nome)}</div><div class="in"><b>${esc(p.nome)}</b><span class="meta">${esc(p.f)} · ${on?esc(sv||'nenhum serviço'):'fora da agenda'}</span></div><button class="btn gh sm" onclick="editarPro('${p.id}')">Editar</button></div>`}).join('')}</div>
+ <div class="pad" style="margin-bottom:12px"><button class="btn w" onclick="editarPro()">${I.plus.replace('<svg','<svg width="18" height="18"')} Adicionar barbeiro</button></div>
+ <div class="pad meta" style="margin-bottom:20px">Cada barbeiro novo ganha a coluna dele na agenda, aparece para o cliente escolher no app e o assistente do WhatsApp já passa a oferecer os horários dele.</div>`;
+}
+function editarPro(id){
+ const b=getB(S.pBiz);const p=id?getP(b,id):null;const on=!p||p.ativo!==false;
+ sheet(`<h3>${p?'Editar barbeiro':'Novo barbeiro'}</h3>
+ <label class="fld">Nome<input id="pn" value="${esc(p?p.nome:'')}" placeholder="Nome do barbeiro" maxlength="24"></label>
+ <label class="fld">Função<input id="pf" value="${esc(p?p.f:'Barbeiro')}" maxlength="30"></label>
+ <div class="fld" style="margin-bottom:6px">Serviços que ele faz</div>
+ ${b.servs.map(s=>`<label class="opt"><input type="checkbox" class="psv" value="${s.id}" ${!p||!p.servs||p.servs.includes(s.id)?'checked':''}> <span style="flex:1">${esc(s.nome)}</span><span class="meta">${brl(s.preco)}</span></label>`).join('')}
+ ${p?`<label class="opt" style="margin-top:6px"><input type="checkbox" id="pon" ${on?'checked':''}> <span style="flex:1">Atendendo (aparece na agenda)</span></label>`:''}
+ <button class="btn w" style="margin-top:8px" onclick="salvarPro(${p?`'${p.id}'`:'null'})">${p?'Salvar':'Adicionar à equipe'}</button>`);
+ setTimeout(()=>{if(!p)$('#pn').focus()},250);
+}
+function salvarPro(id){
+ const b=getB(S.pBiz);const nome=$('#pn').value.trim();if(!nome){$('#pn').focus();toast('Digite o nome');return}
+ const sv=[...document.querySelectorAll('.psv:checked')].map(x=>x.value);if(!sv.length){toast('Marque pelo menos um serviço');return}
+ let p=id?getP(b,id):null;
+ if(p){const sai=$('#pon')&&!$('#pon').checked;
+  if(sai&&ativos(b).length===1&&p.ativo!==false){toast('A agenda precisa de pelo menos um barbeiro atendendo');return}
+  const fut=DB.ag.filter(a=>a.biz===b.id&&a.pro===p.id&&a.status==='confirmado'&&a.data>=hoje()).length;
+  if(sai&&fut&&!confirm(nome+' tem '+fut+' horário(s) marcado(s). Tirar da agenda mesmo assim? Os horários continuam marcados.'))return;
+  Object.assign(p,{nome,f:$('#pf').value.trim()||'Barbeiro',servs:sv,ativo:!sai})}
+ else{p={id:'p'+Date.now().toString(36),nome,f:$('#pf').value.trim()||'Barbeiro',c:CORES[b.pros.length%CORES.length],servs:sv};b.pros.push(p)}
+ syncServs(b);DB.equipe[b.id]=b.pros;salvar();fecharSheet();toast(id?'Barbeiro atualizado':nome+' entrou na equipe ✂️');render();
 }
 
 /* ================= Preços e pagamento (dono) ================= */
@@ -823,7 +865,7 @@ function render(){
  $('#app').innerHTML=t();
  if(S.tela==='painel'&&S.pTab==='agenda'&&S.pDia===hoje()){const n=document.querySelector('.now');if(n&&!S._rolou){S._rolou=1;setTimeout(()=>window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-260),behavior:'smooth'}),150)}}
 }
-const qs=new URLSearchParams(location.search);if(qs.get('dono')==='1'){S.tela='painel';const ab=qs.get('aba');if(['agenda','zap','precos','clientes','lemb'].includes(ab))S.pTab=ab}
+const qs=new URLSearchParams(location.search);if(qs.get('dono')==='1'){S.tela='painel';const ab=qs.get('aba');if(['agenda','zap','precos','equipe','clientes','lemb'].includes(ab))S.pTab=ab}
 if(qs.get('pagar')&&DB.ag.some(a=>a.id===qs.get('pagar'))){const a=DB.ag.find(x=>x.id===qs.get('pagar'));S.pagId=a.id;S.pagMet=a.pg&&a.pg!=='local'?a.pg:'pix';S.tela='pagar';S.pBiz=a.biz}
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
