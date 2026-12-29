@@ -456,23 +456,39 @@ function tPagar(){
 }
 function copiar(t){try{navigator.clipboard.writeText(t).then(()=>toast('Código Pix copiado'),()=>toast('Selecione o código e copie'))}catch(e){toast('Selecione o código e copie')}}
 function simularCartao(m){sheet(`<div style="text-align:center;padding:20px 0"><div style="font-size:34px">💳</div><h3 style="margin:10px 0 4px">Processando pagamento…</h3><div class="meta" style="justify-content:center">Aguarde alguns segundos</div></div>`);setTimeout(()=>{fecharSheet();pagou(m)},1600)}
-function pagou(m,pendente){const a=DB.ag.find(x=>x.id===S.pagId);if(!a)return;a.pg=m;a.pago=true;a.novo=1;a.visto=0;salvar();S.okId=a.id;S.tela='ok';render();window.scrollTo(0,0);toast(pendente?'Pagamento enviado':'Pagamento aprovado ✅')}
+function pagou(m,pendente){const a=DB.ag.find(x=>x.id===S.pagId);if(!a)return;a.pg=m;a.pago=true;a.novo=1;a.visto=0;a.compEnv=new Date().toISOString();codigo(a);salvar();
+ if(a.origem==='whatsapp'){try{const k=a.biz+'.cli';(Z.conv[k]=Z.conv[k]||[]).push({h:agoraHM(),de:'bot',txt:comprovanteTxt(a)},{h:agoraHM(),de:'sys',txt:`💰 ${a.cliente} pagou ${brl(getS(getB(a.biz),a.serv).preco)} (${PGN[m]}). Comprovante enviado para ${a.tel}.`})}catch(e){}}
+S.okId=a.id;S.tela='ok';render();window.scrollTo(0,0);toast(pendente?'Pagamento enviado':'Pagamento aprovado ✅')}
 function pgLocal(){const a=DB.ag.find(x=>x.id===S.pagId);if(a){a.pg='local';salvar()}S.okId=S.pagId;S.tela='ok';render()}
+function codigo(a){if(!a.cod){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let x='';for(let k=0;k<6;k++)x+=c[Math.floor(Math.random()*c.length)];a.cod=x;salvar()}return a.cod}
+function dLongo(ds){const d=parse(ds);return DL[d.getDay()][0].toUpperCase()+DL[d.getDay()].slice(1)+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()}
+function comprovanteTxt(a){
+ const b=getB(a.biz),s=getS(b,a.serv),p=getP(b,a.pro);
+ return (a.pago?'✅ *Pagamento confirmado*\n':'📅 *Horário reservado*\n')+`*Comprovante de agendamento — ${b.nome}*\n\n👤 ${a.cliente}\n✂️ ${s.nome} com ${p.nome}\n📅 ${dLongo(a.data)} às ${a.hora}\n`+
+  (a.pago?`💰 ${brl(s.preco)} pago (${PGN[a.pg]||'Pix'})\n`:`💰 ${brl(s.preco)} — falta pagar\n👉 ${linkPagar(a.id)}\n`)+
+  `🔖 Código: ${codigo(a)}\n📍 ${b.end}\n\nChegue 5 minutos antes. Para remarcar ou cancelar, use o app ou responda esta mensagem.`;
+}
+function celularHTML(a){
+ return `<div style="background:#efeae2;border-radius:16px;padding:10px;text-align:left;border:1px solid var(--line)">
+ <div style="display:flex;align-items:center;gap:8px;margin:-2px 0 8px;font-size:12.5px;color:#54656f"><span style="width:26px;height:26px;border-radius:50%;background:#075e54;color:#fff;display:grid;place-items:center">${I.wa}</span><b style="color:#111b21">${esc(getB(a.biz).nome)}</b><span style="margin-left:auto">agora</span></div>
+ <div style="background:#fff;border-radius:2px 10px 10px 10px;padding:8px 10px;font-size:13.5px;white-space:pre-line;color:#111b21;box-shadow:0 1px 1px #0001">${zfmt(comprovanteTxt(a))}</div></div>`;
+}
+function verComprovante(id){const a=DB.ag.find(x=>x.id===id);if(!a)return;const tel=(a.tel||'').replace(/\D/g,'');
+ sheet(`<h3>Comprovante</h3>${celularHTML(a)}
+ <div style="display:grid;gap:10px;margin-top:14px"><button class="btn w" onclick="ics('${a.id}')">${I.cal.replace('<svg','<svg width="18" height="18"')} Salvar na agenda do celular</button>
+ ${tel?`<a class="btn gh w" style="text-decoration:none" href="https://wa.me/55${tel}?text=${encodeURIComponent(comprovanteTxt(a).replace(/\*/g,'*'))}" target="_blank" rel="noopener">${I.wa} Guardar no meu WhatsApp</a>`:''}</div>`)}
 function tOk(){
- const a=DB.ag.find(x=>x.id===S.okId);const b=getB(a.biz),s=getS(b,a.serv),p=getP(b,a.pro);
- const msg=`Olá, ${a.cliente.split(' ')[0]}! Seu horário está confirmado ✅\n${s.nome} com ${p.nome}\n📅 ${fmtD(a.data)} às ${a.hora}\n📍 ${b.nome}\n\nPara remarcar, é só tocar em "Meus horários" no app.`;
- return `<div class="ok-wrap"><div class="check">${I.ok}</div>${falta(a)?`<button class="btn ok w" style="margin-bottom:12px" onclick="abrirPagar('${a.id}')">💳 Pagar agora ${brl(s.preco)}</button>`:''}<h1 style="font-size:23px">${S.okRem?'Horário remarcado!':'Agendado!'}</h1>
- <p class="meta" style="justify-content:center;margin-top:6px">A confirmação foi enviada para o seu WhatsApp.</p>
- <div class="sum">
-  <div class="row"><div class="in"><span class="meta">Serviço</span><b>${esc(s.nome)}</b></div><div class="price">${brl(s.preco)}</div></div>
-  <div class="row"><div class="in"><span class="meta">Quando</span><b>${fmtD(a.data)} às ${a.hora}</b></div></div>
-  <div class="row"><div class="in"><span class="meta">Com</span><b>${esc(p.nome)} — ${esc(b.nome)}</b></div></div>
-  <div class="row"><div class="in"><span class="meta">Pagamento</span><b>${a.pago?esc(PGN[a.pg]||'Pago'):a.pg&&a.pg!=='local'?esc(PGN[a.pg])+' (pendente)':'Na barbearia'}</b></div>${a.pago?'<span class="tag">Pago</span>':a.pg&&a.pg!=='local'?`<button class="btn sm" onclick="abrirPagar('${a.id}')">Pagar agora</button>`:''}</div>
- </div>
- <div style="text-align:left"><div class="meta" style="margin-bottom:2px">Mensagem que o cliente recebe:</div><div class="msg">${esc(msg)}</div></div>
- <div style="display:grid;gap:10px;margin-top:20px">
-  <button class="btn gh w" onclick="ics('${a.id}')">${I.cal.replace('<svg','<svg width="18" height="18"')} Salvar na agenda do celular</button>
-  <button class="btn w" onclick="aba('meus')">Ver meus horários</button>
+ const a=DB.ag.find(x=>x.id===S.okId);if(!a)return tHome();const b=getB(a.biz),s=getS(b,a.serv),p=getP(b,a.pro);
+ const tel=(a.tel||'').replace(/\D/g,'');
+ const titulo=a.pago?(S.okRem?'Remarcado e pago!':'Pago e agendado!'):(S.okRem?'Horário remarcado!':'Horário reservado!');
+ return `<div class="ok-wrap"><div class="check">${I.ok}</div><h1 style="font-size:23px">${titulo}</h1>
+ ${falta(a)?`<p class="meta" style="justify-content:center;margin:6px 0 12px">Falta só o pagamento para garantir o horário.</p><button class="btn ok w" style="margin-bottom:6px" onclick="abrirPagar('${a.id}')">💳 Pagar agora ${brl(s.preco)}</button>`:''}
+ <div class="note" style="margin:16px 0 10px;background:var(--okbg);color:#0b6b45">📲<span>${a.pago?'<b>Comprovante enviado</b>':'<b>Reserva enviada</b>'} para o WhatsApp <b>${esc(a.tel||'do cliente')}</b>. O horário já fica salvo no celular de quem ${a.pago?'pagou':'agendou'}.</span></div>
+ ${celularHTML(a)}
+ <div style="display:grid;gap:10px;margin-top:16px">
+  <button class="btn w" onclick="ics('${a.id}')">${I.cal.replace('<svg','<svg width="18" height="18"')} Salvar na agenda do celular</button>
+  ${tel?`<a class="btn gh w" style="text-decoration:none" href="https://wa.me/55${tel}?text=${encodeURIComponent(comprovanteTxt(a))}" target="_blank" rel="noopener">${I.wa} Guardar no meu WhatsApp</a>`:''}
+  <button class="btn lt w" onclick="aba('meus')">Ver meus horários</button>
   <button class="link" style="padding:8px" onclick="aba('home')">Voltar ao início</button>
  </div></div>`;
 }
@@ -493,7 +509,7 @@ function tMeus(){
   const nota=DB.aval[a.id];
   return `<div class="appt"><div class="hd"><div class="dt">${DS[d.getDay()]}<b>${d.getDate()}</b>${MS[d.getMonth()]}</div><div style="flex:1"><b>${esc(s.nome)}</b><div class="meta">${a.hora} · ${dur(s.min)} · com ${esc(p.nome)}</div><div class="meta">${esc(b.nome)}</div></div></div>
   <div style="display:flex;justify-content:space-between;align-items:center">${st}<span class="price">${brl(s.preco)}</span></div>
-  <div class="acts">${fut(a)&&!a.pago?`<button class="btn ok sm" onclick="abrirPagar('${a.id}')">💳 Pagar agora</button>`:''}${fut(a)&&a.pago?'<span class="tag" style="align-self:center">Pago</span>':''}${fut(a)?`<button class="btn lt sm" onclick="remarcar('${a.id}')">Remarcar</button><button class="btn rd sm" onclick="cancelar('${a.id}')">Cancelar</button><button class="btn gh sm" onclick="ics('${a.id}')">Salvar na agenda</button>`
+  <div class="acts">${fut(a)&&!a.pago?`<button class="btn ok sm" onclick="abrirPagar('${a.id}')">💳 Pagar agora</button>`:''}${fut(a)&&a.pago?`<button class="btn ok sm" onclick="verComprovante('${a.id}')">🧾 Comprovante</button>`:''}${fut(a)?`<button class="btn lt sm" onclick="remarcar('${a.id}')">Remarcar</button><button class="btn rd sm" onclick="cancelar('${a.id}')">Cancelar</button><button class="btn gh sm" onclick="ics('${a.id}')">Salvar na agenda</button>`
    :`<button class="btn sm" onclick="S.biz='${a.biz}';iniciar('${a.serv}')">Agendar de novo</button>${a.status==='concluido'?(nota?`<span class="star" style="align-self:center">${'★'.repeat(nota)} avaliado</span>`:`<button class="btn gh sm" onclick="avaliar('${a.id}')">Avaliar</button>`):''}`}</div></div>`};
  return `<header class="top"><h1>Meus horários</h1></header>
  <div class="tabs"><button class="${S.meusTab==='prox'?'on':''}" onclick="S.meusTab='prox';render()">Próximos (${prox.length})</button><button class="${S.meusTab==='ant'?'on':''}" onclick="S.meusTab='ant';render()">Anteriores</button></div>
@@ -563,6 +579,7 @@ function detalhe(id){
   <div class="row"><div class="in"><span class="meta">Quando</span><b>${fmtD(a.data)} · ${a.hora} – ${hm(toM(a.hora)+s.min)}</b></div></div>
   <div class="row"><div class="in"><span class="meta">Profissional</span><b>${esc(p.nome)}</b></div>${st}</div>
   <div class="row"><div class="in"><span class="meta">Origem</span><b>${a.origem==='app'?'Cliente agendou sozinho pelo app':a.origem==='whatsapp'?'Assistente marcou pelo WhatsApp':'Marcado no balcão'}</b></div></div>
+  ${a.pago&&a.tel?`<div class="row"><div class="in"><span class="meta">Comprovante</span><b>📲 Enviado para ${esc(a.tel)}</b></div><button class="btn gh sm" onclick="verComprovante('${a.id}')">Ver</button></div>`:''}
   <div class="row"><div class="in"><span class="meta">Pagamento</span><b>${a.pago?esc(PGN[a.pg]||'Pago'):a.status==='concluido'?'Pago na barbearia':a.pg&&a.pg!=='local'?esc(PGN[a.pg])+' — aguardando':antes(b.id)&&a.status==='confirmado'?'Aguardando pagamento pelo link':'Na barbearia'}</b></div>${a.pago||a.status==='concluido'?'<span class="tag">Pago</span>':'<span class="tag a">A receber</span>'}</div>
  </div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -869,6 +886,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet()});
 function render(){
  const t={home:tHome,biz:tBiz,book:tBook,ok:tOk,meus:tMeus,painel:tPainel,pagar:tPagar}[S.tela]||tHome;
  $('#app').innerHTML=t();
+ {const zm=$('#zapmsgs');if(zm)zm.scrollTop=zm.scrollHeight}
  if(S.tela==='painel'&&S.pTab==='agenda'&&S.pDia===hoje()){const n=document.querySelector('.now');if(n&&!S._rolou){S._rolou=1;setTimeout(()=>window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-260),behavior:'smooth'}),150)}}
 }
 const qs=new URLSearchParams(location.search);if(qs.get('dono')==='1'){S.tela='painel';const ab=qs.get('aba');if(['agenda','zap','precos','equipe','clientes','lemb'].includes(ab))S.pTab=ab}
