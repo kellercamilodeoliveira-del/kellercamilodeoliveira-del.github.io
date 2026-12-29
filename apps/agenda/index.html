@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Horário Certo — Agenda online | Keller IA</title>
-<meta name="description" content="Demonstração de agenda online para salão, barbearia, esmalteria e estética: o cliente agenda sozinho e o dono vê tudo no painel.">
+<meta name="description" content="Agenda online da barbearia: corte de cabelo, barba e sobrancelha: o cliente agenda sozinho e o dono vê tudo no painel.">
 <meta name="theme-color" content="#4b2fd6">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -151,52 +151,18 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
 <script>
 'use strict';
 /* ================= Dados da demonstração ================= */
-const CATS=[{id:'todos',n:'Todos',e:'✨'},{id:'cabelo',n:'Cabelo',e:'💇‍♀️'},{id:'barba',n:'Barbearia',e:'💈'},{id:'unhas',n:'Unhas',e:'💅'},{id:'sobrancelha',n:'Sobrancelha',e:'👁️'},{id:'massagem',n:'Massagem',e:'💆'},{id:'estetica',n:'Estética',e:'🧴'}];
+const CATS=[{id:'todos',n:'Todos',e:'✨'},{id:'cabelo',n:'Corte de cabelo',e:'✂️'},{id:'barba',n:'Barba',e:'🧔'},{id:'sobrancelha',n:'Sobrancelha',e:'👁️'}];
 const NOMES_F=['Ana Paula','Bruna','Camila','Daniela','Eduarda','Fernanda','Gabriela','Juliana','Larissa','Mariana','Patrícia','Renata','Tatiane','Vanessa','Aline','Beatriz','Letícia','Sabrina','Débora','Priscila'];
 const NOMES_M=['André','Bruno','Caio','Diego','Eduardo','Felipe','Gustavo','Henrique','Igor','João Pedro','Lucas','Mateus','Nícolas','Otávio','Rafael','Samuel','Tiago','Vinícius','Wesley','Leandro'];
 const SOBRE=['Silva','Souza','Oliveira','Santos','Lima','Costa','Pereira','Almeida','Ribeiro','Martins','Rocha','Carvalho','Gomes','Barbosa'];
 const BIZ=[
- {id:'bella',art:'do',nome:'Studio Bella Cabelo & Estética',tipo:'Salão de beleza',nota:4.9,aval:312,dist:'1,2 km',end:'Rua das Flores, 120 — Centro',cor:['#e8566c','#f49a5a'],e:'💇‍♀️',nomes:NOMES_F,
-  sobre:'Cortes, coloração e tratamentos com produtos profissionais. Café e Wi-Fi enquanto você espera.',
-  pros:[{id:'carla',nome:'Carla',f:'Cabeleireira',c:'#e8566c'},{id:'renata',nome:'Renata',f:'Colorista',c:'#8b5cf6'},{id:'julia',nome:'Júlia',f:'Manicure e sobrancelha',c:'#0ea5a4'}],
-  servs:[
-   {id:'cf',nome:'Corte feminino',min:60,preco:80,cat:'cabelo',pros:['carla','renata']},
-   {id:'es',nome:'Escova modelada',min:45,preco:50,cat:'cabelo',pros:['carla','renata']},
-   {id:'co',nome:'Coloração completa',min:120,preco:180,cat:'cabelo',pros:['renata']},
-   {id:'hi',nome:'Hidratação profunda',min:45,preco:70,cat:'cabelo',pros:['carla','renata']},
-   {id:'pr',nome:'Progressiva',min:150,preco:250,cat:'cabelo',pros:['renata']},
-   {id:'ma',nome:'Manicure',min:45,preco:35,cat:'unhas',pros:['julia']},
-   {id:'pm',nome:'Pé e mão',min:75,preco:60,cat:'unhas',pros:['julia']},
-   {id:'so',nome:'Design de sobrancelha',min:30,preco:40,cat:'sobrancelha',pros:['julia']}]},
- {id:'navalha',art:'da',nome:'Barbearia Navalha de Ouro',tipo:'Barbearia',nota:4.8,aval:528,dist:'800 m',end:'Av. Brasil, 455 — Vila Nova',cor:['#1f2937','#b7791f'],e:'💈',nomes:NOMES_M,
-  sobre:'Corte na tesoura e na máquina, barba com toalha quente. Cerveja gelada por conta da casa.',
+ {id:'navalha',art:'da',nome:'Barbearia Navalha de Ouro',tipo:'Barbearia',nota:4.9,aval:528,dist:'800 m',end:'Av. Brasil, 455 — Centro',cor:['#1f2937','#b7791f'],e:'💈',nomes:NOMES_M,
+  sobre:'Corte de cabelo, barba e sobrancelha. Atendimento com hora marcada, sem fila.',
   pros:[{id:'diego',nome:'Diego',f:'Barbeiro',c:'#b7791f'},{id:'rafa',nome:'Rafael',f:'Barbeiro',c:'#2563eb'},{id:'thiago',nome:'Thiago',f:'Barbeiro',c:'#059669'}],
   servs:[
-   {id:'cm',nome:'Corte masculino',min:30,preco:45,cat:'barba',pros:['diego','rafa','thiago']},
-   {id:'ba',nome:'Barba com toalha quente',min:30,preco:35,cat:'barba',pros:['diego','rafa','thiago']},
-   {id:'cb',nome:'Corte + barba',min:60,preco:70,cat:'barba',pros:['diego','rafa','thiago']},
-   {id:'pz',nome:'Pezinho e acabamento',min:15,preco:15,cat:'barba',pros:['diego','rafa','thiago']},
-   {id:'pi',nome:'Pigmentação de barba',min:45,preco:50,cat:'barba',pros:['diego']},
-   {id:'sm',nome:'Sobrancelha masculina',min:15,preco:20,cat:'sobrancelha',pros:['rafa','thiago']}]},
- {id:'fada',art:'da',nome:'Esmalteria Mãos de Fada',tipo:'Esmalteria',nota:4.9,aval:197,dist:'2,4 km',end:'Rua Sete de Setembro, 88 — Jardim Europa',cor:['#db2777','#f9a8d4'],e:'💅',nomes:NOMES_F,
-  sobre:'Unhas em gel, alongamento e esmaltação com material esterilizado em autoclave.',
-  pros:[{id:'paula',nome:'Paula',f:'Manicure',c:'#db2777'},{id:'kelly',nome:'Kelly',f:'Nail designer',c:'#7c3aed'}],
-  servs:[
-   {id:'mn',nome:'Manicure',min:45,preco:35,cat:'unhas',pros:['paula','kelly']},
-   {id:'pe',nome:'Pedicure',min:45,preco:40,cat:'unhas',pros:['paula','kelly']},
-   {id:'pmf',nome:'Pé e mão',min:75,preco:65,cat:'unhas',pros:['paula','kelly']},
-   {id:'eg',nome:'Esmaltação em gel',min:60,preco:70,cat:'unhas',pros:['paula','kelly']},
-   {id:'al',nome:'Alongamento em gel',min:120,preco:150,cat:'unhas',pros:['kelly']},
-   {id:'mt',nome:'Manutenção do alongamento',min:90,preco:100,cat:'unhas',pros:['kelly']}]},
- {id:'zen',art:'do',nome:'Espaço Zen Massagem & Estética',tipo:'Massagem e estética',nota:5.0,aval:143,dist:'3,1 km',end:'Rua Ipê Amarelo, 17 — Parque das Árvores',cor:['#0f766e','#5eead4'],e:'💆',nomes:NOMES_F.concat(NOMES_M),
-  sobre:'Massoterapia, drenagem e limpeza de pele em ambiente climatizado e silencioso.',
-  pros:[{id:'marcos',nome:'Marcos',f:'Massoterapeuta',c:'#0f766e'},{id:'livia',nome:'Lívia',f:'Esteticista',c:'#c2410c'}],
-  servs:[
-   {id:'mr',nome:'Massagem relaxante',min:60,preco:120,cat:'massagem',pros:['marcos','livia']},
-   {id:'pq',nome:'Massagem com pedras quentes',min:75,preco:140,cat:'massagem',pros:['marcos']},
-   {id:'dl',nome:'Drenagem linfática',min:60,preco:110,cat:'massagem',pros:['livia','marcos']},
-   {id:'lp',nome:'Limpeza de pele',min:90,preco:150,cat:'estetica',pros:['livia']},
-   {id:'sz',nome:'Design de sobrancelha com henna',min:30,preco:45,cat:'sobrancelha',pros:['livia']}]}
+   {id:'corte',nome:'Corte de cabelo',min:30,preco:45,cat:'cabelo',pros:['diego','rafa','thiago']},
+   {id:'barba',nome:'Barba',min:30,preco:35,cat:'barba',pros:['diego','rafa','thiago']},
+   {id:'sobr',nome:'Sobrancelha',min:15,preco:20,cat:'sobrancelha',pros:['diego','rafa','thiago']}]}
 ];
 const ABRE={1:[9,19],2:[9,19],3:[9,19],4:[9,19],5:[9,19],6:[9,15]}; // domingo fechado
 const STEP=30;
@@ -225,7 +191,7 @@ const getS=(b,id)=>b.servs.find(s=>s.id===id);
 const getP=(b,id)=>b.pros.find(p=>p.id===id);
 function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const KEY='horario-certo-demo-v1';
+const KEY='horario-certo-demo-v2';
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2400)}
 
 /* ================= Agenda de exemplo (gerada para parecer real) ================= */
@@ -261,7 +227,7 @@ function carregar(){
   // um horário passado "seu" para mostrar o reagendar e avaliar
   if(!meus.length){
    const d=addD(parse(hoje()),-12);while(!ABRE[d.getDay()])d.setDate(d.getDate()-1);
-   DB.ag.push({id:'meu-ex',biz:'bella',serv:'cf',pro:'carla',data:ymd(d),hora:'10:00',cliente:'Você',tel:'',status:'concluido',origem:'app',mine:1,demo:0});
+   DB.ag.push({id:'meu-ex',biz:BIZ[0].id,serv:BIZ[0].servs[0].id,pro:BIZ[0].pros[0].id,data:ymd(d),hora:'10:00',cliente:'Você',tel:'',status:'concluido',origem:'app',mine:1,demo:0});
   }
   salvar();
  }
@@ -269,6 +235,7 @@ function carregar(){
 function salvar(){store.set(KEY,DB)}
 carregar();
 DB.precos=DB.precos||{};DB.pag=DB.pag||{};
+DB.ag=DB.ag.filter(a=>getB(a.biz)&&getS(getB(a.biz),a.serv)&&getP(getB(a.biz),a.pro));
 BIZ.forEach(b=>b.servs.forEach(s=>{const v=DB.precos[b.id+'.'+s.id];if(typeof v==='number'&&v>0)s.preco=v}));
 
 /* ================= Pagamento (Pix, débito, crédito) ================= */
@@ -319,7 +286,7 @@ const I={
 
 /* ================= Estado / navegação ================= */
 let S={tela:'home',cat:'todos',q:'',biz:null,serv:null,pro:'any',dia:null,slot:null,remarcar:null,meusTab:'prox',bizTab:'serv',
- pBiz:'bella',pDia:hoje(),pTab:'agenda'};
+ pBiz:BIZ[0].id,pDia:hoje(),pTab:'agenda'};
 const hist=[];
 function ir(tela,extra){hist.push(JSON.stringify(S));Object.assign(S,extra||{},{tela});render();window.scrollTo(0,0)}
 function voltar(){if(hist.length){S=JSON.parse(hist.pop());render();window.scrollTo(0,0)}else{S.tela='home';render()}}
@@ -340,7 +307,7 @@ function tHome(){
  <label class="search">${I.srch}<input id="q" placeholder="Buscar serviço ou estabelecimento" value="${esc(S.q)}" oninput="S.q=this.value;renderLista()"></label>
  <div class="cats">${CATS.map(c=>`<button class="cat ${S.cat===c.id?'on':''}" onclick="S.cat='${c.id}';render()"><i>${c.e}</i>${c.n}</button>`).join('')}</div>
  ${prox?cardProx(prox):`<div class="hero"><b>Sem fila, sem ligação.</b><p>Escolha o serviço, o profissional e o horário livre. A confirmação chega no seu WhatsApp.</p><button class="btn wh sm" onclick="abrirBiz('${BIZ[0].id}')">Agendar agora</button></div>`}
- <div class="sec"><h2>Perto de você</h2><span class="meta">${lista.length} lugares</span></div>
+ <div class="sec"><h2>${BIZ.length>1?'Perto de você':'Agende seu horário'}</h2><span class="meta">${BIZ.length>1?lista.length+' lugares':''}</span></div>
  <div id="lista">${listaHTML(lista)}</div>
  <div class="foot">Quer essa agenda no seu negócio?<br><a href="https://wa.me/${KELLER}?text=${encodeURIComponent('Olá! Vi a demonstração da agenda online Horário Certo e quero para o meu negócio.')}" target="_blank" rel="noopener">Fale com a Keller IA</a></div>
  ${navHTML('home')}`;
@@ -366,7 +333,7 @@ function tBiz(){const b=getB(S.biz);
  let corpo='';
  if(S.bizTab==='serv'){
   const cats=[...new Set(b.servs.map(s=>s.cat))];
-  corpo=cats.map(c=>`<div class="lbl">${CATS.find(x=>x.id===c).n}</div><div class="list">${b.servs.filter(s=>s.cat===c).map(s=>`<div class="row"><div class="in"><b>${esc(s.nome)}</b><span class="meta">${dur(s.min)}</span></div><div class="price">${brl(s.preco)}</div><button class="btn sm" onclick="iniciar('${s.id}')">Agendar</button></div>`).join('')}</div>`).join('');
+  corpo=b.servs.length===cats.length?`<div class="list">${b.servs.map(s=>`<div class="row"><div class="in"><b>${esc(s.nome)}</b><span class="meta">${dur(s.min)}</span></div><div class="price">${brl(s.preco)}</div><button class="btn sm" onclick="iniciar('${s.id}')">Agendar</button></div>`).join('')}</div>`:cats.map(c=>`<div class="lbl">${CATS.find(x=>x.id===c).n}</div><div class="list">${b.servs.filter(s=>s.cat===c).map(s=>`<div class="row"><div class="in"><b>${esc(s.nome)}</b><span class="meta">${dur(s.min)}</span></div><div class="price">${brl(s.preco)}</div><button class="btn sm" onclick="iniciar('${s.id}')">Agendar</button></div>`).join('')}</div>`).join('');
  }else if(S.bizTab==='precos'){
   corpo=tabelaHTML(b)+`<div class="pad" style="display:grid;gap:10px;margin-bottom:20px"><a class="btn gh w" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(tabelaTexto(b))}" target="_blank" rel="noopener">${I.wa} Mandar a tabela no WhatsApp</a></div>`;
  }else if(S.bizTab==='equipe'){
@@ -384,12 +351,12 @@ function tBiz(){const b=getB(S.biz);
 function tabelaHTML(b){
  const cats=[...new Set(b.servs.map(s=>s.cat))];
  return `<div class="list" style="padding:4px 0"><div style="padding:12px 14px 4px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Tabela de valores</b><span class="meta">${esc(b.nome)}</span></div>
- ${cats.map(c=>`<div class="lbl" style="padding:12px 14px 4px">${CATS.find(x=>x.id===c).n}</div>${b.servs.filter(s=>s.cat===c).map(s=>`<div style="display:flex;gap:8px;padding:7px 14px;align-items:baseline"><span style="flex:1">${esc(s.nome)} <span class="meta" style="display:inline">· ${dur(s.min)}</span></span><span style="flex:0 1 40px;border-bottom:1px dotted #cfcbe0;min-width:20px"></span><b>${brl(s.preco)}</b></div>`).join('')}`).join('')}
+ ${cats.map(c=>`${b.servs.length===cats.length?'':`<div class="lbl" style="padding:12px 14px 4px">${CATS.find(x=>x.id===c).n}</div>`}${b.servs.filter(s=>s.cat===c).map(s=>`<div style="display:flex;gap:8px;padding:7px 14px;align-items:baseline"><span style="flex:1">${esc(s.nome)} <span class="meta" style="display:inline">· ${dur(s.min)}</span></span><span style="flex:0 1 40px;border-bottom:1px dotted #cfcbe0;min-width:20px"></span><b>${brl(s.preco)}</b></div>`).join('')}`).join('')}
  <div class="meta" style="padding:12px 14px">💳 Pix, débito ou crédito em até 3x sem juros</div></div>`;
 }
 function tabelaTexto(b){
  const cats=[...new Set(b.servs.map(s=>s.cat))];
- return `*Tabela de valores — ${b.nome}*\n`+cats.map(c=>`\n*${CATS.find(x=>x.id===c).n}*\n`+b.servs.filter(s=>s.cat===c).map(s=>`• ${s.nome} (${dur(s.min)}) — ${brl(s.preco)}`).join('\n')).join('\n')+`\n\n💳 Pix, débito ou crédito em até 3x sem juros\n📅 Agende pelo link: ${location.origin+location.pathname}`;
+ return `*Tabela de valores — ${b.nome}*\n`+cats.map(c=>(b.servs.length===cats.length?(c===cats[0]?'\n':''):`\n*${CATS.find(x=>x.id===c).n}*\n`)+b.servs.filter(s=>s.cat===c).map(s=>`• ${s.nome} (${dur(s.min)}) — ${brl(s.preco)}`).join('\n')).join('\n')+`\n\n💳 Pix, débito ou crédito em até 3x sem juros\n📅 Agende pelo link: ${location.origin+location.pathname}`;
 }
 function abrirPagar(id){const a=DB.ag.find(x=>x.id===id);if(!a)return;S.pagId=id;S.pagMet=a.pg&&a.pg!=='local'?a.pg:'pix';ir('pagar')}
 function iniciar(sid,remarcar){
@@ -424,7 +391,7 @@ function confirmarSheet(){
  <label class="opt"><input type="radio" name="pg" value="pix" checked> <span style="flex:1">Pix <span class="meta">aprovação na hora</span></span><span class="tag">recomendado</span></label>
  <label class="opt"><input type="radio" name="pg" value="credito"> <span style="flex:1">Cartão de crédito <span class="meta">até 3x sem juros</span></span></label>
  <label class="opt"><input type="radio" name="pg" value="debito"> <span style="flex:1">Cartão de débito</span></label>
- <label class="opt"><input type="radio" name="pg" value="local"> <span style="flex:1">Pagar no salão</span></label>
+ <label class="opt"><input type="radio" name="pg" value="local"> <span style="flex:1">Pagar na barbearia</span></label>
  <div class="note" style="margin:10px 0 14px">${I.bell}<span>Você recebe a confirmação e um lembrete no WhatsApp 1 dia antes e 2 horas antes.</span></div>
  <button class="btn w" onclick="confirmar()">${S.remarcar?'Confirmar nova data':'Confirmar agendamento'}</button>`);
  setTimeout(()=>{const f=$('#fn');if(f&&!f.value)f.focus()},250);
@@ -464,16 +431,16 @@ function tPagar(){
   <div class="lbl">Pix copia e cola</div>
   <div class="pad" style="margin-bottom:12px"><div style="background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px;font-size:11.5px;word-break:break-all;color:var(--mut)" id="pixcod">${esc(cod)}</div></div>
   <div class="pad" style="display:grid;gap:10px;margin-bottom:20px"><button class="btn lt w" onclick="copiar('${esc(cod)}')">Copiar código Pix</button><button class="btn ok w" onclick="pagou('pix')">Já paguei</button>
-  <div class="note">${I.bell}<span>Quando o Pix cai, o horário fica marcado como pago no painel do salão e o cliente recebe o recibo no WhatsApp.</span></div></div>`;
+  <div class="note">${I.bell}<span>Quando o Pix cai, o horário fica marcado como pago no painel da barbearia e o cliente recebe o recibo no WhatsApp.</span></div></div>`;
  }else{
   const link=cfgPag(b.id).linkCartao;
   corpo=`<div class="list" style="padding:16px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div style="font-size:30px">💳</div><div><b>${PGN[met]}</b><div class="meta">${met==='credito'?'Em até 3x sem juros de '+brl(s.preco/3):'Desconta na hora da sua conta'}</div></div></div>
-  <div class="meta">Você vai para a página segura da maquininha do salão (Mercado Pago, InfinitePay, PagSeguro…). O salão não vê os dados do seu cartão.</div></div>
+  <div class="meta">Você vai para a página segura da maquininha da barbearia (Mercado Pago, InfinitePay, PagSeguro…). A barbearia não vê os dados do seu cartão.</div></div>
   <div class="pad" style="display:grid;gap:10px;margin-bottom:20px">${link?`<a class="btn w" style="text-decoration:none" href="${esc(link)}" target="_blank" rel="noopener" onclick="setTimeout(()=>pagou('${met}',true),800)">Pagar ${brl(s.preco)} no cartão</a>`:`<button class="btn w" onclick="simularCartao('${met}')">Pagar ${brl(s.preco)} no cartão</button><div class="meta" style="justify-content:center">Demonstração: o pagamento é simulado</div>`}</div>`;
  }
  return `<header class="top"><button class="ico" onclick="if(hist.length)voltar();else{S.okId=S.pagId;S.tela='ok';render()}" aria-label="Voltar">${I.back}</button><h1>Pagamento</h1></header>
  ${resumo}${tabs}${corpo}
- <div class="pad" style="text-align:center;margin-bottom:30px"><button class="link" onclick="pgLocal()">Prefiro pagar no salão</button></div>`;
+ <div class="pad" style="text-align:center;margin-bottom:30px"><button class="link" onclick="pgLocal()">Prefiro pagar na barbearia</button></div>`;
 }
 function copiar(t){try{navigator.clipboard.writeText(t).then(()=>toast('Código Pix copiado'),()=>toast('Selecione o código e copie'))}catch(e){toast('Selecione o código e copie')}}
 function simularCartao(m){sheet(`<div style="text-align:center;padding:20px 0"><div style="font-size:34px">💳</div><h3 style="margin:10px 0 4px">Processando pagamento…</h3><div class="meta" style="justify-content:center">Aguarde alguns segundos</div></div>`);setTimeout(()=>{fecharSheet();pagou(m)},1600)}
@@ -488,7 +455,7 @@ function tOk(){
   <div class="row"><div class="in"><span class="meta">Serviço</span><b>${esc(s.nome)}</b></div><div class="price">${brl(s.preco)}</div></div>
   <div class="row"><div class="in"><span class="meta">Quando</span><b>${fmtD(a.data)} às ${a.hora}</b></div></div>
   <div class="row"><div class="in"><span class="meta">Com</span><b>${esc(p.nome)} — ${esc(b.nome)}</b></div></div>
-  <div class="row"><div class="in"><span class="meta">Pagamento</span><b>${a.pago?esc(PGN[a.pg]||'Pago'):a.pg&&a.pg!=='local'?esc(PGN[a.pg])+' (pendente)':'No salão'}</b></div>${a.pago?'<span class="tag">Pago</span>':a.pg&&a.pg!=='local'?`<button class="btn sm" onclick="abrirPagar('${a.id}')">Pagar agora</button>`:''}</div>
+  <div class="row"><div class="in"><span class="meta">Pagamento</span><b>${a.pago?esc(PGN[a.pg]||'Pago'):a.pg&&a.pg!=='local'?esc(PGN[a.pg])+' (pendente)':'Na barbearia'}</b></div>${a.pago?'<span class="tag">Pago</span>':a.pg&&a.pg!=='local'?`<button class="btn sm" onclick="abrirPagar('${a.id}')">Pagar agora</button>`:''}</div>
  </div>
  <div style="text-align:left"><div class="meta" style="margin-bottom:2px">Mensagem que o cliente recebe:</div><div class="msg">${esc(msg)}</div></div>
  <div style="display:grid;gap:10px;margin-top:20px">
@@ -550,8 +517,8 @@ function tPainel(){
  else if(S.pTab==='precos')corpo=precosHTML(b);
  else corpo=lembretesHTML(b);
  return `<div class="demo">Demonstração — os dados são de exemplo</div>
- <div class="ptop"><div style="display:flex;align-items:center;gap:10px"><div class="logo" style="background:#ffffff26">${I.shop}</div><div style="flex:1"><b style="font-size:17px">Painel do dono</b><div style="font-size:12px;opacity:.8">O que o salão vê, em tempo real</div></div>${novos?`<button class="btn wh sm" onclick="verNovos()">🔔 ${novos} novo${novos>1?'s':''}</button>`:''}</div>
- <select onchange="S.pBiz=this.value;render()" aria-label="Estabelecimento">${BIZ.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
+ <div class="ptop"><div style="display:flex;align-items:center;gap:10px"><div class="logo" style="background:#ffffff26">${I.shop}</div><div style="flex:1"><b style="font-size:17px">Painel do dono</b><div style="font-size:12px;opacity:.8">O que a barbearia vê, em tempo real</div></div>${novos?`<button class="btn wh sm" onclick="verNovos()">🔔 ${novos} novo${novos>1?'s':''}</button>`:''}</div>
+ ${BIZ.length>1?'':`<div style="margin-top:10px;font-weight:600">${esc(b.nome)}</div>`}<select ${BIZ.length>1?'':'hidden'} onchange="S.pBiz=this.value;render()" aria-label="Estabelecimento">${BIZ.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
  <div class="kpis"><div class="kpi"><small>Atendimentos</small><b>${doDia.length}</b></div><div class="kpi"><small>Faturamento</small><b>${brl(fat).replace(',00','')}</b></div><div class="kpi"><small>Ocupação</small><b>${minTot?Math.round(minUso/minTot*100):0}%</b></div></div></div>
  <div class="tabs" style="padding-top:12px">${[['agenda','Agenda'],['zap','WhatsApp'],['precos','Preços e pagamento'],['clientes','Clientes'],['lemb','Lembretes']].map(t=>`<button class="${S.pTab===t[0]?'on':''}" onclick="S.pTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
  ${S.pTab==='agenda'?`<div class="days">${dias.map(x=>{const dd=parse(x);return `<button class="day ${x===ds?'on':''}" onclick="S.pDia='${x}';render()">${x===hoje()?'hoje':DS[dd.getDay()]}<b>${dd.getDate()}</b></button>`}).join('')}</div>`:''}
@@ -583,7 +550,7 @@ function detalhe(id){
   <div class="row"><div class="in"><span class="meta">Quando</span><b>${fmtD(a.data)} · ${a.hora} – ${hm(toM(a.hora)+s.min)}</b></div></div>
   <div class="row"><div class="in"><span class="meta">Profissional</span><b>${esc(p.nome)}</b></div>${st}</div>
   <div class="row"><div class="in"><span class="meta">Origem</span><b>${a.origem==='app'?'Cliente agendou sozinho pelo app':a.origem==='whatsapp'?'Assistente marcou pelo WhatsApp':'Marcado no balcão'}</b></div></div>
-  <div class="row"><div class="in"><span class="meta">Pagamento</span><b>${a.pago?esc(PGN[a.pg]||'Pago'):a.status==='concluido'?'Pago no salão':a.pg&&a.pg!=='local'?esc(PGN[a.pg])+' — aguardando':'No salão'}</b></div>${a.pago||a.status==='concluido'?'<span class="tag">Pago</span>':'<span class="tag a">A receber</span>'}</div>
+  <div class="row"><div class="in"><span class="meta">Pagamento</span><b>${a.pago?esc(PGN[a.pg]||'Pago'):a.status==='concluido'?'Pago na barbearia':a.pg&&a.pg!=='local'?esc(PGN[a.pg])+' — aguardando':'Na barbearia'}</b></div>${a.pago||a.status==='concluido'?'<span class="tag">Pago</span>':'<span class="tag a">A receber</span>'}</div>
  </div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
   ${a.status==='confirmado'?`<button class="btn ok" onclick="mudar('${id}','concluido')">${I.ok.replace('<svg','<svg width="18" height="18"')} Atendido</button><button class="btn rd" onclick="mudar('${id}','faltou')">Faltou</button>`:`<button class="btn gh" style="grid-column:1/-1" onclick="mudar('${id}','confirmado')">Desfazer status</button>`}
@@ -637,7 +604,7 @@ function lembretesHTML(b){
  const am=ymd(addD(parse(hoje()),1));
  let alvo=am;for(let k=1;k<8;k++){const x=ymd(addD(parse(hoje()),k));if(ABRE[parse(x).getDay()]){alvo=x;break}}
  const l=DB.ag.filter(a=>a.biz===b.id&&a.data===alvo&&a.status==='confirmado').sort((x,y)=>x.hora.localeCompare(y.hora));
- const msg=a=>{const s=getS(b,a.serv),p=getP(b,a.pro);return `Oi, ${a.cliente.split(' ')[0]}! Passando para lembrar do seu horário ${fmtD(alvo).toLowerCase()} às ${a.hora} 💜\n${s.nome} com ${p.nome} — ${b.nome}\n\nResponda 1 para CONFIRMAR ou 2 para REMARCAR.`};
+ const msg=a=>{const s=getS(b,a.serv),p=getP(b,a.pro);return `Oi, ${a.cliente.split(' ')[0]}! Passando para lembrar do seu horário ${fmtD(alvo).toLowerCase()} às ${a.hora} 💈\n${s.nome} com ${p.nome} — ${b.nome}\n\nResponda 1 para CONFIRMAR ou 2 para REMARCAR.`};
  return `<div class="note" style="margin:0 16px 14px">${I.bell}<span><b>Funciona sozinho:</b> todo dia às 18h o sistema manda o lembrete no WhatsApp de quem tem horário no dia seguinte, e de novo 2 horas antes. Quem responde 2 recebe o link para remarcar. Isso derruba as faltas.</span></div>
  <div class="sec"><h2>${fmtD(alvo)}: ${l.length} lembrete${l.length===1?'':'s'}</h2><span class="tag">Programado 18:00</span></div>
  ${l.length?l.slice(0,12).map(a=>`<div class="appt" style="gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(a.cliente)}</b><span class="meta">${esc(a.tel)}</span></div><div class="msg">${esc(msg(a))}</div></div>`).join(''):`<div class="empty"><i>📭</i>Nenhum horário marcado para esse dia ainda.</div>`}`;
@@ -653,10 +620,10 @@ function precosHTML(b){
  <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px">
   <button class="btn gh" onclick="sheet(tabelaHTML(getB('${b.id}')).replace('class=&quot;list&quot;','class=&quot;list&quot; style=&quot;margin:0&quot;'))">Ver tabela</button>
   <a class="btn gh" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(tabelaTexto(b))}" target="_blank" rel="noopener">${I.wa} Enviar tabela</a></div>
- <div class="sec"><h2>Como o salão recebe</h2>${dm?'<span class="tag a">demonstração</span>':'<span class="tag">configurado</span>'}</div>
+ <div class="sec"><h2>Como a barbearia recebe</h2>${dm?'<span class="tag a">demonstração</span>':'<span class="tag">configurado</span>'}</div>
  <div class="list" style="padding:14px">
-  <div class="note" style="margin-bottom:12px">💸<span><b>Pix:</b> o QR Code sai sozinho com o valor de cada serviço e o dinheiro cai direto na conta do salão, sem taxa. <b>Débito e crédito:</b> usa o link de pagamento da maquininha que o salão já tem (Mercado Pago, InfinitePay, PagSeguro, Stone…).</span></div>
-  <label class="fld">Chave Pix do salão<input id="cpix" value="${esc(dm?'':c.chave)}" placeholder="CNPJ, celular, e-mail ou chave aleatória"></label>
+  <div class="note" style="margin-bottom:12px">💸<span><b>Pix:</b> o QR Code sai sozinho com o valor de cada serviço e o dinheiro cai direto na conta da barbearia, sem taxa. <b>Débito e crédito:</b> usa o link de pagamento da maquininha que a barbearia já tem (Mercado Pago, InfinitePay, PagSeguro, Stone…).</span></div>
+  <label class="fld">Chave Pix da barbearia<input id="cpix" value="${esc(dm?'':c.chave)}" placeholder="CNPJ, celular, e-mail ou chave aleatória"></label>
   <label class="fld">Nome que aparece no Pix<input id="cnome" value="${esc(c.nome)}" maxlength="25"></label>
   <label class="fld">Cidade<input id="ccid" value="${esc(c.cidade)}" maxlength="15"></label>
   <label class="fld">Link de pagamento no cartão (opcional)<input id="clink" value="${esc(c.linkCartao||'')}" placeholder="https://link.mercadopago.com.br/..." inputmode="url"></label>
@@ -672,7 +639,7 @@ function salvarPag(bid){
  if(ch)o.chave=ch;DB.pag[bid]=o;salvar();toast('Forma de recebimento salva');render();
 }
 
-/* ================= WhatsApp do salão (assistente que só entra em agenda/preço/pagamento) ================= */
+/* ================= WhatsApp da barbearia (assistente que só entra em agenda/preço/pagamento) ================= */
 const Z={ct:'cli',como:'cliente',conv:{},ctx:{},ligado:true};
 function contatos(b){const m=b.nomes===NOMES_M;return [
  {id:'cli',nome:m?'Lucas Andrade':'Mariana Lopes',tel:'(14) 99712-3344',tipo:'Cliente',c:'#8b5cf6',
@@ -684,7 +651,7 @@ const agoraHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinu
 function zfmt(t){return esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<u style="color:#027eb5;word-break:break-all">$1</u>')}
 function msgsHTML(b){
  const l=Z.conv[zk(b)]||[];
- if(!l.length)return `<div style="text-align:center;margin:30px 10px;color:#54656f;font-size:13px">Toque numa mensagem abaixo (ou escreva) como se fosse <b>${esc(contatos(b).find(c=>c.id===Z.ct).nome)}</b> mandando no WhatsApp do salão.</div>`;
+ if(!l.length)return `<div style="text-align:center;margin:30px 10px;color:#54656f;font-size:13px">Toque numa mensagem abaixo (ou escreva) como se fosse <b>${esc(contatos(b).find(c=>c.id===Z.ct).nome)}</b> mandando no WhatsApp da barbearia.</div>`;
  return l.map((m,i)=>{
   if(m.de==='sys')return `<div style="text-align:center;margin:8px 0"><span style="display:inline-block;background:#fff3c4;color:#5c4a00;font-size:12px;border-radius:8px;padding:5px 10px;max-width:92%">${zfmt(m.txt)}</span>${m.acoes?`<div>${m.acoes.map(a=>`<button class="link" style="font-size:12.5px;margin-top:4px" onclick="${a.fn}">${esc(a.t)}</button>`).join('')}</div>`:''}</div>`;
   if(m.de==='dig')return `<div style="display:flex;justify-content:flex-end;margin:4px 0"><div style="background:#d9fdd3;border-radius:10px;padding:8px 12px;color:#54656f;font-size:13px">digitando…</div></div>`;
@@ -698,7 +665,7 @@ function msgsHTML(b){
 function zapHTML(b){
  const cs=contatos(b);const c=cs.find(x=>x.id===Z.ct);const ctx=Z.ctx[zk(b)]||{};
  const pausado=ctx.pausa&&ctx.pausa>Date.now();
- return `<div class="note" style="margin:0 16px 12px">🤖<span><b>Ligado no WhatsApp do salão.</b> O assistente só entra quando o assunto é <b>horário, preço ou pagamento</b>. Conversa de família, amigos e fornecedor ele não responde. Se você mesmo responder, ele fica quieto naquela conversa.</span></div>
+ return `<div class="note" style="margin:0 16px 12px">🤖<span><b>Ligado no WhatsApp da barbearia.</b> O assistente só entra quando o assunto é <b>horário, preço ou pagamento</b>. Conversa de família, amigos e fornecedor ele não responde. Se você mesmo responder, ele fica quieto naquela conversa.</span></div>
  <div class="tabs">${cs.map(x=>`<button class="${x.id===Z.ct?'on':''}" onclick="Z.ct='${x.id}';render()">${esc(x.nome.split(' — ')[0])} <span style="opacity:.6;font-size:12px">· ${x.tipo}</span></button>`).join('')}</div>
  <div style="margin:0 12px 14px;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 20px #2a1d6a14">
   <div style="background:#075e54;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px">
@@ -720,7 +687,7 @@ function zPush(b,m){const k=zk(b);(Z.conv[k]=Z.conv[k]||[]).push(Object.assign({
 function zRender(b){const el=$('#zapmsgs');if(el){el.innerHTML=msgsHTML(b);el.scrollTop=el.scrollHeight}}
 function zBot(b,txt,acoes,extra){
  const k=zk(b);const ctx=Z.ctx[k];
- if(!ctx.apresentou){ctx.apresentou=1;const c=contatos(b).find(x=>x.id===Z.ct);txt=`Oi, ${c.nome.split(' ')[0]}! Aqui é a assistente virtual ${b.art} *${b.nome}* 💜\n\n`+txt}
+ if(!ctx.apresentou){ctx.apresentou=1;const c=contatos(b).find(x=>x.id===Z.ct);txt=`Oi, ${c.nome.split(' ')[0]}! Aqui é a assistente virtual ${b.art} *${b.nome}* 💈\n\n`+txt}
  zPush(b,{de:'dig'});
  setTimeout(()=>{const l=Z.conv[k];const i=l.findIndex(m=>m.de==='dig');if(i>=0)l.splice(i,1);l.push({h:agoraHM(),de:'bot',txt,acoes});if(extra)l.push(Object.assign({h:agoraHM(),de:'sys'},extra));zRender(b)},900);
 }
@@ -792,14 +759,14 @@ function zCerebro(b,ctx,raw){
   if(num==='1'||tem(t,/ (cancelar|cancela|desmarcar|desmarca) /)&&!tem(t,RE.remarc)){a.status='cancelado';a.novo=1;a.visto=0;salvar();ctx.etapa=null;ctx.ativo=1;zBot(b,`Cancelado ✅ O horário de ${dCurto(a.data)} às ${a.hora} ficou livre.\n\nQuando quiser marcar de novo, é só me chamar 😊`,null,{txt:`❌ ${a.cliente} cancelou pelo WhatsApp. O horário foi liberado na agenda.`,acoes:[{t:'Ver na agenda',fn:`S.pTab='agenda';S.pDia='${a.data}';render()`}]});return 1}
   if(num==='2'||tem(t,RE.remarc)){ctx.remarcar=a.id;ctx.serv=a.serv;ctx.etapa=null;return zOferecer(b,ctx,dia,per,hora)}
  }
- if(ctx.etapa==='querMarcar'){ctx.etapa=null;if(tem(t,RE.sim)||dia||per||hora!=null)return zOferecer(b,ctx,dia,per,hora)}
+ if(ctx.etapa==='querMarcar'){ctx.etapa=null;if(!tem(t,RE.preco)&&!tem(t,RE.cancel)&&tem(t,RE.sim)||dia||per||hora!=null)return zOferecer(b,ctx,dia,per,hora)}
  // 2) assunto novo: só entra se for agenda, preço ou pagamento
  if(tem(t,RE.cancel)){
   const a=proxAg(b,c.nome);ctx.ativo=1;
   if(!a){zBot(b,'Procurei aqui e não encontrei nenhum horário marcado no seu nome 🤔\n\nQuer que eu veja um horário livre pra você?');ctx.etapa='querMarcar';return 1}
   const s=getS(b,a.serv),p=getP(b,a.pro);ctx.alvo=a.id;
   if(tem(t,RE.remarc)){ctx.remarcar=a.id;ctx.serv=a.serv;return zOferecer(b,ctx,dia,per,hora,`Sem problema! Seu horário atual é *${s.nome}* ${dCurto(a.data).toLowerCase()} às ${a.hora}.\n\n`)}
-  ctx.etapa='cancel';zBot(b,`Encontrei seu horário:\n\n💇 *${s.nome}* com ${p.nome}\n📅 ${dCurto(a.data)} às ${a.hora}\n\nResponda:\n1️⃣ para *cancelar*\n2️⃣ para *remarcar* para outro dia`);return 1}
+  ctx.etapa='cancel';zBot(b,`Encontrei seu horário:\n\n✂️ *${s.nome}* com ${p.nome}\n📅 ${dCurto(a.data)} às ${a.hora}\n\nResponda:\n1️⃣ para *cancelar*\n2️⃣ para *remarcar* para outro dia`);return 1}
  if(tem(t,RE.preco)&&(serv||tem(t,RE.precoG))){
   ctx.ativo=1;
   if(serv){ctx.serv=serv.id;ctx.etapa='querMarcar';zBot(b,`*${serv.nome}* custa *${brl(serv.preco)}* e leva ${dur(serv.min)}.\n\nDá pra pagar por Pix, débito ou crédito em até 3x 💳\n\nQuer que eu veja um horário pra você?`);return 1}
@@ -807,18 +774,18 @@ function zCerebro(b,ctx,raw){
  if(tem(t,RE.pagar)){
   const a=proxAg(b,c.nome);
   if(a&&!a.pago){ctx.ativo=1;const s=getS(b,a.serv);zBot(b,`Você pode pagar seu horário de ${dCurto(a.data).toLowerCase()} às ${a.hora} (*${s.nome}*, ${brl(s.preco)}) por Pix, débito ou crédito em até 3x, neste link:\n👉 ${linkPagar(a.id)}`,[{t:'💳 Abrir link de pagamento',fn:`abrirPagar('${a.id}')`}]);return 1}
-  if(tem(t,RE.pagarQ)||a){ctx.ativo=1;zBot(b,a&&a.pago?'Seu horário já está pago ✅ Te esperamos!':'Aceitamos *Pix*, *cartão de débito* e *crédito em até 3x sem juros* 💳\n\nQuando você marca o horário eu já te mando o link pra pagar. Se preferir, paga aqui no salão.\n\nQuer que eu veja um horário pra você?');if(!a)ctx.etapa='querMarcar';return 1}
+  if(tem(t,RE.pagarQ)||a){ctx.ativo=1;zBot(b,a&&a.pago?'Seu horário já está pago ✅ Te esperamos!':'Aceitamos *Pix*, *cartão de débito* e *crédito em até 3x sem juros* 💳\n\nQuando você marca o horário eu já te mando o link pra pagar. Se preferir, paga aqui na barbearia.\n\nQuer que eu veja um horário pra você?');if(!a)ctx.etapa='querMarcar';return 1}
  }
  if(tem(t,RE.verbo)||(serv&&(tem(t,RE.quer)||dia||hora!=null))){ctx.ativo=1;if(serv)ctx.serv=serv.id;else if(!ctx.remarcar)ctx.serv=null;ctx.remarcar=null;
   if(!ctx.serv){ctx.etapa='serv';ctx.dia=dia;ctx.per=per;zBot(b,'Claro! Qual serviço você quer fazer?\n\n'+b.servs.map((s,i)=>`${NUM[i+1]||i+1+'.'} ${s.nome} — ${brl(s.preco)}`).join('\n')+'\n\nÉ só responder com o número 😊');return 1}
   return zOferecer(b,ctx,dia,per,hora)}
- if(ctx.ativo&&tem(t,RE.obg)){ctx.ativo=0;ctx.etapa=null;zBot(b,'Imagina! Qualquer coisa é só chamar 💜');return 1}
+ if(ctx.ativo&&tem(t,RE.obg)){ctx.ativo=0;ctx.etapa=null;zBot(b,'Imagina! Qualquer coisa é só chamar 💈');return 1}
  return 0;
 }
 function zOferecer(b,ctx,dia,per,hora,pre){
  const s=getS(b,ctx.serv);dia=dia||ctx.dia||null;per=per||ctx.per||null;ctx.dia=null;ctx.per=null;pre=pre||'';
  let aviso='';
- if(dia&&!ABRE[parse(dia).getDay()]){aviso=`${fmtD(dia).split(',')[0]} o salão fica fechado. `;dia=null}
+ if(dia&&!ABRE[parse(dia).getDay()]){aviso=`${fmtD(dia).split(',')[0]} a barbearia fica fechado. `;dia=null}
  const filtra=l=>per?l.filter(x=>per==='manha'?x.t<12*60:per==='tarde'?x.t>=12*60&&x.t<18*60:x.t>=18*60):l;
  let ds=dia,l=[];
  if(ds){l=filtra(horariosLivres(b,s,'any',ds,ctx.remarcar));if(!l.length){aviso+=`${dCurto(ds)}${per?' de '+(per==='manha'?'manhã':per):''} já está tudo ocupado 😕 `}}
@@ -839,7 +806,7 @@ function zMarcar(b,ctx,o){
  else{a={id:'w'+Date.now(),biz:b.id,serv:s.id,pro:o.pro,data:o.ds,hora:hm(o.t),cliente:c.nome,tel:c.tel,status:'confirmado',origem:'whatsapp',novo:1,pg:null,pago:false};DB.ag.push(a)}
  salvar();const rem=!!ctx.remarcar;ctx.etapa=null;ctx.remarcar=null;ctx.ativo=1;
  const p=getP(b,o.pro);
- zBot(b,`Prontinho, ${c.nome.split(' ')[0]}! ✅ Seu horário está ${rem?'remarcado':'marcado'}:\n\n💇 *${s.nome}* com ${p.nome}\n📅 ${dCurto(o.ds)} às ${hm(o.t)}\n💰 ${brl(s.preco)}\n\n`+(a.pago?'Seu pagamento continua valendo 😉':`Pra garantir sua vaga, você já pode pagar por *Pix, débito ou crédito* (até 3x):\n👉 ${linkPagar(a.id)}\n\nSe preferir, paga aqui no salão.`)+`\n\nUm dia antes eu te mando um lembrete 😉`,
+ zBot(b,`Prontinho, ${c.nome.split(' ')[0]}! ✅ Seu horário está ${rem?'remarcado':'marcado'}:\n\n✂️ *${s.nome}* com ${p.nome}\n📅 ${dCurto(o.ds)} às ${hm(o.t)}\n💰 ${brl(s.preco)}\n\n`+(a.pago?'Seu pagamento continua valendo 😉':`Pra garantir sua vaga, você já pode pagar por *Pix, débito ou crédito* (até 3x):\n👉 ${linkPagar(a.id)}\n\nSe preferir, paga aqui na barbearia.`)+`\n\nUm dia antes eu te mando um lembrete 😉`,
   a.pago?null:[{t:'💳 Abrir link de pagamento',fn:`abrirPagar('${a.id}')`}],
   {txt:`📅 ${rem?'Remarcado':'Novo horário'} na agenda: ${c.nome}, ${s.nome}, ${dCurto(o.ds).toLowerCase()} às ${hm(o.t)} com ${p.nome}.`,acoes:[{t:'Ver na agenda',fn:`S.pTab='agenda';S.pDia='${o.ds}';render()`}]});
  return 1;
