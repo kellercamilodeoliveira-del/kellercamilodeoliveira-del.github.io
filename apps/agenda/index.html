@@ -157,7 +157,7 @@ const NOMES_M=['André','Bruno','Caio','Danilo','Eduardo','Felipe','Gustavo','He
 const SOBRE=['Silva','Souza','Oliveira','Santos','Lima','Costa','Pereira','Almeida','Ribeiro','Martins','Rocha','Carvalho','Gomes','Barbosa'];
 const BIZ=[
  {id:'navalha',art:'da',nome:'Barbearia Navalha de Ouro',tipo:'Barbearia',nota:4.9,aval:528,dist:'800 m',end:'Av. Brasil, 455 — Centro',cor:['#1f2937','#b7791f'],e:'💈',nomes:NOMES_M,
-  sobre:'Corte de cabelo, barba e sobrancelha. Atendimento com hora marcada, sem fila.',
+  sobre:'Corte de cabelo, barba e sobrancelha. De segunda a quinta com hora marcada, sem fila. Sexta e sábado por ordem de chegada.',
   pros:[{id:'diego',nome:'Diego',f:'Barbeiro',c:'#b7791f'}],
   servs:[
    {id:'corte',nome:'Corte de cabelo',min:30,preco:45,cat:'cabelo',pros:['diego']},
@@ -165,6 +165,10 @@ const BIZ=[
    {id:'sobr',nome:'Sobrancelha',min:15,preco:20,cat:'sobrancelha',pros:['diego']}]}
 ];
 const ABRE={1:[9,19],2:[9,19],3:[9,19],4:[9,19],5:[9,19],6:[9,15]}; // domingo fechado
+const DIAS_AG=[1,2,3,4]; // seg a qui com hora marcada; sexta e sábado: ordem de chegada
+const diasAg=bid=>{const v=typeof DB!=='undefined'&&DB&&DB.diasAg&&DB.diasAg[bid];return Array.isArray(v)?v:DIAS_AG};
+const agendavel=(bid,ds)=>{const w=parse(ds).getDay();return !!ABRE[w]&&diasAg(bid).includes(w)};
+const chegada=(bid,ds)=>{const w=parse(ds).getDay();return !!ABRE[w]&&!diasAg(bid).includes(w)};
 const STEP=30;
 const KELLER='5514988324456';
 
@@ -197,6 +201,10 @@ function toast(t){const el=document.createElement('div');el.className='toast';el
 /* ================= Agenda de exemplo (gerada para parecer real) ================= */
 let DB=store.get(KEY,null);
 const CORES=['#b7791f','#2563eb','#059669','#db2777','#7c3aed','#c2410c','#0891b2','#4b5563'];
+const NOMED=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+function faixa(l){l=[...l].sort();if(!l.length)return '';const seq=l.every((v,i)=>i===0||v===l[i-1]+1);return seq&&l.length>2?NOMED[l[0]]+' a '+NOMED[l[l.length-1]]:l.map(x=>NOMED[x]).join(', ').replace(/, ([^,]*)$/,' e $1')}
+const diasLista=bid=>faixa(diasAg(bid));
+const chegadaLista=bid=>{const t=faixa(Object.keys(ABRE).map(Number).filter(w=>!diasAg(bid).includes(w)));return t[0].toUpperCase()+t.slice(1)};
 const ativos=b=>b.pros.filter(p=>p.ativo!==false);
 function syncServs(b){b.servs.forEach(s=>{s.pros=ativos(b).filter(p=>!p.servs||p.servs.includes(s.id)).map(p=>p.id)})}
 BIZ.forEach(b=>{const eq=DB&&DB.equipe&&DB.equipe[b.id];if(Array.isArray(eq)&&eq.length)b.pros=eq;syncServs(b)});
@@ -204,7 +212,7 @@ function gerarDemo(){
  const out=[];const base=parse(hoje());
  BIZ.forEach(b=>{
   for(let k=-10;k<=10;k++){
-   const d=addD(base,k);const h=ABRE[d.getDay()];if(!h)continue;const ds=ymd(d);
+   const d=addD(base,k);const h=ABRE[d.getDay()];if(!h)continue;const ds=ymd(d);if(!agendavel(b.id,ds))continue;
    ativos(b).forEach(p=>{
     const r=rng(b.id+p.id+ds);let t=h[0]*60;const fim=h[1]*60;
     const cheio=k<=0?.72:k<=2?.62:k<=5?.42:.22;
@@ -227,10 +235,10 @@ function gerarDemo(){
 function carregar(){
  if(!DB||DB.dia!==hoje()){
   const meus=(DB?.ag||[]).filter(a=>!a.demo);
-  DB={dia:hoje(),ag:gerarDemo().concat(meus),perfil:DB?.perfil||{nome:'',tel:''},aval:DB?.aval||{},precos:DB?.precos||{},pag:DB?.pag||{},equipe:DB?.equipe||{}};
+  DB={dia:hoje(),ag:gerarDemo().concat(meus),perfil:DB?.perfil||{nome:'',tel:''},aval:DB?.aval||{},precos:DB?.precos||{},pag:DB?.pag||{},equipe:DB?.equipe||{},diasAg:DB?.diasAg||{}};
   // um horário passado "seu" para mostrar o reagendar e avaliar
   if(!meus.length){
-   const d=addD(parse(hoje()),-12);while(!ABRE[d.getDay()])d.setDate(d.getDate()-1);
+   const d=addD(parse(hoje()),-12);while(!agendavel(BIZ[0].id,ymd(d)))d.setDate(d.getDate()-1);
    DB.ag.push({id:'meu-ex',biz:BIZ[0].id,serv:BIZ[0].servs[0].id,pro:BIZ[0].pros[0].id,data:ymd(d),hora:'10:00',cliente:'Você',tel:'',status:'concluido',origem:'app',mine:1,demo:0});
   }
   salvar();
@@ -267,7 +275,7 @@ function ocupado(bid,pid,ds,ini,min,ignorar){
  return DB.ag.some(a=>a.biz===bid&&a.pro===pid&&a.data===ds&&a.status!=='cancelado'&&a.id!==ignorar&&(()=>{const s=toM(a.hora),e=s+getS(getB(bid),a.serv).min;return ini<e&&ini+min>s})());
 }
 function horariosLivres(b,s,pid,ds,ignorar){
- const d=parse(ds);const h=ABRE[d.getDay()];if(!h)return[];
+ const d=parse(ds);const h=ABRE[d.getDay()];if(!h||!agendavel(b.id,ds))return[];
  const pros=pid==='any'?s.pros:[pid];const out=[];const isHoje=ds===hoje();const agora=nowM()+30;
  for(let t=h[0]*60;t+s.min<=h[1]*60;t+=STEP){
   if(isHoje&&t<agora)continue;
@@ -350,11 +358,11 @@ function tBiz(home){const b=getB(S.biz);
  }else if(S.bizTab==='aval'){
   corpo=`<div class="list">${avs.map(a=>`<div class="row" style="align-items:flex-start"><div class="av" style="background:#c4bfe0;width:40px;height:40px;font-size:14px">${ini(a[0])}</div><div class="in"><b>${a[0]} <span class="star" style="font-size:13px">${'★'.repeat(a[1])}</span></b><span class="meta" style="display:block">${a[2]}</span></div></div>`).join('')}</div>`;
  }else{
-  corpo=`<div class="list">${[1,2,3,4,5,6,0].map(d=>`<div class="row"><div class="in"><b style="font-weight:500">${DL[d][0].toUpperCase()+DL[d].slice(1)}</b></div><span class="${ABRE[d]?'':'meta'}">${ABRE[d]?ABRE[d][0]+':00 – '+ABRE[d][1]+':00':'Fechado'}</span></div>`).join('')}</div><div class="pad meta" style="margin-bottom:16px">${esc(b.sobre)}</div>`;
+  corpo=`<div class="list">${[1,2,3,4,5,6,0].map(d=>`<div class="row"><div class="in"><b style="font-weight:500">${DL[d][0].toUpperCase()+DL[d].slice(1)}</b></div><span class="${ABRE[d]?'':'meta'}" style="text-align:right">${ABRE[d]?ABRE[d][0]+':00 – '+ABRE[d][1]+':00'+(diasAg(b.id).includes(d)?' · hora marcada':' · ordem de chegada'):'Fechado'}</span></div>`).join('')}</div><div class="pad meta" style="margin-bottom:16px">${esc(b.sobre)}</div>`;
  }
  const prox=home&&DB.ag.filter(a=>a.mine&&a.biz===b.id&&a.status==='confirmado'&&(a.data>hoje()||(a.data===hoje()&&toM(a.hora)>nowM()))).sort((x,y)=>(x.data+x.hora).localeCompare(y.data+y.hora))[0];
  return `${home?'<div class="demo">Demonstração — os dados são de exemplo</div>':''}<div class="cover" style="${cover(b)}">${home?'':`<button class="ico" style="left:14px" onclick="voltar()" aria-label="Voltar">${I.back}</button>`}<span class="big">${b.e}</span><h1>${esc(b.nome)}</h1></div>
- <div class="info"><div class="meta"><span class="star">★ ${b.nota.toFixed(1).replace('.',',')}</span> ${b.aval} avaliações · ${esc(b.tipo)}</div><div class="meta">📍 ${esc(b.end)} · ${b.dist}</div><div class="meta">💳 Pix, cartão ou no local</div></div>
+ <div class="info"><div class="meta"><span class="star">★ ${b.nota.toFixed(1).replace('.',',')}</span> ${b.aval} avaliações · ${esc(b.tipo)}</div><div class="meta">📍 ${esc(b.end)} · ${b.dist}</div><div class="meta">📅 Hora marcada: ${diasLista(b.id)} · ${chegadaLista(b.id).toLowerCase()}: ordem de chegada</div><div class="meta">💳 Pix ou cartão, pago antes pelo app</div></div>
  <div class="tabs">${[['serv','Serviços'],['precos','Tabela de valores'],['equipe','Equipe'],['aval','Avaliações'],['info','Horários']].map(t=>`<button class="${S.bizTab===t[0]?'on':''}" onclick="S.bizTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
  ${prox&&S.bizTab==='serv'?cardProx(prox):''}
  ${corpo}
@@ -388,8 +396,9 @@ function tBook(){
  ${um?`<div class="lbl">Com ${esc(ativos(b)[0].nome)}</div>`:'<div class="lbl">Profissional</div>'}
  <div class="pros" ${um?'style="display:none"':''}>${pros.map(x=>{const pode=x.id==='any'||s.pros.includes(x.id);return `<button class="pro ${S.pro===x.id?'on':''} ${pode?'':'off'}" ${pode?`onclick="S.pro='${x.id}';S.slot=null;render()"`:'disabled'}><div class="av" style="background:${x.c}">${x.id==='any'?'★':ini(x.nome)}</div>${esc(x.nome)}</button>`}).join('')}</div>
  <div class="lbl">${S.dia?(()=>{const d=parse(S.dia);return MS[d.getMonth()][0].toUpperCase()+MS[d.getMonth()].slice(1)+' de '+d.getFullYear()})():'Dia'}</div>
- <div class="days">${dias.map(ds=>{const d=parse(ds);const fech=!ABRE[d.getDay()];return `<button class="day ${S.dia===ds?'on':''}" ${fech?'disabled':''} onclick="S.dia='${ds}';S.slot=null;render()">${ds===hoje()?'hoje':DS[d.getDay()]}<b>${d.getDate()}</b>${fech?'fech.':''}</button>`}).join('')}</div>
+ <div class="days">${dias.map(ds=>{const d=parse(ds);const fech=!ABRE[d.getDay()];const ch=chegada(b.id,ds);return `<button class="day ${S.dia===ds?'on':''}" ${fech||ch?'disabled':''} onclick="S.dia='${ds}';S.slot=null;render()">${ds===hoje()?'hoje':DS[d.getDay()]}<b>${d.getDate()}</b>${fech?'fech.':ch?'chegada':''}</button>`}).join('')}</div>
  ${livres.length?grupo('Manhã',x=>x.t<12*60)+grupo('Tarde',x=>x.t>=12*60&&x.t<18*60)+grupo('Noite',x=>x.t>=18*60):`<div class="empty"><i>📅</i>Sem horários livres neste dia.<br>Escolha outro dia ou outro profissional.</div>`}
+ <div class="pad meta" style="margin:-4px 0 10px">💈 ${diasAg(b.id).length&&diasAg(b.id).length<Object.keys(ABRE).length?'Hora marcada de '+diasLista(b.id)+'. '+chegadaLista(b.id)+': por ordem de chegada, quem chegar corta.':''}</div>
  <div style="height:70px"></div>
  <div class="bar"><div class="in">${S.slot?`<b>${fmtD(S.dia)} às ${hm(S.slot.t)}</b>com ${esc(p.nome)}`:'<b>Escolha um horário</b>Os horários mostrados estão livres'}</div><button class="btn" ${S.slot?'':'disabled'} onclick="confirmarSheet()">Continuar</button></div>`;
 }
@@ -552,11 +561,12 @@ function tPainel(){
  <div class="tabs" style="padding-top:12px">${[['agenda','Agenda'],['zap','WhatsApp'],['precos','Preços e pagamento'],['equipe','Equipe'],['clientes','Clientes'],['lemb','Lembretes']].map(t=>`<button class="${S.pTab===t[0]?'on':''}" onclick="S.pTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
  ${S.pTab==='agenda'?`<div class="days">${dias.map(x=>{const dd=parse(x);return `<button class="day ${x===ds?'on':''}" onclick="S.pDia='${x}';render()">${x===hoje()?'hoje':DS[dd.getDay()]}<b>${dd.getDate()}</b></button>`}).join('')}</div>`:''}
  ${corpo}
- ${S.pTab==='agenda'&&h?`<button class="fab" onclick="novoBalcao()" aria-label="Novo agendamento">${I.plus}</button>`:''}
+ ${S.pTab==='agenda'&&h&&agendavel(b.id,ds)?`<button class="fab" onclick="novoBalcao()" aria-label="Novo agendamento">${I.plus}</button>`:''}
  ${navHTML('painel')}`;
 }
 function gradeHTML(b,ds,h){
  if(!h)return `<div class="empty"><i>😴</i>Fechado neste dia.</div>`;
+ if(chegada(b.id,ds))return `<div class="empty"><i>💈</i><b>${fmtD(ds).split(',')[0]}: ordem de chegada</b><br>${h[0]}:00 às ${h[1]}:00 · quem chegar corta.<br>Não abre hora marcada nesse dia.<br><br><button class="btn gh sm" onclick="S.pTab='equipe';render()">Mudar dias com hora marcada</button></div>`;
  const t0=h[0]*60,t1=h[1]*60;const H=(t1-t0)/30*ROW;
  const linhas=[];for(let t=t0;t<=t1;t+=30)linhas.push(t);
  const top=t=>(t-t0)/30*ROW;
@@ -633,7 +643,7 @@ function clientesHTML(b){
 }
 function lembretesHTML(b){
  const am=ymd(addD(parse(hoje()),1));
- let alvo=am;for(let k=1;k<8;k++){const x=ymd(addD(parse(hoje()),k));if(ABRE[parse(x).getDay()]){alvo=x;break}}
+ let alvo=am;for(let k=1;k<8;k++){const x=ymd(addD(parse(hoje()),k));if(agendavel(b.id,x)){alvo=x;break}}
  const l=DB.ag.filter(a=>a.biz===b.id&&a.data===alvo&&a.status==='confirmado').sort((x,y)=>x.hora.localeCompare(y.hora));
  const msg=a=>{const s=getS(b,a.serv),p=getP(b,a.pro);return `Oi, ${a.cliente.split(' ')[0]}! Passando para lembrar do seu horário ${fmtD(alvo).toLowerCase()} às ${a.hora} 💈\n${s.nome} com ${p.nome} — ${b.nome}`+(a.pago?'\n✅ Pagamento já recebido.':`\n\n💳 Pague antes de vir: ${linkPagar(a.id)}`)+`\n\nResponda 1 para CONFIRMAR ou 2 para REMARCAR.`};
  return `<div class="note" style="margin:0 16px 14px">${I.bell}<span><b>Funciona sozinho:</b> todo dia às 18h o sistema manda o lembrete no WhatsApp de quem tem horário no dia seguinte, e de novo 2 horas antes. Quem responde 2 recebe o link para remarcar. Isso derruba as faltas.</span></div>
@@ -648,8 +658,12 @@ function equipeHTML(b){
  <div class="list">${b.pros.map(p=>{const on=p.ativo!==false;const sv=b.servs.filter(s=>!p.servs||p.servs.includes(s.id)).map(s=>s.nome).join(', ');
   return `<div class="row" style="${on?'':'opacity:.55'}"><div class="av" style="background:${p.c};width:46px;height:46px;font-size:16px">${ini(p.nome)}</div><div class="in"><b>${esc(p.nome)}</b><span class="meta">${esc(p.f)} · ${on?esc(sv||'nenhum serviço'):'fora da agenda'}</span></div><button class="btn gh sm" onclick="editarPro('${p.id}')">Editar</button></div>`}).join('')}</div>
  <div class="pad" style="margin-bottom:12px"><button class="btn w" onclick="editarPro()">${I.plus.replace('<svg','<svg width="18" height="18"')} Adicionar barbeiro</button></div>
+ <div class="sec" style="margin-top:8px"><h2>Dias com hora marcada</h2></div>
+ <div class="list" style="padding:12px 14px">${[1,2,3,4,5,6].map(w=>`<label class="opt" style="margin-bottom:6px"><input type="checkbox" ${diasAg(b.id).includes(w)?'checked':''} onchange="setDia('${b.id}',${w},this.checked)"> <span style="flex:1">${NOMED[w][0].toUpperCase()+NOMED[w].slice(1)} <span class="meta" style="display:inline">${ABRE[w][0]}h às ${ABRE[w][1]}h</span></span><span class="tag ${diasAg(b.id).includes(w)?'':'a'}">${diasAg(b.id).includes(w)?'hora marcada':'ordem de chegada'}</span></label>`).join('')}
+ <div class="meta" style="margin-top:4px">Dia desmarcado = ordem de chegada: quem chegar corta. O app e o assistente do WhatsApp não oferecem horário nesse dia.</div></div>
  <div class="pad meta" style="margin-bottom:20px">Cada barbeiro novo ganha a coluna dele na agenda, aparece para o cliente escolher no app e o assistente do WhatsApp já passa a oferecer os horários dele.</div>`;
 }
+function setDia(bid,w,on){DB.diasAg=DB.diasAg||{};let l=diasAg(bid).slice();if(on){if(!l.includes(w))l.push(w)}else l=l.filter(x=>x!==w);if(!l.length){toast('Deixe pelo menos um dia com hora marcada');render();return}DB.diasAg[bid]=l.sort();salvar();toast(NOMED[w][0].toUpperCase()+NOMED[w].slice(1)+': '+(on?'hora marcada':'ordem de chegada'));render()}
 function editarPro(id){
  const b=getB(S.pBiz);const p=id?getP(b,id):null;const on=!p||p.ativo!==false;
  sheet(`<h3>${p?'Editar barbeiro':'Novo barbeiro'}</h3>
@@ -846,6 +860,8 @@ function zCerebro(b,ctx,raw){
   if(a&&!a.pago){ctx.ativo=1;const s=getS(b,a.serv);zBot(b,`Você pode pagar seu horário de ${dCurto(a.data).toLowerCase()} às ${a.hora} (*${s.nome}*, ${brl(s.preco)}) por Pix, débito ou crédito em até 3x, neste link:\n👉 ${linkPagar(a.id)}`,[{t:'💳 Abrir link de pagamento',fn:`abrirPagar('${a.id}')`}]);return 1}
   if(tem(t,RE.pagarQ)||a){ctx.ativo=1;zBot(b,a&&a.pago?'Seu horário já está pago ✅ Te esperamos!':'Aceitamos *Pix*, *cartão de débito* e *crédito em até 3x sem juros* 💳\n\nQuando você marca o horário eu já te mando o link pra pagar antes de vir.\n\nQuer que eu veja um horário pra você?');if(!a)ctx.etapa='querMarcar';return 1}
  }
+ if(dia&&!serv&&chegada(b.id,dia)&&(tem(t,RE.verbo)||tem(t,RE.quer)||/ (abre|abrem|funciona|funcionam|aberto|aberta) /.test(t))){const hh=ABRE[parse(dia).getDay()];ctx.ativo=1;ctx.etapa='serv';ctx.dia=null;ctx.per=null;ctx.remarcar=null;
+  zBot(b,`${fmtD(dia).split(',')[0]} atendemos por *ordem de chegada*, das ${hh[0]}h às ${hh[1]}h: é só vir que quem chegar corta 💈\n\nSe preferir hora marcada (${diasLista(b.id)}), me diz o serviço:\n\n`+b.servs.map((s,i)=>`${NUM[i+1]||i+1+'.'} ${s.nome} — ${brl(s.preco)}`).join('\n'));return 1}
  if(tem(t,RE.verbo)||(serv&&(tem(t,RE.quer)||dia||hora!=null))){ctx.ativo=1;if(serv)ctx.serv=serv.id;else if(!ctx.remarcar)ctx.serv=null;ctx.remarcar=null;
   if(!ctx.serv){ctx.etapa='serv';ctx.dia=dia;ctx.per=per;zBot(b,'Claro! Qual serviço você quer fazer?\n\n'+b.servs.map((s,i)=>`${NUM[i+1]||i+1+'.'} ${s.nome} — ${brl(s.preco)}`).join('\n')+'\n\nÉ só responder com o número 😊');return 1}
   return zOferecer(b,ctx,dia,per,hora)}
@@ -855,7 +871,8 @@ function zCerebro(b,ctx,raw){
 function zOferecer(b,ctx,dia,per,hora,pre){
  const s=getS(b,ctx.serv);dia=dia||ctx.dia||null;per=per||ctx.per||null;ctx.dia=null;ctx.per=null;pre=pre||'';
  let aviso='';
- if(dia&&!ABRE[parse(dia).getDay()]){aviso=`${fmtD(dia).split(',')[0]} a barbearia fica fechado. `;dia=null}
+ if(dia&&!ABRE[parse(dia).getDay()]){aviso=`${fmtD(dia).split(',')[0]} a barbearia fica fechada. `;dia=null}
+ else if(dia&&chegada(b.id,dia)){const hh=ABRE[parse(dia).getDay()];aviso=`${fmtD(dia).split(',')[0]} é por *ordem de chegada*, das ${hh[0]}h às ${hh[1]}h: é só vir que quem chegar corta 💈\n\nSe preferir hora marcada (${diasLista(b.id)}):`;dia=null}
  const filtra=l=>per?l.filter(x=>per==='manha'?x.t<12*60:per==='tarde'?x.t>=12*60&&x.t<18*60:x.t>=18*60):l;
  let ds=dia,l=[];
  if(ds){l=filtra(horariosLivres(b,s,'any',ds,ctx.remarcar));if(!l.length){aviso+=`${dCurto(ds)}${per?' de '+(per==='manha'?'manhã':per):''} já está tudo ocupado 😕 `}}
