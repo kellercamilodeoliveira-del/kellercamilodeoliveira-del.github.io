@@ -81,6 +81,8 @@ tr.frente-row td b{font-weight:400;color:var(--ink)}
 #panel-frente-nav{margin-bottom:14px}
 .frente-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .frente-head h2{font-size:22px}
+.frente-export{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.frente-export>span{font-size:13px;color:var(--ink-dim)}
 .sf-lista{max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:4px 10px;background:var(--surface-2)}
 .sf-item{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
 .sf-item:last-child{border-bottom:none}
@@ -535,6 +537,7 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
     if(unsubColab) unsubColab();
     if(unsubMat) unsubMat();
     if(unsubMov) unsubMov();
+    movimentacoesTodas = [];
     if(!viewingEmpresaId) return;
 
     unsubColab = db.collection("colaboradores").where("empresaId","==",viewingEmpresaId).onSnapshot(function(snap){
@@ -552,6 +555,7 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
     unsubMov = db.collection("movimentacoes").where("empresaId","==",viewingEmpresaId).onSnapshot(function(snap){
       movimentacoes = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
       movimentacoes.sort(function(a,b){ return (b.criadoEm||'').localeCompare(a.criadoEm||''); });
+      movimentacoesTodas = movimentacoes; // completa, para o Excel não perder entregas antigas
       movimentacoes = movimentacoes.slice(0,300);
       renderAll();
     }, function(e){ console.error("movimentacoes", e); });
@@ -568,6 +572,7 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
   // Abas de cima: Painel, Materiais, Equipe + uma aba por frente.
   // Dentro de cada frente: Colaboradores, Entregar EPI e Histórico (só daquela frente).
   var topTab = 'dashboard';
+  var movimentacoesTodas = [];     // todas as movimentações da empresa (a tela usa só as 300 últimas)
   var frenteAtiva = null;          // nome da aba de frente aberta ('__sem__' = sem frente)
   var frenteSub = 'colaboradores'; // 'colaboradores' | 'entrega' | 'historico'
   var SUB_PANEL = {colaboradores:'colaboradores', entrega:'movimentacao', historico:'historico'};
@@ -639,7 +644,13 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
     el.innerHTML = '<div class="frente-head"><h2>'+esc(nomeAba(frenteAtiva))+'</h2>' +
       '<div class="toolbar-row">' + subs.map(function(sb){
         return '<button type="button" class="btn '+(frenteSub===sb[0]?'btn-primary':'')+'" data-frente-sub="'+sb[0]+'">'+sb[1]+'</button>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div></div>' +
+      '<div class="frente-export"><span>Exportar esta frente</span><div class="toolbar-row">' +
+        '<button type="button" class="btn" id="btn-frente-xlsx-colab">Excel dos colaboradores</button>' +
+        '<button type="button" class="btn" id="btn-frente-xlsx-entregas">Excel das entregas de EPI</button>' +
+      '</div></div>';
+    document.getElementById('btn-frente-xlsx-colab').addEventListener('click', exportColaboradoresExcel);
+    document.getElementById('btn-frente-xlsx-entregas').addEventListener('click', exportEntregasExcel);
     el.querySelectorAll('[data-frente-sub]').forEach(function(b){
       b.addEventListener('click', function(){ frenteSub = b.getAttribute('data-frente-sub'); setTab('frente'); });
     });
@@ -1787,8 +1798,12 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
   }
 
   // ---------- excel templates, import, export ----------
-  function xlsxBlob(rows2d, sheetName){
+  function xlsxBlob(rows2d, sheetName, larguras){
     var ws = XLSX.utils.aoa_to_sheet(rows2d);
+    if(larguras){
+      ws['!cols'] = larguras.map(function(w){ return {wch:w}; });
+      ws['!autofilter'] = {ref: ws['!ref']};
+    }
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, sheetName);
     var out = XLSX.write(wb, {bookType:'xlsx', type:'array'});
@@ -1823,7 +1838,34 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
     var rows = [['Frente','Nome','Matrícula','Cargo','Setor','Status']].concat(
       ordenarPorFrente(colaboradores.filter(function(c){ return colabNaFrente(c, frenteAtiva || ''); })).map(function(c){ return [frenteLabel(c), c.nome||'', c.matricula||'', c.cargo||'', c.setor||'', c.ativo!==false?'Ativo':'Inativo']; })
     );
-    triggerDownload('colaboradores.xlsx', xlsxBlob(rows, 'Colaboradores'));
+    if(rows.length < 2){ toast('Nenhum colaborador nesta frente para exportar.'); return; }
+    triggerDownload('colaboradores-' + slugFrente() + '.xlsx', xlsxBlob(rows, 'Colaboradores', [20,34,14,24,20,10]));
+  }
+  function slugFrente(){
+    return normTxt(nomeAba(frenteAtiva)).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'todos';
+  }
+  // Todas as entregas de EPI da frente aberta, da mais nova para a mais antiga.
+  function exportEntregasExcel(){
+    if(!requireLibs(['xlsx'])) return;
+    var entregas = movimentacoesTodas.filter(function(mv){
+      return (mv.tipo === 'entrega' || mv.tipo === 'saida') && abaDeFrente(frenteDaMov(mv)) === frenteAtiva;
+    });
+    if(!entregas.length){ toast('Nenhuma entrega de EPI nesta frente para exportar.'); return; }
+    var rows = [['Data','Hora','Frente','Colaborador','Matrícula','Cargo','Setor','EPI','CA (cadastro atual)','Tamanho','Quantidade','Motivo','Descrição da perda','Observação','Foto']].concat(entregas.map(function(mv){
+      var c = colaboradores.find(function(x){ return x.id === mv.colaboradorId; }) || {};
+      var m = materiais.find(function(x){ return x.id === mv.materialId; }) || {};
+      var d = new Date(mv.criadoEm || ''), okData = !isNaN(d.getTime());
+      return [
+        okData ? d.toLocaleDateString('pt-BR') : '',
+        okData ? d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '',
+        frenteDaMov(mv) || SEM_FRENTE, mv.colaboradorNome || c.nome || '', c.matricula || '', c.cargo || '', c.setor || '',
+        mv.materialNome || m.nome || '', m.ca || '', m.tamanho || '', mv.quantidade || 1,
+        mv.motivo === 'perda' ? 'Perda' : (mv.tipo === 'entrega' ? 'Uso/desgaste' : ''),
+        mv.motivoPerdaDescricao || '', mv.observacao || '',
+        (mv.fotoColaborador || mv.fotoMaterial) ? 'Sim' : 'Não'
+      ];
+    }));
+    triggerDownload('entregas-epi-' + slugFrente() + '.xlsx', xlsxBlob(rows, 'Entregas de EPI', [12,8,20,34,14,24,20,30,18,10,11,14,30,30,8]));
   }
   function exportMateriaisExcel(){
     if(!requireLibs(['xlsx'])) return;
