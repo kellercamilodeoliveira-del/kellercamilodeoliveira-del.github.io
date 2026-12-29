@@ -257,6 +257,9 @@ function pixCode(bid,valor,txid){
 }
 function qrSVG(txt){try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return ''}}
 const PGN={pix:'Pix',debito:'Cartão de débito',credito:'Cartão de crédito',local:'No local'};
+const antes=bid=>!(DB.pag[bid]&&DB.pag[bid].antes===false);
+function setAntes(bid,v){DB.pag[bid]=Object.assign({},DB.pag[bid]||{},{antes:!!v});salvar();toast(v?'Pagamento antes do atendimento: ligado':'Cliente pode pagar na barbearia');render()}
+const falta=a=>a&&a.status==='confirmado'&&!a.pago&&(a.data>hoje()||(a.data===hoje()&&toM(a.hora)>nowM()));
 const linkPagar=id=>location.origin+location.pathname+'?pagar='+encodeURIComponent(id);
 
 /* ================= Disponibilidade ================= */
@@ -320,6 +323,7 @@ function tHome(){
 function cardProx(a){const b=getB(a.biz),s=getS(b,a.serv),p=getP(b,a.pro);
  return `<div class="sec"><h2>Seu próximo horário</h2></div>
  <div class="appt"><div class="hd"><div class="dt">${DS[parse(a.data).getDay()]}<b>${parse(a.data).getDate()}</b></div><div style="flex:1"><b>${esc(s.nome)}</b><div class="meta">${a.hora} · com ${esc(p.nome)} · ${esc(b.nome)}</div></div></div>
+ ${falta(a)?`<div class="note" style="background:var(--ambbg);color:var(--amb)">💳<span><b>Falta pagar ${brl(s.preco)}.</b> Pague antes de ir e chegue só para ser atendido.</span></div><button class="btn ok w" onclick="abrirPagar('${a.id}')">Pagar agora · Pix, débito ou crédito</button>`:a.pago?'<span class="tag">Pago ✅</span>':''}
  <div class="acts"><button class="btn lt sm" onclick="aba('meus')">Ver detalhes</button></div></div>`}
 function listaHTML(lista){
  if(!lista.length)return `<div class="empty"><i>🔎</i>Nada encontrado. Tente outra palavra.</div>`;
@@ -399,7 +403,7 @@ function confirmarSheet(){
  <label class="opt"><input type="radio" name="pg" value="pix" checked> <span style="flex:1">Pix <span class="meta">aprovação na hora</span></span><span class="tag">recomendado</span></label>
  <label class="opt"><input type="radio" name="pg" value="credito"> <span style="flex:1">Cartão de crédito <span class="meta">até 3x sem juros</span></span></label>
  <label class="opt"><input type="radio" name="pg" value="debito"> <span style="flex:1">Cartão de débito</span></label>
- <label class="opt"><input type="radio" name="pg" value="local"> <span style="flex:1">Pagar na barbearia</span></label>
+ ${antes(b.id)?'<div class="meta" style="margin:-2px 0 6px">🔒 O pagamento é feito antes, pelo link, para garantir o seu horário.</div>':'<label class="opt"><input type="radio" name="pg" value="local"> <span style="flex:1">Pagar na barbearia</span></label>'}
  <div class="note" style="margin:10px 0 14px">${I.bell}<span>Você recebe a confirmação e um lembrete no WhatsApp 1 dia antes e 2 horas antes.</span></div>
  <button class="btn w" onclick="confirmar()">${S.remarcar?'Confirmar nova data':'Confirmar agendamento'}</button>`);
  setTimeout(()=>{const f=$('#fn');if(f&&!f.value)f.focus()},250);
@@ -448,7 +452,7 @@ function tPagar(){
  }
  return `<header class="top"><button class="ico" onclick="if(hist.length)voltar();else{S.okId=S.pagId;S.tela='ok';render()}" aria-label="Voltar">${I.back}</button><h1>Pagamento</h1></header>
  ${resumo}${tabs}${corpo}
- <div class="pad" style="text-align:center;margin-bottom:30px"><button class="link" onclick="pgLocal()">Prefiro pagar na barbearia</button></div>`;
+ ${antes(b.id)?'<div class="pad meta" style="justify-content:center;text-align:center;margin-bottom:30px">🔒 O horário fica garantido assim que o pagamento é feito.</div>':'<div class="pad" style="text-align:center;margin-bottom:30px"><button class="link" onclick="pgLocal()">Prefiro pagar na barbearia</button></div>'}`;
 }
 function copiar(t){try{navigator.clipboard.writeText(t).then(()=>toast('Código Pix copiado'),()=>toast('Selecione o código e copie'))}catch(e){toast('Selecione o código e copie')}}
 function simularCartao(m){sheet(`<div style="text-align:center;padding:20px 0"><div style="font-size:34px">💳</div><h3 style="margin:10px 0 4px">Processando pagamento…</h3><div class="meta" style="justify-content:center">Aguarde alguns segundos</div></div>`);setTimeout(()=>{fecharSheet();pagou(m)},1600)}
@@ -457,7 +461,7 @@ function pgLocal(){const a=DB.ag.find(x=>x.id===S.pagId);if(a){a.pg='local';salv
 function tOk(){
  const a=DB.ag.find(x=>x.id===S.okId);const b=getB(a.biz),s=getS(b,a.serv),p=getP(b,a.pro);
  const msg=`Olá, ${a.cliente.split(' ')[0]}! Seu horário está confirmado ✅\n${s.nome} com ${p.nome}\n📅 ${fmtD(a.data)} às ${a.hora}\n📍 ${b.nome}\n\nPara remarcar, é só tocar em "Meus horários" no app.`;
- return `<div class="ok-wrap"><div class="check">${I.ok}</div><h1 style="font-size:23px">${S.okRem?'Horário remarcado!':'Agendado!'}</h1>
+ return `<div class="ok-wrap"><div class="check">${I.ok}</div>${falta(a)?`<button class="btn ok w" style="margin-bottom:12px" onclick="abrirPagar('${a.id}')">💳 Pagar agora ${brl(s.preco)}</button>`:''}<h1 style="font-size:23px">${S.okRem?'Horário remarcado!':'Agendado!'}</h1>
  <p class="meta" style="justify-content:center;margin-top:6px">A confirmação foi enviada para o seu WhatsApp.</p>
  <div class="sum">
   <div class="row"><div class="in"><span class="meta">Serviço</span><b>${esc(s.nome)}</b></div><div class="price">${brl(s.preco)}</div></div>
@@ -485,11 +489,11 @@ function tMeus(){
  const ant=meus.filter(a=>!fut(a)).sort((a,b)=>(b.data+b.hora).localeCompare(a.data+a.hora));
  const l=S.meusTab==='prox'?prox:ant;
  const card=a=>{const b=getB(a.biz),s=getS(b,a.serv),p=getP(b,a.pro);const d=parse(a.data);
-  const st=a.status==='cancelado'?'<span class="tag r">Cancelado</span>':a.status==='confirmado'&&fut(a)?'<span class="tag">Confirmado</span>':'<span class="tag g">Realizado</span>';
+  const st=a.status==='cancelado'?'<span class="tag r">Cancelado</span>':a.status==='confirmado'&&fut(a)?(a.pago?'<span class="tag">Confirmado · pago</span>':'<span class="tag a">Falta pagar</span>'):'<span class="tag g">Realizado</span>';
   const nota=DB.aval[a.id];
   return `<div class="appt"><div class="hd"><div class="dt">${DS[d.getDay()]}<b>${d.getDate()}</b>${MS[d.getMonth()]}</div><div style="flex:1"><b>${esc(s.nome)}</b><div class="meta">${a.hora} · ${dur(s.min)} · com ${esc(p.nome)}</div><div class="meta">${esc(b.nome)}</div></div></div>
   <div style="display:flex;justify-content:space-between;align-items:center">${st}<span class="price">${brl(s.preco)}</span></div>
-  <div class="acts">${fut(a)&&!a.pago?`<button class="btn sm" onclick="abrirPagar('${a.id}')">Pagar agora</button>`:''}${fut(a)&&a.pago?'<span class="tag" style="align-self:center">Pago</span>':''}${fut(a)?`<button class="btn lt sm" onclick="remarcar('${a.id}')">Remarcar</button><button class="btn rd sm" onclick="cancelar('${a.id}')">Cancelar</button><button class="btn gh sm" onclick="ics('${a.id}')">Salvar na agenda</button>`
+  <div class="acts">${fut(a)&&!a.pago?`<button class="btn ok sm" onclick="abrirPagar('${a.id}')">💳 Pagar agora</button>`:''}${fut(a)&&a.pago?'<span class="tag" style="align-self:center">Pago</span>':''}${fut(a)?`<button class="btn lt sm" onclick="remarcar('${a.id}')">Remarcar</button><button class="btn rd sm" onclick="cancelar('${a.id}')">Cancelar</button><button class="btn gh sm" onclick="ics('${a.id}')">Salvar na agenda</button>`
    :`<button class="btn sm" onclick="S.biz='${a.biz}';iniciar('${a.serv}')">Agendar de novo</button>${a.status==='concluido'?(nota?`<span class="star" style="align-self:center">${'★'.repeat(nota)} avaliado</span>`:`<button class="btn gh sm" onclick="avaliar('${a.id}')">Avaliar</button>`):''}`}</div></div>`};
  return `<header class="top"><h1>Meus horários</h1></header>
  <div class="tabs"><button class="${S.meusTab==='prox'?'on':''}" onclick="S.meusTab='prox';render()">Próximos (${prox.length})</button><button class="${S.meusTab==='ant'?'on':''}" onclick="S.meusTab='ant';render()">Anteriores</button></div>
@@ -559,10 +563,11 @@ function detalhe(id){
   <div class="row"><div class="in"><span class="meta">Quando</span><b>${fmtD(a.data)} · ${a.hora} – ${hm(toM(a.hora)+s.min)}</b></div></div>
   <div class="row"><div class="in"><span class="meta">Profissional</span><b>${esc(p.nome)}</b></div>${st}</div>
   <div class="row"><div class="in"><span class="meta">Origem</span><b>${a.origem==='app'?'Cliente agendou sozinho pelo app':a.origem==='whatsapp'?'Assistente marcou pelo WhatsApp':'Marcado no balcão'}</b></div></div>
-  <div class="row"><div class="in"><span class="meta">Pagamento</span><b>${a.pago?esc(PGN[a.pg]||'Pago'):a.status==='concluido'?'Pago na barbearia':a.pg&&a.pg!=='local'?esc(PGN[a.pg])+' — aguardando':'Na barbearia'}</b></div>${a.pago||a.status==='concluido'?'<span class="tag">Pago</span>':'<span class="tag a">A receber</span>'}</div>
+  <div class="row"><div class="in"><span class="meta">Pagamento</span><b>${a.pago?esc(PGN[a.pg]||'Pago'):a.status==='concluido'?'Pago na barbearia':a.pg&&a.pg!=='local'?esc(PGN[a.pg])+' — aguardando':antes(b.id)&&a.status==='confirmado'?'Aguardando pagamento pelo link':'Na barbearia'}</b></div>${a.pago||a.status==='concluido'?'<span class="tag">Pago</span>':'<span class="tag a">A receber</span>'}</div>
  </div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
   ${a.status==='confirmado'?`<button class="btn ok" onclick="mudar('${id}','concluido')">${I.ok.replace('<svg','<svg width="18" height="18"')} Atendido</button><button class="btn rd" onclick="mudar('${id}','faltou')">Faltou</button>`:`<button class="btn gh" style="grid-column:1/-1" onclick="mudar('${id}','confirmado')">Desfazer status</button>`}
+  ${tel&&falta(a)?`<a class="btn" style="text-decoration:none;grid-column:1/-1" href="https://wa.me/55${tel}?text=${encodeURIComponent(`Oi, ${a.cliente.split(' ')[0]}! Seu horário: ${s.nome}, ${fmtD(a.data).toLowerCase()} às ${a.hora}.\n💳 Pague antes de vir (Pix, débito ou crédito): ${linkPagar(a.id)}`)}" target="_blank" rel="noopener">💳 Mandar link de pagamento</a>`:''}
   ${tel?`<a class="btn gh" style="text-decoration:none" href="https://wa.me/55${tel}" target="_blank" rel="noopener">${I.wa} WhatsApp</a>`:''}
   <button class="btn gh" ${tel?'':'style="grid-column:1/-1"'} onclick="mudar('${id}','cancelado')">Cancelar horário</button>
  </div>`);
@@ -613,7 +618,7 @@ function lembretesHTML(b){
  const am=ymd(addD(parse(hoje()),1));
  let alvo=am;for(let k=1;k<8;k++){const x=ymd(addD(parse(hoje()),k));if(ABRE[parse(x).getDay()]){alvo=x;break}}
  const l=DB.ag.filter(a=>a.biz===b.id&&a.data===alvo&&a.status==='confirmado').sort((x,y)=>x.hora.localeCompare(y.hora));
- const msg=a=>{const s=getS(b,a.serv),p=getP(b,a.pro);return `Oi, ${a.cliente.split(' ')[0]}! Passando para lembrar do seu horário ${fmtD(alvo).toLowerCase()} às ${a.hora} 💈\n${s.nome} com ${p.nome} — ${b.nome}\n\nResponda 1 para CONFIRMAR ou 2 para REMARCAR.`};
+ const msg=a=>{const s=getS(b,a.serv),p=getP(b,a.pro);return `Oi, ${a.cliente.split(' ')[0]}! Passando para lembrar do seu horário ${fmtD(alvo).toLowerCase()} às ${a.hora} 💈\n${s.nome} com ${p.nome} — ${b.nome}`+(a.pago?'\n✅ Pagamento já recebido.':`\n\n💳 Pague antes de vir: ${linkPagar(a.id)}`)+`\n\nResponda 1 para CONFIRMAR ou 2 para REMARCAR.`};
  return `<div class="note" style="margin:0 16px 14px">${I.bell}<span><b>Funciona sozinho:</b> todo dia às 18h o sistema manda o lembrete no WhatsApp de quem tem horário no dia seguinte, e de novo 2 horas antes. Quem responde 2 recebe o link para remarcar. Isso derruba as faltas.</span></div>
  <div class="sec"><h2>${fmtD(alvo)}: ${l.length} lembrete${l.length===1?'':'s'}</h2><span class="tag">Programado 18:00</span></div>
  ${l.length?l.slice(0,12).map(a=>`<div class="appt" style="gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(a.cliente)}</b><span class="meta">${esc(a.tel)}</span></div><div class="msg">${esc(msg(a))}</div></div>`).join(''):`<div class="empty"><i>📭</i>Nenhum horário marcado para esse dia ainda.</div>`}`;
@@ -669,6 +674,7 @@ function precosHTML(b){
   <label class="fld">Nome que aparece no Pix<input id="cnome" value="${esc(c.nome)}" maxlength="25"></label>
   <label class="fld">Cidade<input id="ccid" value="${esc(c.cidade)}" maxlength="15"></label>
   <label class="fld">Link de pagamento no cartão (opcional)<input id="clink" value="${esc(c.linkCartao||'')}" placeholder="https://link.mercadopago.com.br/..." inputmode="url"></label>
+  <label class="opt" style="margin-bottom:12px"><input type="checkbox" ${antes(b.id)?'checked':''} onchange="setAntes('${b.id}',this.checked)"> <span style="flex:1"><b>Cobrar antes do atendimento</b><span class="meta" style="display:block">O cliente paga pelo link antes de ir. Desligado, ele pode escolher pagar na barbearia.</span></span></label>
   <button class="btn w" onclick="salvarPag('${b.id}')">Salvar forma de recebimento</button>
  </div>
  <div class="list"><div class="row"><div class="in"><span class="meta">Já recebido pelo app e WhatsApp</span><b>${brl(totPago)}</b></div><span class="tag">${pagos.length} pagamento${pagos.length===1?'':'s'}</span></div></div>`;
@@ -678,7 +684,7 @@ function salvarPag(bid){
  const ch=$('#cpix').value.trim(),lk=$('#clink').value.trim();
  if(lk&&!/^https:\/\//i.test(lk)){toast('O link do cartão precisa começar com https://');return}
  const o={nome:$('#cnome').value.trim()||PAG_DEMO[bid].nome,cidade:$('#ccid').value.trim()||PAG_DEMO[bid].cidade,linkCartao:lk};
- if(ch)o.chave=ch;DB.pag[bid]=o;salvar();toast('Forma de recebimento salva');render();
+ if(ch)o.chave=ch;if(DB.pag[bid]&&'antes' in DB.pag[bid])o.antes=DB.pag[bid].antes;DB.pag[bid]=o;salvar();toast('Forma de recebimento salva');render();
 }
 
 /* ================= WhatsApp da barbearia (assistente que só entra em agenda/preço/pagamento) ================= */
@@ -816,7 +822,7 @@ function zCerebro(b,ctx,raw){
  if(tem(t,RE.pagar)){
   const a=proxAg(b,c.nome);
   if(a&&!a.pago){ctx.ativo=1;const s=getS(b,a.serv);zBot(b,`Você pode pagar seu horário de ${dCurto(a.data).toLowerCase()} às ${a.hora} (*${s.nome}*, ${brl(s.preco)}) por Pix, débito ou crédito em até 3x, neste link:\n👉 ${linkPagar(a.id)}`,[{t:'💳 Abrir link de pagamento',fn:`abrirPagar('${a.id}')`}]);return 1}
-  if(tem(t,RE.pagarQ)||a){ctx.ativo=1;zBot(b,a&&a.pago?'Seu horário já está pago ✅ Te esperamos!':'Aceitamos *Pix*, *cartão de débito* e *crédito em até 3x sem juros* 💳\n\nQuando você marca o horário eu já te mando o link pra pagar. Se preferir, paga aqui na barbearia.\n\nQuer que eu veja um horário pra você?');if(!a)ctx.etapa='querMarcar';return 1}
+  if(tem(t,RE.pagarQ)||a){ctx.ativo=1;zBot(b,a&&a.pago?'Seu horário já está pago ✅ Te esperamos!':'Aceitamos *Pix*, *cartão de débito* e *crédito em até 3x sem juros* 💳\n\nQuando você marca o horário eu já te mando o link pra pagar antes de vir.\n\nQuer que eu veja um horário pra você?');if(!a)ctx.etapa='querMarcar';return 1}
  }
  if(tem(t,RE.verbo)||(serv&&(tem(t,RE.quer)||dia||hora!=null))){ctx.ativo=1;if(serv)ctx.serv=serv.id;else if(!ctx.remarcar)ctx.serv=null;ctx.remarcar=null;
   if(!ctx.serv){ctx.etapa='serv';ctx.dia=dia;ctx.per=per;zBot(b,'Claro! Qual serviço você quer fazer?\n\n'+b.servs.map((s,i)=>`${NUM[i+1]||i+1+'.'} ${s.nome} — ${brl(s.preco)}`).join('\n')+'\n\nÉ só responder com o número 😊');return 1}
@@ -848,7 +854,7 @@ function zMarcar(b,ctx,o){
  else{a={id:'w'+Date.now(),biz:b.id,serv:s.id,pro:o.pro,data:o.ds,hora:hm(o.t),cliente:c.nome,tel:c.tel,status:'confirmado',origem:'whatsapp',novo:1,pg:null,pago:false};DB.ag.push(a)}
  salvar();const rem=!!ctx.remarcar;ctx.etapa=null;ctx.remarcar=null;ctx.ativo=1;
  const p=getP(b,o.pro);
- zBot(b,`Prontinho, ${c.nome.split(' ')[0]}! ✅ Seu horário está ${rem?'remarcado':'marcado'}:\n\n✂️ *${s.nome}* com ${p.nome}\n📅 ${dCurto(o.ds)} às ${hm(o.t)}\n💰 ${brl(s.preco)}\n\n`+(a.pago?'Seu pagamento continua valendo 😉':`Pra garantir sua vaga, você já pode pagar por *Pix, débito ou crédito* (até 3x):\n👉 ${linkPagar(a.id)}\n\nSe preferir, paga aqui na barbearia.`)+`\n\nUm dia antes eu te mando um lembrete 😉`,
+ zBot(b,`Prontinho, ${c.nome.split(' ')[0]}! ✅ Seu horário está ${rem?'remarcado':'marcado'}:\n\n✂️ *${s.nome}* com ${p.nome}\n📅 ${dCurto(o.ds)} às ${hm(o.t)}\n💰 ${brl(s.preco)}\n\n`+(a.pago?'Seu pagamento continua valendo 😉':`💳 *Pague antes de vir* (Pix, débito ou crédito em até 3x):\n👉 ${linkPagar(a.id)}`+(antes(b.id)?'\n\nO horário fica garantido assim que o pagamento é feito.':'\n\nSe preferir, paga aqui na barbearia.'))+`\n\nUm dia antes eu te mando um lembrete 😉`,
   a.pago?null:[{t:'💳 Abrir link de pagamento',fn:`abrirPagar('${a.id}')`}],
   {txt:`📅 ${rem?'Remarcado':'Novo horário'} na agenda: ${c.nome}, ${s.nome}, ${dCurto(o.ds).toLowerCase()} às ${hm(o.t)} com ${p.nome}.`,acoes:[{t:'Ver na agenda',fn:`S.pTab='agenda';S.pDia='${o.ds}';render()`}]});
  return 1;
