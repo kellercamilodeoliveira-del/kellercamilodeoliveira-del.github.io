@@ -222,6 +222,7 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 ## Horário Certo — Agenda online (DEMONSTRAÇÃO para vender)
 - Link: https://kellercamilodeoliveira-del.github.io/apps/agenda/ (painel direto: `?dono=1`). Arquivo único `apps/agenda/index.html`.
 - Inspirada no Booksy: cliente busca, escolhe serviço/profissional/horário livre e agenda; "Meus horários" (remarcar, cancelar, avaliar, agendar de novo); Painel do dono com agenda por profissional, clientes e lembretes no WhatsApp.
+- Dez/2026 (v2): aba **WhatsApp** no painel = simulador do assistente do WhatsApp do salão (só responde sobre horário, preço e pagamento; família/fornecedor fica em silêncio; se o dono responder, pausa 30 min). Marca, remarca e cancela direto na agenda e manda o link de pagamento (`?pagar=<id>`). Aba **Preços e pagamento**: tabela editável (`DB.precos`), chave Pix do salão (QR Code Pix com valor, padrão BR Code do BC, sem taxa) e link de cartão da maquininha (Mercado Pago/InfinitePay etc.). Cliente vê a aba "Tabela de valores" e paga por Pix, débito ou crédito. Ainda é DEMO: ligar ao WhatsApp real precisa do motor + QR do celular do dono.
 - Dados de exemplo gerados no navegador (4 estabelecimentos fictícios); o que a pessoa testa fica só no aparelho (localStorage `horario-certo-demo-v1`). Sem login e sem banco. Não é sistema de cliente em produção.
 
 ## Assinatura de contratos (Keller IA)

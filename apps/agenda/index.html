@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#4b2fd6">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 @font-face{font-family:Inter;src:url(../../fonts/inter-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url(../../fonts/inter-500.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -155,7 +156,7 @@ const NOMES_F=['Ana Paula','Bruna','Camila','Daniela','Eduarda','Fernanda','Gabr
 const NOMES_M=['André','Bruno','Caio','Diego','Eduardo','Felipe','Gustavo','Henrique','Igor','João Pedro','Lucas','Mateus','Nícolas','Otávio','Rafael','Samuel','Tiago','Vinícius','Wesley','Leandro'];
 const SOBRE=['Silva','Souza','Oliveira','Santos','Lima','Costa','Pereira','Almeida','Ribeiro','Martins','Rocha','Carvalho','Gomes','Barbosa'];
 const BIZ=[
- {id:'bella',nome:'Studio Bella Cabelo & Estética',tipo:'Salão de beleza',nota:4.9,aval:312,dist:'1,2 km',end:'Rua das Flores, 120 — Centro',cor:['#e8566c','#f49a5a'],e:'💇‍♀️',nomes:NOMES_F,
+ {id:'bella',art:'do',nome:'Studio Bella Cabelo & Estética',tipo:'Salão de beleza',nota:4.9,aval:312,dist:'1,2 km',end:'Rua das Flores, 120 — Centro',cor:['#e8566c','#f49a5a'],e:'💇‍♀️',nomes:NOMES_F,
   sobre:'Cortes, coloração e tratamentos com produtos profissionais. Café e Wi-Fi enquanto você espera.',
   pros:[{id:'carla',nome:'Carla',f:'Cabeleireira',c:'#e8566c'},{id:'renata',nome:'Renata',f:'Colorista',c:'#8b5cf6'},{id:'julia',nome:'Júlia',f:'Manicure e sobrancelha',c:'#0ea5a4'}],
   servs:[
@@ -167,7 +168,7 @@ const BIZ=[
    {id:'ma',nome:'Manicure',min:45,preco:35,cat:'unhas',pros:['julia']},
    {id:'pm',nome:'Pé e mão',min:75,preco:60,cat:'unhas',pros:['julia']},
    {id:'so',nome:'Design de sobrancelha',min:30,preco:40,cat:'sobrancelha',pros:['julia']}]},
- {id:'navalha',nome:'Barbearia Navalha de Ouro',tipo:'Barbearia',nota:4.8,aval:528,dist:'800 m',end:'Av. Brasil, 455 — Vila Nova',cor:['#1f2937','#b7791f'],e:'💈',nomes:NOMES_M,
+ {id:'navalha',art:'da',nome:'Barbearia Navalha de Ouro',tipo:'Barbearia',nota:4.8,aval:528,dist:'800 m',end:'Av. Brasil, 455 — Vila Nova',cor:['#1f2937','#b7791f'],e:'💈',nomes:NOMES_M,
   sobre:'Corte na tesoura e na máquina, barba com toalha quente. Cerveja gelada por conta da casa.',
   pros:[{id:'diego',nome:'Diego',f:'Barbeiro',c:'#b7791f'},{id:'rafa',nome:'Rafael',f:'Barbeiro',c:'#2563eb'},{id:'thiago',nome:'Thiago',f:'Barbeiro',c:'#059669'}],
   servs:[
@@ -177,7 +178,7 @@ const BIZ=[
    {id:'pz',nome:'Pezinho e acabamento',min:15,preco:15,cat:'barba',pros:['diego','rafa','thiago']},
    {id:'pi',nome:'Pigmentação de barba',min:45,preco:50,cat:'barba',pros:['diego']},
    {id:'sm',nome:'Sobrancelha masculina',min:15,preco:20,cat:'sobrancelha',pros:['rafa','thiago']}]},
- {id:'fada',nome:'Esmalteria Mãos de Fada',tipo:'Esmalteria',nota:4.9,aval:197,dist:'2,4 km',end:'Rua Sete de Setembro, 88 — Jardim Europa',cor:['#db2777','#f9a8d4'],e:'💅',nomes:NOMES_F,
+ {id:'fada',art:'da',nome:'Esmalteria Mãos de Fada',tipo:'Esmalteria',nota:4.9,aval:197,dist:'2,4 km',end:'Rua Sete de Setembro, 88 — Jardim Europa',cor:['#db2777','#f9a8d4'],e:'💅',nomes:NOMES_F,
   sobre:'Unhas em gel, alongamento e esmaltação com material esterilizado em autoclave.',
   pros:[{id:'paula',nome:'Paula',f:'Manicure',c:'#db2777'},{id:'kelly',nome:'Kelly',f:'Nail designer',c:'#7c3aed'}],
   servs:[
@@ -187,7 +188,7 @@ const BIZ=[
    {id:'eg',nome:'Esmaltação em gel',min:60,preco:70,cat:'unhas',pros:['paula','kelly']},
    {id:'al',nome:'Alongamento em gel',min:120,preco:150,cat:'unhas',pros:['kelly']},
    {id:'mt',nome:'Manutenção do alongamento',min:90,preco:100,cat:'unhas',pros:['kelly']}]},
- {id:'zen',nome:'Espaço Zen Massagem & Estética',tipo:'Massagem e estética',nota:5.0,aval:143,dist:'3,1 km',end:'Rua Ipê Amarelo, 17 — Parque das Árvores',cor:['#0f766e','#5eead4'],e:'💆',nomes:NOMES_F.concat(NOMES_M),
+ {id:'zen',art:'do',nome:'Espaço Zen Massagem & Estética',tipo:'Massagem e estética',nota:5.0,aval:143,dist:'3,1 km',end:'Rua Ipê Amarelo, 17 — Parque das Árvores',cor:['#0f766e','#5eead4'],e:'💆',nomes:NOMES_F.concat(NOMES_M),
   sobre:'Massoterapia, drenagem e limpeza de pele em ambiente climatizado e silencioso.',
   pros:[{id:'marcos',nome:'Marcos',f:'Massoterapeuta',c:'#0f766e'},{id:'livia',nome:'Lívia',f:'Esteticista',c:'#c2410c'}],
   servs:[
@@ -256,7 +257,7 @@ function gerarDemo(){
 function carregar(){
  if(!DB||DB.dia!==hoje()){
   const meus=(DB?.ag||[]).filter(a=>!a.demo);
-  DB={dia:hoje(),ag:gerarDemo().concat(meus),perfil:DB?.perfil||{nome:'',tel:''},aval:DB?.aval||{}};
+  DB={dia:hoje(),ag:gerarDemo().concat(meus),perfil:DB?.perfil||{nome:'',tel:''},aval:DB?.aval||{},precos:DB?.precos||{},pag:DB?.pag||{}};
   // um horário passado "seu" para mostrar o reagendar e avaliar
   if(!meus.length){
    const d=addD(parse(hoje()),-12);while(!ABRE[d.getDay()])d.setDate(d.getDate()-1);
@@ -267,6 +268,25 @@ function carregar(){
 }
 function salvar(){store.set(KEY,DB)}
 carregar();
+DB.precos=DB.precos||{};DB.pag=DB.pag||{};
+BIZ.forEach(b=>b.servs.forEach(s=>{const v=DB.precos[b.id+'.'+s.id];if(typeof v==='number'&&v>0)s.preco=v}));
+
+/* ================= Pagamento (Pix, débito, crédito) ================= */
+const PAG_DEMO={bella:{chave:'pix@studiobella.demo',nome:'Studio Bella',cidade:'Areiopolis'},navalha:{chave:'pix@navalhadeouro.demo',nome:'Navalha de Ouro',cidade:'Areiopolis'},fada:{chave:'pix@maosdefada.demo',nome:'Maos de Fada',cidade:'Areiopolis'},zen:{chave:'pix@espacozen.demo',nome:'Espaco Zen',cidade:'Areiopolis'}};
+const cfgPag=bid=>Object.assign({},PAG_DEMO[bid],DB.pag[bid]||{});
+const pixDemo=bid=>!(DB.pag[bid]&&DB.pag[bid].chave);
+const semAc=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?(c<<1)^0x1021:c<<1;c&=0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+function pixCode(bid,valor,txid){
+ const c=cfgPag(bid);const f=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+ const nome=semAc(c.nome||'Recebedor').toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,25)||'RECEBEDOR';
+ const cid=semAc(c.cidade||'Brasil').toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,15)||'BRASIL';
+ const p='000201'+f('26',f('00','br.gov.bcb.pix')+f('01',c.chave))+'52040000'+'5303986'+f('54',valor.toFixed(2))+'5802BR'+f('59',nome)+f('60',cid)+f('62',f('05',(txid||'***').replace(/[^A-Za-z0-9]/g,'').slice(0,25)||'***'))+'6304';
+ return p+crc16(p);
+}
+function qrSVG(txt){try{const q=qrcode(0,'M');q.addData(txt);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return ''}}
+const PGN={pix:'Pix',debito:'Cartão de débito',credito:'Cartão de crédito',local:'No local'};
+const linkPagar=id=>location.origin+location.pathname+'?pagar='+encodeURIComponent(id);
 
 /* ================= Disponibilidade ================= */
 function ocupado(bid,pid,ds,ini,min,ignorar){
@@ -347,6 +367,8 @@ function tBiz(){const b=getB(S.biz);
  if(S.bizTab==='serv'){
   const cats=[...new Set(b.servs.map(s=>s.cat))];
   corpo=cats.map(c=>`<div class="lbl">${CATS.find(x=>x.id===c).n}</div><div class="list">${b.servs.filter(s=>s.cat===c).map(s=>`<div class="row"><div class="in"><b>${esc(s.nome)}</b><span class="meta">${dur(s.min)}</span></div><div class="price">${brl(s.preco)}</div><button class="btn sm" onclick="iniciar('${s.id}')">Agendar</button></div>`).join('')}</div>`).join('');
+ }else if(S.bizTab==='precos'){
+  corpo=tabelaHTML(b)+`<div class="pad" style="display:grid;gap:10px;margin-bottom:20px"><a class="btn gh w" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(tabelaTexto(b))}" target="_blank" rel="noopener">${I.wa} Mandar a tabela no WhatsApp</a></div>`;
  }else if(S.bizTab==='equipe'){
   corpo=`<div class="list">${b.pros.map(p=>`<div class="row"><div class="av" style="background:${p.c}">${ini(p.nome)}</div><div class="in"><b>${esc(p.nome)}</b><span class="meta">${esc(p.f)}</span></div><span class="star">★ ${(4.7+((p.nome.length*7)%3)/10).toFixed(1).replace('.',',')}</span></div>`).join('')}</div>`;
  }else if(S.bizTab==='aval'){
@@ -356,9 +378,20 @@ function tBiz(){const b=getB(S.biz);
  }
  return `<div class="cover" style="${cover(b)}"><button class="ico" style="left:14px" onclick="voltar()" aria-label="Voltar">${I.back}</button><span class="big">${b.e}</span><h1>${esc(b.nome)}</h1></div>
  <div class="info"><div class="meta"><span class="star">★ ${b.nota.toFixed(1).replace('.',',')}</span> ${b.aval} avaliações · ${esc(b.tipo)}</div><div class="meta">📍 ${esc(b.end)} · ${b.dist}</div><div class="meta">💳 Pix, cartão ou no local</div></div>
- <div class="tabs">${[['serv','Serviços'],['equipe','Equipe'],['aval','Avaliações'],['info','Horários']].map(t=>`<button class="${S.bizTab===t[0]?'on':''}" onclick="S.bizTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
+ <div class="tabs">${[['serv','Serviços'],['precos','Tabela de valores'],['equipe','Equipe'],['aval','Avaliações'],['info','Horários']].map(t=>`<button class="${S.bizTab===t[0]?'on':''}" onclick="S.bizTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
  ${corpo}`;
 }
+function tabelaHTML(b){
+ const cats=[...new Set(b.servs.map(s=>s.cat))];
+ return `<div class="list" style="padding:4px 0"><div style="padding:12px 14px 4px;display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Tabela de valores</b><span class="meta">${esc(b.nome)}</span></div>
+ ${cats.map(c=>`<div class="lbl" style="padding:12px 14px 4px">${CATS.find(x=>x.id===c).n}</div>${b.servs.filter(s=>s.cat===c).map(s=>`<div style="display:flex;gap:8px;padding:7px 14px;align-items:baseline"><span style="flex:1">${esc(s.nome)} <span class="meta" style="display:inline">· ${dur(s.min)}</span></span><span style="flex:0 1 40px;border-bottom:1px dotted #cfcbe0;min-width:20px"></span><b>${brl(s.preco)}</b></div>`).join('')}`).join('')}
+ <div class="meta" style="padding:12px 14px">💳 Pix, débito ou crédito em até 3x sem juros</div></div>`;
+}
+function tabelaTexto(b){
+ const cats=[...new Set(b.servs.map(s=>s.cat))];
+ return `*Tabela de valores — ${b.nome}*\n`+cats.map(c=>`\n*${CATS.find(x=>x.id===c).n}*\n`+b.servs.filter(s=>s.cat===c).map(s=>`• ${s.nome} (${dur(s.min)}) — ${brl(s.preco)}`).join('\n')).join('\n')+`\n\n💳 Pix, débito ou crédito em até 3x sem juros\n📅 Agende pelo link: ${location.origin+location.pathname}`;
+}
+function abrirPagar(id){const a=DB.ag.find(x=>x.id===id);if(!a)return;S.pagId=id;S.pagMet=a.pg&&a.pg!=='local'?a.pg:'pix';ir('pagar')}
 function iniciar(sid,remarcar){
  const b=getB(S.biz);const s=getS(b,sid);let dia=null;
  for(let k=0;k<21;k++){const ds=ymd(addD(parse(hoje()),k));if(horariosLivres(b,s,'any',ds,remarcar).length){dia=ds;break}}
@@ -388,8 +421,10 @@ function confirmarSheet(){
  <label class="fld">Seu nome<input id="fn" value="${esc(pf.nome)}" placeholder="Como podemos te chamar?" autocomplete="name"></label>
  <label class="fld">WhatsApp<input id="ft" value="${esc(pf.tel)}" placeholder="(14) 99999-9999" inputmode="tel" autocomplete="tel" oninput="this.value=mask(this.value)"></label>
  <div class="fld" style="margin-bottom:6px">Pagamento</div>
- <label class="opt"><input type="radio" name="pg" value="local" checked> Pagar no local</label>
- <label class="opt"><input type="radio" name="pg" value="pix"> Pix antecipado (confirma na hora)</label>
+ <label class="opt"><input type="radio" name="pg" value="pix" checked> <span style="flex:1">Pix <span class="meta">aprovação na hora</span></span><span class="tag">recomendado</span></label>
+ <label class="opt"><input type="radio" name="pg" value="credito"> <span style="flex:1">Cartão de crédito <span class="meta">até 3x sem juros</span></span></label>
+ <label class="opt"><input type="radio" name="pg" value="debito"> <span style="flex:1">Cartão de débito</span></label>
+ <label class="opt"><input type="radio" name="pg" value="local"> <span style="flex:1">Pagar no salão</span></label>
  <div class="note" style="margin:10px 0 14px">${I.bell}<span>Você recebe a confirmação e um lembrete no WhatsApp 1 dia antes e 2 horas antes.</span></div>
  <button class="btn w" onclick="confirmar()">${S.remarcar?'Confirmar nova data':'Confirmar agendamento'}</button>`);
  setTimeout(()=>{const f=$('#fn');if(f&&!f.value)f.focus()},250);
@@ -401,14 +436,49 @@ function confirmar(){
  if(tel.replace(/\D/g,'').length<10){$('#ft').focus();toast('Digite um WhatsApp com DDD');return}
  const b=getB(S.biz),s=getS(b,S.serv);
  if(ocupado(b.id,S.slot.pro,S.dia,S.slot.t,s.min,S.remarcar)){fecharSheet();toast('Esse horário acabou de ser ocupado. Escolha outro.');S.slot=null;render();return}
- const pago=(document.querySelector('input[name=pg]:checked')||{}).value==='pix';
+ const pg=(document.querySelector('input[name=pg]:checked')||{}).value||'local';
  DB.perfil={nome,tel};
  let id;
- if(S.remarcar){const a=DB.ag.find(x=>x.id===S.remarcar);a.data=S.dia;a.hora=hm(S.slot.t);a.pro=S.slot.pro;a.cliente=nome;a.tel=tel;a.novo=1;id=a.id}
- else{id='u'+Date.now();DB.ag.push({id,biz:b.id,serv:s.id,pro:S.slot.pro,data:S.dia,hora:hm(S.slot.t),cliente:nome,tel,status:'confirmado',origem:'app',mine:1,novo:1,pago})}
+ if(S.remarcar){const a=DB.ag.find(x=>x.id===S.remarcar);a.data=S.dia;a.hora=hm(S.slot.t);a.pro=S.slot.pro;a.cliente=nome;a.tel=tel;a.novo=1;a.visto=0;if(!a.pago)a.pg=pg;id=a.id}
+ else{id='u'+Date.now();DB.ag.push({id,biz:b.id,serv:s.id,pro:S.slot.pro,data:S.dia,hora:hm(S.slot.t),cliente:nome,tel,status:'confirmado',origem:'app',mine:1,novo:1,pg,pago:false})}
  salvar();fecharSheet();
- const rem=!!S.remarcar;hist.length=0;S.tela='ok';S.okId=id;S.okRem=rem;S.remarcar=null;render();window.scrollTo(0,0);
+ const a=DB.ag.find(x=>x.id===id);
+ const rem=!!S.remarcar;hist.length=0;S.okId=id;S.okRem=rem;S.remarcar=null;
+ if(a.pg!=='local'&&!a.pago){S.pagId=id;S.pagMet=a.pg;S.tela='pagar'}else S.tela='ok';
+ render();window.scrollTo(0,0);
 }
+/* ---------- Tela de pagamento ---------- */
+function tPagar(){
+ const a=DB.ag.find(x=>x.id===S.pagId);if(!a)return tHome();
+ const b=getB(a.biz),s=getS(b,a.serv),p=getP(b,a.pro);const met=S.pagMet||a.pg||'pix';
+ const resumo=`<div class="list" style="margin:0 16px 14px"><div class="row"><div class="cv" style="${cover(b)};width:46px;height:46px;font-size:20px;border-radius:12px">${b.e}</div><div class="in"><b>${esc(s.nome)}</b><span class="meta">${fmtD(a.data)} às ${a.hora} · com ${esc(p.nome)}</span></div><div class="price">${brl(s.preco)}</div></div></div>`;
+ const tabs=`<div class="tabs">${['pix','credito','debito'].map(m=>`<button class="${met===m?'on':''}" onclick="S.pagMet='${m}';render()">${{pix:'Pix',credito:'Crédito',debito:'Débito'}[m]}</button>`).join('')}</div>`;
+ if(a.pago)return `<header class="top"><button class="ico" onclick="aba('meus')" aria-label="Voltar">${I.back}</button><h1>Pagamento</h1></header>${resumo}<div class="empty"><i>✅</i>Esse horário já está pago (${esc(PGN[a.pg]||'')}).</div>`;
+ let corpo='';
+ if(met==='pix'){
+  const cod=pixCode(b.id,s.preco,a.id);const svg=qrSVG(cod);
+  corpo=`${pixDemo(b.id)?'<div class="pad"><div class="demo" style="border-radius:12px;margin-bottom:12px">Chave Pix de demonstração — não faça o pagamento</div></div>':''}
+  <div class="list" style="padding:16px;text-align:center"><div class="meta" style="justify-content:center;margin-bottom:8px">Aponte a câmera do app do banco</div>
+  ${svg?`<div style="width:220px;margin:0 auto">${svg}</div>`:''}
+  <div style="font-size:24px;font-weight:700;margin-top:8px">${brl(s.preco)}</div><div class="meta" style="justify-content:center">para ${esc(cfgPag(b.id).nome)}</div></div>
+  <div class="lbl">Pix copia e cola</div>
+  <div class="pad" style="margin-bottom:12px"><div style="background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px;font-size:11.5px;word-break:break-all;color:var(--mut)" id="pixcod">${esc(cod)}</div></div>
+  <div class="pad" style="display:grid;gap:10px;margin-bottom:20px"><button class="btn lt w" onclick="copiar('${esc(cod)}')">Copiar código Pix</button><button class="btn ok w" onclick="pagou('pix')">Já paguei</button>
+  <div class="note">${I.bell}<span>Quando o Pix cai, o horário fica marcado como pago no painel do salão e o cliente recebe o recibo no WhatsApp.</span></div></div>`;
+ }else{
+  const link=cfgPag(b.id).linkCartao;
+  corpo=`<div class="list" style="padding:16px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div style="font-size:30px">💳</div><div><b>${PGN[met]}</b><div class="meta">${met==='credito'?'Em até 3x sem juros de '+brl(s.preco/3):'Desconta na hora da sua conta'}</div></div></div>
+  <div class="meta">Você vai para a página segura da maquininha do salão (Mercado Pago, InfinitePay, PagSeguro…). O salão não vê os dados do seu cartão.</div></div>
+  <div class="pad" style="display:grid;gap:10px;margin-bottom:20px">${link?`<a class="btn w" style="text-decoration:none" href="${esc(link)}" target="_blank" rel="noopener" onclick="setTimeout(()=>pagou('${met}',true),800)">Pagar ${brl(s.preco)} no cartão</a>`:`<button class="btn w" onclick="simularCartao('${met}')">Pagar ${brl(s.preco)} no cartão</button><div class="meta" style="justify-content:center">Demonstração: o pagamento é simulado</div>`}</div>`;
+ }
+ return `<header class="top"><button class="ico" onclick="if(hist.length)voltar();else{S.okId=S.pagId;S.tela='ok';render()}" aria-label="Voltar">${I.back}</button><h1>Pagamento</h1></header>
+ ${resumo}${tabs}${corpo}
+ <div class="pad" style="text-align:center;margin-bottom:30px"><button class="link" onclick="pgLocal()">Prefiro pagar no salão</button></div>`;
+}
+function copiar(t){try{navigator.clipboard.writeText(t).then(()=>toast('Código Pix copiado'),()=>toast('Selecione o código e copie'))}catch(e){toast('Selecione o código e copie')}}
+function simularCartao(m){sheet(`<div style="text-align:center;padding:20px 0"><div style="font-size:34px">💳</div><h3 style="margin:10px 0 4px">Processando pagamento…</h3><div class="meta" style="justify-content:center">Aguarde alguns segundos</div></div>`);setTimeout(()=>{fecharSheet();pagou(m)},1600)}
+function pagou(m,pendente){const a=DB.ag.find(x=>x.id===S.pagId);if(!a)return;a.pg=m;a.pago=true;a.novo=1;a.visto=0;salvar();S.okId=a.id;S.tela='ok';render();window.scrollTo(0,0);toast(pendente?'Pagamento enviado':'Pagamento aprovado ✅')}
+function pgLocal(){const a=DB.ag.find(x=>x.id===S.pagId);if(a){a.pg='local';salvar()}S.okId=S.pagId;S.tela='ok';render()}
 function tOk(){
  const a=DB.ag.find(x=>x.id===S.okId);const b=getB(a.biz),s=getS(b,a.serv),p=getP(b,a.pro);
  const msg=`Olá, ${a.cliente.split(' ')[0]}! Seu horário está confirmado ✅\n${s.nome} com ${p.nome}\n📅 ${fmtD(a.data)} às ${a.hora}\n📍 ${b.nome}\n\nPara remarcar, é só tocar em "Meus horários" no app.`;
@@ -418,7 +488,7 @@ function tOk(){
   <div class="row"><div class="in"><span class="meta">Serviço</span><b>${esc(s.nome)}</b></div><div class="price">${brl(s.preco)}</div></div>
   <div class="row"><div class="in"><span class="meta">Quando</span><b>${fmtD(a.data)} às ${a.hora}</b></div></div>
   <div class="row"><div class="in"><span class="meta">Com</span><b>${esc(p.nome)} — ${esc(b.nome)}</b></div></div>
-  <div class="row"><div class="in"><span class="meta">Pagamento</span><b>${a.pago?'Pix antecipado (pago)':'No local'}</b></div></div>
+  <div class="row"><div class="in"><span class="meta">Pagamento</span><b>${a.pago?esc(PGN[a.pg]||'Pago'):a.pg&&a.pg!=='local'?esc(PGN[a.pg])+' (pendente)':'No salão'}</b></div>${a.pago?'<span class="tag">Pago</span>':a.pg&&a.pg!=='local'?`<button class="btn sm" onclick="abrirPagar('${a.id}')">Pagar agora</button>`:''}</div>
  </div>
  <div style="text-align:left"><div class="meta" style="margin-bottom:2px">Mensagem que o cliente recebe:</div><div class="msg">${esc(msg)}</div></div>
  <div style="display:grid;gap:10px;margin-top:20px">
@@ -444,7 +514,7 @@ function tMeus(){
   const nota=DB.aval[a.id];
   return `<div class="appt"><div class="hd"><div class="dt">${DS[d.getDay()]}<b>${d.getDate()}</b>${MS[d.getMonth()]}</div><div style="flex:1"><b>${esc(s.nome)}</b><div class="meta">${a.hora} · ${dur(s.min)} · com ${esc(p.nome)}</div><div class="meta">${esc(b.nome)}</div></div></div>
   <div style="display:flex;justify-content:space-between;align-items:center">${st}<span class="price">${brl(s.preco)}</span></div>
-  <div class="acts">${fut(a)?`<button class="btn lt sm" onclick="remarcar('${a.id}')">Remarcar</button><button class="btn rd sm" onclick="cancelar('${a.id}')">Cancelar</button><button class="btn gh sm" onclick="ics('${a.id}')">Salvar na agenda</button>`
+  <div class="acts">${fut(a)&&!a.pago?`<button class="btn sm" onclick="abrirPagar('${a.id}')">Pagar agora</button>`:''}${fut(a)&&a.pago?'<span class="tag" style="align-self:center">Pago</span>':''}${fut(a)?`<button class="btn lt sm" onclick="remarcar('${a.id}')">Remarcar</button><button class="btn rd sm" onclick="cancelar('${a.id}')">Cancelar</button><button class="btn gh sm" onclick="ics('${a.id}')">Salvar na agenda</button>`
    :`<button class="btn sm" onclick="S.biz='${a.biz}';iniciar('${a.serv}')">Agendar de novo</button>${a.status==='concluido'?(nota?`<span class="star" style="align-self:center">${'★'.repeat(nota)} avaliado</span>`:`<button class="btn gh sm" onclick="avaliar('${a.id}')">Avaliar</button>`):''}`}</div></div>`};
  return `<header class="top"><h1>Meus horários</h1></header>
  <div class="tabs"><button class="${S.meusTab==='prox'?'on':''}" onclick="S.meusTab='prox';render()">Próximos (${prox.length})</button><button class="${S.meusTab==='ant'?'on':''}" onclick="S.meusTab='ant';render()">Anteriores</button></div>
@@ -476,12 +546,14 @@ function tPainel(){
  let corpo='';
  if(S.pTab==='agenda')corpo=gradeHTML(b,ds,h);
  else if(S.pTab==='clientes')corpo=clientesHTML(b);
+ else if(S.pTab==='zap')corpo=zapHTML(b);
+ else if(S.pTab==='precos')corpo=precosHTML(b);
  else corpo=lembretesHTML(b);
  return `<div class="demo">Demonstração — os dados são de exemplo</div>
  <div class="ptop"><div style="display:flex;align-items:center;gap:10px"><div class="logo" style="background:#ffffff26">${I.shop}</div><div style="flex:1"><b style="font-size:17px">Painel do dono</b><div style="font-size:12px;opacity:.8">O que o salão vê, em tempo real</div></div>${novos?`<button class="btn wh sm" onclick="verNovos()">🔔 ${novos} novo${novos>1?'s':''}</button>`:''}</div>
  <select onchange="S.pBiz=this.value;render()" aria-label="Estabelecimento">${BIZ.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select>
  <div class="kpis"><div class="kpi"><small>Atendimentos</small><b>${doDia.length}</b></div><div class="kpi"><small>Faturamento</small><b>${brl(fat).replace(',00','')}</b></div><div class="kpi"><small>Ocupação</small><b>${minTot?Math.round(minUso/minTot*100):0}%</b></div></div></div>
- <div class="tabs" style="padding-top:12px">${[['agenda','Agenda'],['clientes','Clientes'],['lemb','Lembretes no WhatsApp']].map(t=>`<button class="${S.pTab===t[0]?'on':''}" onclick="S.pTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
+ <div class="tabs" style="padding-top:12px">${[['agenda','Agenda'],['zap','WhatsApp'],['precos','Preços e pagamento'],['clientes','Clientes'],['lemb','Lembretes']].map(t=>`<button class="${S.pTab===t[0]?'on':''}" onclick="S.pTab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>
  ${S.pTab==='agenda'?`<div class="days">${dias.map(x=>{const dd=parse(x);return `<button class="day ${x===ds?'on':''}" onclick="S.pDia='${x}';render()">${x===hoje()?'hoje':DS[dd.getDay()]}<b>${dd.getDate()}</b></button>`}).join('')}</div>`:''}
  ${corpo}
  ${S.pTab==='agenda'&&h?`<button class="fab" onclick="novoBalcao()" aria-label="Novo agendamento">${I.plus}</button>`:''}
@@ -497,7 +569,7 @@ function gradeHTML(b,ds,h){
  <div class="gb" style="height:${H+8}px"><div class="tcol">${linhas.filter(t=>t%60===0).map(t=>`<span style="top:${top(t)+4}px">${hm(t)}</span>`).join('')}</div>
  ${b.pros.map(p=>`<div class="pcol" style="margin-top:4px">${linhas.map(t=>`<div class="hl ${t%60===0?'h':''}" style="top:${top(t)}px"></div>`).join('')}
   ${DB.ag.filter(a=>a.biz===b.id&&a.pro===p.id&&a.data===ds&&a.status!=='cancelado').map(a=>{const s=getS(b,a.serv);const y=top(toM(a.hora));const hh=s.min/30*ROW-3;
-   return `<button class="blk ${a.status}" style="top:${y+1}px;height:${hh}px;background:${p.c}1f;border-left-color:${p.c}" onclick="detalhe('${a.id}')">${a.novo&&!a.visto?'<i class="nw"></i>':''}<b>${a.hora} ${esc(a.cliente.split(' ')[0])}</b>${hh>40?`<span>${esc(s.nome)}</span>`:''}</button>`}).join('')}
+   return `<button class="blk ${a.status}" style="top:${y+1}px;height:${hh}px;background:${p.c}1f;border-left-color:${p.c}" onclick="detalhe('${a.id}')">${a.novo&&!a.visto?'<i class="nw"></i>':''}<b>${a.origem==='whatsapp'?'💬 ':''}${a.hora} ${esc(a.cliente.split(' ')[0])}${a.pago?' 💲':''}</b>${hh>40?`<span>${esc(s.nome)}</span>`:''}</button>`}).join('')}
   ${nowL}</div>`).join('')}</div></div>
  <div class="pad meta" style="margin:-4px 0 18px;gap:12px"><span><span class="tag" style="background:var(--ac);color:#fff;padding:2px 5px">●</span> novo</span><span><span class="tag r">▨</span> faltou</span></div>`;
 }
@@ -510,7 +582,8 @@ function detalhe(id){
   <div class="row"><div class="in"><span class="meta">Serviço</span><b>${esc(s.nome)}</b></div><div class="price">${brl(s.preco)}</div></div>
   <div class="row"><div class="in"><span class="meta">Quando</span><b>${fmtD(a.data)} · ${a.hora} – ${hm(toM(a.hora)+s.min)}</b></div></div>
   <div class="row"><div class="in"><span class="meta">Profissional</span><b>${esc(p.nome)}</b></div>${st}</div>
-  <div class="row"><div class="in"><span class="meta">Origem</span><b>${a.origem==='app'?'Cliente agendou sozinho pelo app':'Marcado no balcão'}</b></div>${a.pago?'<span class="tag">Pix pago</span>':''}</div>
+  <div class="row"><div class="in"><span class="meta">Origem</span><b>${a.origem==='app'?'Cliente agendou sozinho pelo app':a.origem==='whatsapp'?'Assistente marcou pelo WhatsApp':'Marcado no balcão'}</b></div></div>
+  <div class="row"><div class="in"><span class="meta">Pagamento</span><b>${a.pago?esc(PGN[a.pg]||'Pago'):a.status==='concluido'?'Pago no salão':a.pg&&a.pg!=='local'?esc(PGN[a.pg])+' — aguardando':'No salão'}</b></div>${a.pago||a.status==='concluido'?'<span class="tag">Pago</span>':'<span class="tag a">A receber</span>'}</div>
  </div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
   ${a.status==='confirmado'?`<button class="btn ok" onclick="mudar('${id}','concluido')">${I.ok.replace('<svg','<svg width="18" height="18"')} Atendido</button><button class="btn rd" onclick="mudar('${id}','faltou')">Faltou</button>`:`<button class="btn gh" style="grid-column:1/-1" onclick="mudar('${id}','confirmado')">Desfazer status</button>`}
@@ -522,7 +595,7 @@ function detalhe(id){
 function mudar(id,st){const a=DB.ag.find(x=>x.id===id);a.status=st;salvar();fecharSheet();toast({concluido:'Marcado como atendido',faltou:'Falta registrada',cancelado:'Horário liberado',confirmado:'Status desfeito'}[st]);render()}
 function verNovos(){
  const b=getB(S.pBiz);const l=DB.ag.filter(a=>a.biz===b.id&&a.novo&&!a.visto).sort((x,y)=>(x.data+x.hora).localeCompare(y.data+y.hora));
- sheet(`<h3>Novidades na agenda</h3><div class="list" style="margin:0 0 14px">${l.map(a=>{const s=getS(b,a.serv);return `<button class="row" style="width:100%;text-align:left" onclick="S.pDia='${a.data}';S.pTab='agenda';fecharSheet();detalhe('${a.id}')"><div class="in"><b>${esc(a.cliente)} ${a.status==='cancelado'?'cancelou':'agendou'}</b><span class="meta">${esc(s.nome)} · ${fmtD(a.data)} às ${a.hora} · ${esc(getP(b,a.pro).nome)}</span></div>${a.status==='cancelado'?'<span class="tag r">Cancelou</span>':'<span class="tag">Novo</span>'}</button>`}).join('')}</div>
+ sheet(`<h3>Novidades na agenda</h3><div class="list" style="margin:0 0 14px">${l.map(a=>{const s=getS(b,a.serv);return `<button class="row" style="width:100%;text-align:left" onclick="S.pDia='${a.data}';S.pTab='agenda';fecharSheet();detalhe('${a.id}')"><div class="in"><b>${esc(a.cliente)} ${a.status==='cancelado'?'cancelou':a.pago?'pagou ('+esc(PGN[a.pg]||'')+')':'agendou'}${a.origem==='whatsapp'?' pelo WhatsApp':''}</b><span class="meta">${esc(s.nome)} · ${fmtD(a.data)} às ${a.hora} · ${esc(getP(b,a.pro).nome)}</span></div>${a.status==='cancelado'?'<span class="tag r">Cancelou</span>':'<span class="tag">Novo</span>'}</button>`}).join('')}</div>
  <button class="btn gh w" onclick="DB.ag.forEach(a=>{if(a.biz==='${b.id}')a.visto=1});salvar();fecharSheet();render()">Marcar tudo como visto</button>`);
 }
 function novoBalcao(){
@@ -570,6 +643,208 @@ function lembretesHTML(b){
  ${l.length?l.slice(0,12).map(a=>`<div class="appt" style="gap:4px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(a.cliente)}</b><span class="meta">${esc(a.tel)}</span></div><div class="msg">${esc(msg(a))}</div></div>`).join(''):`<div class="empty"><i>📭</i>Nenhum horário marcado para esse dia ainda.</div>`}`;
 }
 
+/* ================= Preços e pagamento (dono) ================= */
+function precosHTML(b){
+ const c=cfgPag(b.id);const dm=pixDemo(b.id);
+ const pagos=DB.ag.filter(a=>a.biz===b.id&&a.pago&&a.status!=='cancelado');
+ const totPago=pagos.reduce((t,a)=>t+getS(b,a.serv).preco,0);
+ return `<div class="sec"><h2>Tabela de valores</h2><span class="meta">toque no valor para mudar</span></div>
+ <div class="list">${b.servs.map(s=>`<div class="row"><div class="in"><b>${esc(s.nome)}</b><span class="meta">${dur(s.min)}</span></div><label style="display:flex;align-items:center;gap:4px;font-weight:600">R$<input type="number" min="1" step="1" value="${s.preco}" style="width:78px;border:1px solid var(--line);border-radius:10px;padding:8px;font-weight:600;text-align:right" onchange="setPreco('${b.id}','${s.id}',this.value)" aria-label="Valor de ${esc(s.nome)}"></label></div>`).join('')}</div>
+ <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px">
+  <button class="btn gh" onclick="sheet(tabelaHTML(getB('${b.id}')).replace('class=&quot;list&quot;','class=&quot;list&quot; style=&quot;margin:0&quot;'))">Ver tabela</button>
+  <a class="btn gh" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(tabelaTexto(b))}" target="_blank" rel="noopener">${I.wa} Enviar tabela</a></div>
+ <div class="sec"><h2>Como o salão recebe</h2>${dm?'<span class="tag a">demonstração</span>':'<span class="tag">configurado</span>'}</div>
+ <div class="list" style="padding:14px">
+  <div class="note" style="margin-bottom:12px">💸<span><b>Pix:</b> o QR Code sai sozinho com o valor de cada serviço e o dinheiro cai direto na conta do salão, sem taxa. <b>Débito e crédito:</b> usa o link de pagamento da maquininha que o salão já tem (Mercado Pago, InfinitePay, PagSeguro, Stone…).</span></div>
+  <label class="fld">Chave Pix do salão<input id="cpix" value="${esc(dm?'':c.chave)}" placeholder="CNPJ, celular, e-mail ou chave aleatória"></label>
+  <label class="fld">Nome que aparece no Pix<input id="cnome" value="${esc(c.nome)}" maxlength="25"></label>
+  <label class="fld">Cidade<input id="ccid" value="${esc(c.cidade)}" maxlength="15"></label>
+  <label class="fld">Link de pagamento no cartão (opcional)<input id="clink" value="${esc(c.linkCartao||'')}" placeholder="https://link.mercadopago.com.br/..." inputmode="url"></label>
+  <button class="btn w" onclick="salvarPag('${b.id}')">Salvar forma de recebimento</button>
+ </div>
+ <div class="list"><div class="row"><div class="in"><span class="meta">Já recebido pelo app e WhatsApp</span><b>${brl(totPago)}</b></div><span class="tag">${pagos.length} pagamento${pagos.length===1?'':'s'}</span></div></div>`;
+}
+function setPreco(bid,sid,v){v=Math.round(parseFloat(String(v).replace(',','.')));if(!(v>0)){toast('Valor inválido');render();return}const s=getS(getB(bid),sid);s.preco=v;DB.precos[bid+'.'+sid]=v;salvar();toast(s.nome+': '+brl(v))}
+function salvarPag(bid){
+ const ch=$('#cpix').value.trim(),lk=$('#clink').value.trim();
+ if(lk&&!/^https:\/\//i.test(lk)){toast('O link do cartão precisa começar com https://');return}
+ const o={nome:$('#cnome').value.trim()||PAG_DEMO[bid].nome,cidade:$('#ccid').value.trim()||PAG_DEMO[bid].cidade,linkCartao:lk};
+ if(ch)o.chave=ch;DB.pag[bid]=o;salvar();toast('Forma de recebimento salva');render();
+}
+
+/* ================= WhatsApp do salão (assistente que só entra em agenda/preço/pagamento) ================= */
+const Z={ct:'cli',como:'cliente',conv:{},ctx:{},ligado:true};
+function contatos(b){const m=b.nomes===NOMES_M;return [
+ {id:'cli',nome:m?'Lucas Andrade':'Mariana Lopes',tel:'(14) 99712-3344',tipo:'Cliente',c:'#8b5cf6',
+  chips:[`Oi! Queria marcar um horário pra ${b.servs[0].nome.toLowerCase()}`,'Tem horário amanhã à tarde?',`Quanto custa ${b.servs.slice().sort((x,y)=>y.preco-x.preco)[0].nome.toLowerCase()}?`,'Me manda a tabela de preços','Aceita cartão?','Preciso desmarcar meu horário']},
+ {id:'fam',nome:'Tia Cida',tel:'(14) 99655-1020',tipo:'Família',c:'#f59e0b',chips:['Oi fia, sábado tem almoço aqui em casa, vem?','Viu o jogo ontem? 😂','Me liga quando puder']},
+ {id:'forn',nome:'João — distribuidora',tel:'(14) 3333-4455',tipo:'Fornecedor',c:'#0ea5a4',chips:['Bom dia! Chegou o pedido, posso entregar amanhã?','Segue o boleto do mês 👍']}]}
+const zk=b=>b.id+'.'+Z.ct;
+const agoraHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+function zfmt(t){return esc(t).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<u style="color:#027eb5;word-break:break-all">$1</u>')}
+function msgsHTML(b){
+ const l=Z.conv[zk(b)]||[];
+ if(!l.length)return `<div style="text-align:center;margin:30px 10px;color:#54656f;font-size:13px">Toque numa mensagem abaixo (ou escreva) como se fosse <b>${esc(contatos(b).find(c=>c.id===Z.ct).nome)}</b> mandando no WhatsApp do salão.</div>`;
+ return l.map((m,i)=>{
+  if(m.de==='sys')return `<div style="text-align:center;margin:8px 0"><span style="display:inline-block;background:#fff3c4;color:#5c4a00;font-size:12px;border-radius:8px;padding:5px 10px;max-width:92%">${zfmt(m.txt)}</span>${m.acoes?`<div>${m.acoes.map(a=>`<button class="link" style="font-size:12.5px;margin-top:4px" onclick="${a.fn}">${esc(a.t)}</button>`).join('')}</div>`:''}</div>`;
+  if(m.de==='dig')return `<div style="display:flex;justify-content:flex-end;margin:4px 0"><div style="background:#d9fdd3;border-radius:10px;padding:8px 12px;color:#54656f;font-size:13px">digitando…</div></div>`;
+  const dir=m.de==='cli';
+  return `<div style="display:flex;justify-content:${dir?'flex-start':'flex-end'};margin:4px 0"><div style="max-width:84%;background:${dir?'#fff':'#d9fdd3'};border-radius:${dir?'2px 10px 10px 10px':'10px 2px 10px 10px'};padding:7px 10px 4px;box-shadow:0 1px 1px #0000001a;font-size:14px;color:#111b21">
+  ${m.de==='bot'?'<div style="font-size:11.5px;color:#1a8f5c;font-weight:600;margin-bottom:2px">🤖 Assistente</div>':m.de==='dono'?'<div style="font-size:11.5px;color:#4b2fd6;font-weight:600;margin-bottom:2px">Você (dono)</div>':''}
+  <div style="white-space:pre-line">${zfmt(m.txt)}</div>
+  ${m.acoes?m.acoes.map(a=>`<button onclick="${a.fn}" style="display:block;width:100%;margin-top:6px;padding:8px;border-top:1px solid #0000001a;color:#027eb5;font-weight:600;font-size:13.5px">${esc(a.t)}</button>`).join(''):''}
+  <div style="text-align:right;font-size:10.5px;color:#667781;margin-top:1px">${m.h}${dir?'':' ✓✓'}</div></div></div>`}).join('');
+}
+function zapHTML(b){
+ const cs=contatos(b);const c=cs.find(x=>x.id===Z.ct);const ctx=Z.ctx[zk(b)]||{};
+ const pausado=ctx.pausa&&ctx.pausa>Date.now();
+ return `<div class="note" style="margin:0 16px 12px">🤖<span><b>Ligado no WhatsApp do salão.</b> O assistente só entra quando o assunto é <b>horário, preço ou pagamento</b>. Conversa de família, amigos e fornecedor ele não responde. Se você mesmo responder, ele fica quieto naquela conversa.</span></div>
+ <div class="tabs">${cs.map(x=>`<button class="${x.id===Z.ct?'on':''}" onclick="Z.ct='${x.id}';render()">${esc(x.nome.split(' — ')[0])} <span style="opacity:.6;font-size:12px">· ${x.tipo}</span></button>`).join('')}</div>
+ <div style="margin:0 12px 14px;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 20px #2a1d6a14">
+  <div style="background:#075e54;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px">
+   <div class="av" style="background:${c.c};width:38px;height:38px;font-size:14px;border:0">${ini(c.nome)}</div>
+   <div style="flex:1"><b style="font-size:15px">${esc(c.nome)}</b><div style="font-size:12px;opacity:.85">${esc(c.tel)} · ${c.tipo}</div></div>
+   <button onclick="Z.ligado=!Z.ligado;render()" style="background:${Z.ligado&&!pausado?'#25d366':'#ffffff33'};color:#fff;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:600">${!Z.ligado?'Assistente: desligado':pausado?'Assistente: pausado':'Assistente: ligado'}</button>
+  </div>
+  <div id="zapmsgs" style="height:400px;overflow-y:auto;padding:10px;background:#efeae2">${msgsHTML(b)}</div>
+  <div style="background:#f0f2f5;padding:8px 8px 4px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none">${c.chips.map(t=>`<button onclick="zEnviar(${esc(JSON.stringify(t))})" style="flex:none;background:#fff;border:1px solid #d1d7db;border-radius:16px;padding:6px 10px;font-size:12.5px;color:#111b21">${esc(t)}</button>`).join('')}</div>
+  <div style="background:#f0f2f5;padding:6px 8px 10px;display:flex;gap:6px;align-items:center">
+   <select onchange="Z.como=this.value" style="border:0;border-radius:10px;padding:9px 6px;font-size:12.5px;background:#fff" aria-label="Escrever como">${['cliente','dono'].map(v=>`<option value="${v}" ${Z.como===v?'selected':''}>${v==='cliente'?'Como '+esc(c.nome.split(' ')[0]):'Como dono'}</option>`).join('')}</select>
+   <input id="zin" placeholder="Mensagem" style="flex:1;border:0;border-radius:20px;padding:10px 14px;background:#fff" onkeydown="if(event.key==='Enter'){zEnviar(this.value);this.value=''}">
+   <button onclick="const i=$('#zin');zEnviar(i.value);i.value=''" style="width:40px;height:40px;border-radius:50%;background:#00a884;color:#fff;display:grid;place-items:center" aria-label="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12l-11.99 1.9z"/></svg></button>
+  </div>
+ </div>
+ <div class="pad" style="display:flex;justify-content:space-between;margin-bottom:20px"><button class="link" onclick="Z.conv['${zk(b)}']=[];Z.ctx['${zk(b)}']={};render()">Limpar esta conversa</button><button class="link" onclick="S.pTab='agenda';render()">Ver agenda →</button></div>`;
+}
+function zPush(b,m){const k=zk(b);(Z.conv[k]=Z.conv[k]||[]).push(Object.assign({h:agoraHM()},m));zRender(b)}
+function zRender(b){const el=$('#zapmsgs');if(el){el.innerHTML=msgsHTML(b);el.scrollTop=el.scrollHeight}}
+function zBot(b,txt,acoes,extra){
+ const k=zk(b);const ctx=Z.ctx[k];
+ if(!ctx.apresentou){ctx.apresentou=1;const c=contatos(b).find(x=>x.id===Z.ct);txt=`Oi, ${c.nome.split(' ')[0]}! Aqui é a assistente virtual ${b.art} *${b.nome}* 💜\n\n`+txt}
+ zPush(b,{de:'dig'});
+ setTimeout(()=>{const l=Z.conv[k];const i=l.findIndex(m=>m.de==='dig');if(i>=0)l.splice(i,1);l.push({h:agoraHM(),de:'bot',txt,acoes});if(extra)l.push(Object.assign({h:agoraHM(),de:'sys'},extra));zRender(b)},900);
+}
+function zEnviar(t){
+ t=String(t||'').trim();if(!t)return;
+ const b=getB(S.pBiz);const k=zk(b);const ctx=Z.ctx[k]=Z.ctx[k]||{};
+ if(Z.como==='dono'){zPush(b,{de:'dono',txt:t});ctx.pausa=Date.now()+30*60000;ctx.etapa=null;zPush(b,{de:'sys',txt:'Você respondeu: o assistente fica quieto nesta conversa por 30 minutos.'});render();setTimeout(()=>zRender(b),0);return}
+ zPush(b,{de:'cli',txt:t});
+ if(!Z.ligado){zPush(b,{de:'sys',txt:'Assistente desligado: a mensagem fica para você responder.'});return}
+ if(ctx.pausa&&ctx.pausa>Date.now()){zPush(b,{de:'sys',txt:'Você está nesta conversa, então o assistente não respondeu.'});return}
+ const r=zCerebro(b,ctx,t);
+ if(!r)zPush(b,{de:'sys',txt:'🤫 Não é sobre horário, preço ou pagamento. O assistente não respondeu, essa conversa fica com você.'});
+}
+/* ----- entendimento da mensagem ----- */
+const nrm=t=>' '+semAc(String(t).toLowerCase()).replace(/[^a-z0-9:\s]/g,' ').replace(/\s+/g,' ')+' ';
+const tem=(t,re)=>re.test(t);
+const STOPW=new Set(['com','de','e','da','do','em','completa','modelada','profunda','feminino','masculino','toalha','quente','design','acabamento','servico']);
+function kws(s){const n=nrm(s.nome).trim().split(' ').filter(w=>(w.length>3||w==='pe'||w==='mao')&&!STOPW.has(w));const k=n.map(w=>[w,1]);
+ if(n.includes('corte'))k.push(['cortar',1],['cabelo',.5]);
+ if(n.includes('coloracao'))k.push(['pintar',1],['tintura',1],['luzes',1],['tingir',1]);
+ if(n.includes('manicure'))k.push(['unha',.5],['unhas',.5],['maos',.5]);
+ if(n.includes('pedicure'))k.push(['pes',1]);
+ if(n.includes('alongamento'))k.push(['alongar',1],['alongada',1]);
+ if(n.includes('sobrancelha'))k.push(['sobrancelhas',1]);
+ if(n.includes('massagem'))k.push(['massagista',1]);
+ if(n.includes('limpeza'))k.push(['pele',.5]);
+ return k}
+function zServ(b,t){let best=null,bs=0,br=0;b.servs.forEach(s=>{const k=kws(s);let sc=0;k.forEach(([w,p])=>{if(t.includes(' '+w+' '))sc+=p});const ra=sc/k.length;if(sc>bs||(sc===bs&&sc>0&&ra>br)){best=s;bs=sc;br=ra}});return bs>=1?best:null}
+function zDia(t){
+ const h=parse(hoje());
+ if(tem(t,/ depois de amanha /))return ymd(addD(h,2));
+ if(tem(t,/ amanha /))return ymd(addD(h,1));
+ if(tem(t,/ hoje /))return hoje();
+ const ws=['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
+ for(let i=0;i<7;i++)if(t.includes(' '+ws[i]+' ')){let d=h;for(let k=0;k<7;k++){const x=addD(h,k);if(x.getDay()===i){d=x;break}}return ymd(d)}
+ const m=t.match(/ dia (\d{1,2}) /);if(m){const n=+m[1];if(n>=1&&n<=31){let d=new Date(h.getFullYear(),h.getMonth(),n);if(d<h)d=new Date(h.getFullYear(),h.getMonth()+1,n);return ymd(d)}}
+ return null}
+const zPer=t=>tem(t,/ manha /)?'manha':tem(t,/ tarde /)?'tarde':tem(t,/ noite /)?'noite':null;
+function zHora(t){let m=t.match(/ (\d{1,2}) ?(?::|h) ?(\d{2})? /)||t.match(/ as (\d{1,2}) /)||t.match(/ (\d{1,2}) horas? /);if(!m)return null;let H=+m[1],M=+(m[2]||0);if(H<8&&tem(t,/ tarde | noite /))H+=12;if(H>23||M>59)return null;return H*60+M}
+const RE={
+ verbo:/ (marcar|marca|agendar|agenda|agendamento|horario|horarios|vaga|vagas|encaixe|encaixar|encaixa|disponivel|disponibilidade|atende|atendem|reservar|reserva) /,
+ quer:/ (quero|queria|gostaria|preciso|precisava|da pra|tem como|consigo|fazer|cortar|pintar|fazer as) /,
+ preco:/ (quanto|valor|valores|preco|precos|custa|tabela|cobra|cobram) /,
+ precoG:/ (custa|tabela|preco|precos|valores|cobram) /,
+ cancel:/ (desmarcar|desmarca|cancelar|cancela|remarcar|remarca|nao vou poder|nao vou conseguir|mudar o horario|trocar o horario|adiar) /,
+ remarc:/ (remarcar|remarca|mudar o horario|trocar o horario|adiar|outro dia|outro horario) /,
+ pagar:/ (pix|pagar|pagamento|pago|cartao|credito|debito|parcela|parcelar|parcelado) /,
+ pagarQ:/ (como|forma|formas|aceita|aceitam|link|da pra|pode) /,
+ sim:/ (sim|quero|pode|bora|claro|isso|ok|beleza|blz|por favor|pfv|quero sim|manda) /,
+ obg:/ (obrigad[oa]|obg|valeu|vlw|brigad[oa]|perfeito|show|top|otimo|beleza|blz|ok|combinado) /
+};
+function proxAg(b,nome){return DB.ag.filter(a=>a.biz===b.id&&a.cliente===nome&&a.status==='confirmado'&&(a.data>hoje()||(a.data===hoje()&&toM(a.hora)>nowM()))).sort((x,y)=>(x.data+x.hora).localeCompare(y.data+y.hora))[0]}
+const dCurto=ds=>{const d=parse(ds);return fmtD(ds).split(',')[0]+' ('+pad(d.getDate())+'/'+pad(d.getMonth()+1)+')'};
+const NUM=['0️⃣','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣'];
+function zCerebro(b,ctx,raw){
+ const t=nrm(raw);const c=contatos(b).find(x=>x.id===Z.ct);
+ const serv=zServ(b,t),dia=zDia(t),per=zPer(t),hora=zHora(t);
+ const num=(t.trim().match(/^(\d{1,2})$/)||[])[1];
+ // 1) respostas dentro de uma conversa já em andamento
+ if(ctx.etapa==='serv'){const s=num?b.servs[+num-1]:serv;if(s){ctx.serv=s.id;ctx.etapa=null;return zOferecer(b,ctx,dia,per,hora)}if(!tem(t,RE.cancel)&&!tem(t,RE.preco)){zBot(b,'Não encontrei esse serviço 🤔 Me responde com o *número* da lista, por favor.');return 1}}
+ if(ctx.etapa==='hora'){
+  if(num&&ctx.opcoes[+num-1])return zMarcar(b,ctx,ctx.opcoes[+num-1]);
+  if(hora!=null){const o=ctx.opcoes.find(x=>x.t===hora&&(!dia||x.ds===dia));if(o)return zMarcar(b,ctx,o);if(!dia&&!per){zBot(b,`Às ${hm(hora)} não tenho livre nesse dia 😕 Escolhe um dos horários da lista (é só mandar o número) ou me diz outro dia.`);return 1}}
+  if(dia||per){if(serv)ctx.serv=serv.id;return zOferecer(b,ctx,dia,per,hora)}
+  if(serv&&serv.id!==ctx.serv){ctx.serv=serv.id;return zOferecer(b,ctx,ctx.dia,null,null)}
+ }
+ if(ctx.etapa==='cancel'){
+  const a=DB.ag.find(x=>x.id===ctx.alvo);
+  if(num==='1'||tem(t,/ (cancelar|cancela|desmarcar|desmarca) /)&&!tem(t,RE.remarc)){a.status='cancelado';a.novo=1;a.visto=0;salvar();ctx.etapa=null;ctx.ativo=1;zBot(b,`Cancelado ✅ O horário de ${dCurto(a.data)} às ${a.hora} ficou livre.\n\nQuando quiser marcar de novo, é só me chamar 😊`,null,{txt:`❌ ${a.cliente} cancelou pelo WhatsApp. O horário foi liberado na agenda.`,acoes:[{t:'Ver na agenda',fn:`S.pTab='agenda';S.pDia='${a.data}';render()`}]});return 1}
+  if(num==='2'||tem(t,RE.remarc)){ctx.remarcar=a.id;ctx.serv=a.serv;ctx.etapa=null;return zOferecer(b,ctx,dia,per,hora)}
+ }
+ if(ctx.etapa==='querMarcar'){ctx.etapa=null;if(tem(t,RE.sim)||dia||per||hora!=null)return zOferecer(b,ctx,dia,per,hora)}
+ // 2) assunto novo: só entra se for agenda, preço ou pagamento
+ if(tem(t,RE.cancel)){
+  const a=proxAg(b,c.nome);ctx.ativo=1;
+  if(!a){zBot(b,'Procurei aqui e não encontrei nenhum horário marcado no seu nome 🤔\n\nQuer que eu veja um horário livre pra você?');ctx.etapa='querMarcar';return 1}
+  const s=getS(b,a.serv),p=getP(b,a.pro);ctx.alvo=a.id;
+  if(tem(t,RE.remarc)){ctx.remarcar=a.id;ctx.serv=a.serv;return zOferecer(b,ctx,dia,per,hora,`Sem problema! Seu horário atual é *${s.nome}* ${dCurto(a.data).toLowerCase()} às ${a.hora}.\n\n`)}
+  ctx.etapa='cancel';zBot(b,`Encontrei seu horário:\n\n💇 *${s.nome}* com ${p.nome}\n📅 ${dCurto(a.data)} às ${a.hora}\n\nResponda:\n1️⃣ para *cancelar*\n2️⃣ para *remarcar* para outro dia`);return 1}
+ if(tem(t,RE.preco)&&(serv||tem(t,RE.precoG))){
+  ctx.ativo=1;
+  if(serv){ctx.serv=serv.id;ctx.etapa='querMarcar';zBot(b,`*${serv.nome}* custa *${brl(serv.preco)}* e leva ${dur(serv.min)}.\n\nDá pra pagar por Pix, débito ou crédito em até 3x 💳\n\nQuer que eu veja um horário pra você?`);return 1}
+  zBot(b,tabelaTexto(b).replace(/\n📅.*$/,'')+'\n\nQuer marcar algum? É só me dizer qual 😊');return 1}
+ if(tem(t,RE.pagar)){
+  const a=proxAg(b,c.nome);
+  if(a&&!a.pago){ctx.ativo=1;const s=getS(b,a.serv);zBot(b,`Você pode pagar seu horário de ${dCurto(a.data).toLowerCase()} às ${a.hora} (*${s.nome}*, ${brl(s.preco)}) por Pix, débito ou crédito em até 3x, neste link:\n👉 ${linkPagar(a.id)}`,[{t:'💳 Abrir link de pagamento',fn:`abrirPagar('${a.id}')`}]);return 1}
+  if(tem(t,RE.pagarQ)||a){ctx.ativo=1;zBot(b,a&&a.pago?'Seu horário já está pago ✅ Te esperamos!':'Aceitamos *Pix*, *cartão de débito* e *crédito em até 3x sem juros* 💳\n\nQuando você marca o horário eu já te mando o link pra pagar. Se preferir, paga aqui no salão.\n\nQuer que eu veja um horário pra você?');if(!a)ctx.etapa='querMarcar';return 1}
+ }
+ if(tem(t,RE.verbo)||(serv&&(tem(t,RE.quer)||dia||hora!=null))){ctx.ativo=1;if(serv)ctx.serv=serv.id;else if(!ctx.remarcar)ctx.serv=null;ctx.remarcar=null;
+  if(!ctx.serv){ctx.etapa='serv';ctx.dia=dia;ctx.per=per;zBot(b,'Claro! Qual serviço você quer fazer?\n\n'+b.servs.map((s,i)=>`${NUM[i+1]||i+1+'.'} ${s.nome} — ${brl(s.preco)}`).join('\n')+'\n\nÉ só responder com o número 😊');return 1}
+  return zOferecer(b,ctx,dia,per,hora)}
+ if(ctx.ativo&&tem(t,RE.obg)){ctx.ativo=0;ctx.etapa=null;zBot(b,'Imagina! Qualquer coisa é só chamar 💜');return 1}
+ return 0;
+}
+function zOferecer(b,ctx,dia,per,hora,pre){
+ const s=getS(b,ctx.serv);dia=dia||ctx.dia||null;per=per||ctx.per||null;ctx.dia=null;ctx.per=null;pre=pre||'';
+ let aviso='';
+ if(dia&&!ABRE[parse(dia).getDay()]){aviso=`${fmtD(dia).split(',')[0]} o salão fica fechado. `;dia=null}
+ const filtra=l=>per?l.filter(x=>per==='manha'?x.t<12*60:per==='tarde'?x.t>=12*60&&x.t<18*60:x.t>=18*60):l;
+ let ds=dia,l=[];
+ if(ds){l=filtra(horariosLivres(b,s,'any',ds,ctx.remarcar));if(!l.length){aviso+=`${dCurto(ds)}${per?' de '+(per==='manha'?'manhã':per):''} já está tudo ocupado 😕 `}}
+ if(!l.length){const ini0=ds?addD(parse(ds),1):parse(hoje());for(let k=0;k<21&&!l.length;k++){const x=ymd(addD(ini0,k));l=filtra(horariosLivres(b,s,'any',x,ctx.remarcar));if(l.length)ds=x}if(!l.length&&per){per=null;return zOferecer(b,Object.assign(ctx,{per:null}),null,null,null,pre)}}
+ if(!l.length){zBot(b,pre+'Estou sem horários livres nas próximas semanas para esse serviço 😕');return 1}
+ if(hora!=null){const o=l.find(x=>x.t===hora);if(o)return zMarcar(b,ctx,{t:o.t,pro:o.pro,ds});aviso+=`Às ${hm(hora)} já está ocupado 😕 `}
+ // até 6 opções espalhadas no dia
+ let op=l;if(l.length>6){const st=(l.length-1)/5;op=[0,1,2,3,4,5].map(i=>l[Math.round(i*st)])}
+ ctx.opcoes=op.map(x=>({t:x.t,pro:x.pro,ds}));ctx.etapa='hora';
+ zBot(b,`${pre}${aviso?aviso+'\n\n':''}Pra *${s.nome}* (${dur(s.min)} · ${brl(s.preco)}) tenho estes horários livres *${dCurto(ds).toLowerCase()}*:\n\n`+ctx.opcoes.map((o,i)=>`${NUM[i+1]} ${hm(o.t)} com ${getP(b,o.pro).nome}`).join('\n')+'\n\nResponda com o número. Se quiser outro dia, é só falar 😊');
+ return 1;
+}
+function zMarcar(b,ctx,o){
+ const s=getS(b,ctx.serv);const c=contatos(b).find(x=>x.id===Z.ct);
+ if(ocupado(b.id,o.pro,o.ds,o.t,s.min,ctx.remarcar)){ctx.etapa=null;return zOferecer(b,ctx,o.ds,null,null,'Opa, esse horário acabou de ser ocupado. ')}
+ let a;
+ if(ctx.remarcar){a=DB.ag.find(x=>x.id===ctx.remarcar);Object.assign(a,{data:o.ds,hora:hm(o.t),pro:o.pro,novo:1,visto:0})}
+ else{a={id:'w'+Date.now(),biz:b.id,serv:s.id,pro:o.pro,data:o.ds,hora:hm(o.t),cliente:c.nome,tel:c.tel,status:'confirmado',origem:'whatsapp',novo:1,pg:null,pago:false};DB.ag.push(a)}
+ salvar();const rem=!!ctx.remarcar;ctx.etapa=null;ctx.remarcar=null;ctx.ativo=1;
+ const p=getP(b,o.pro);
+ zBot(b,`Prontinho, ${c.nome.split(' ')[0]}! ✅ Seu horário está ${rem?'remarcado':'marcado'}:\n\n💇 *${s.nome}* com ${p.nome}\n📅 ${dCurto(o.ds)} às ${hm(o.t)}\n💰 ${brl(s.preco)}\n\n`+(a.pago?'Seu pagamento continua valendo 😉':`Pra garantir sua vaga, você já pode pagar por *Pix, débito ou crédito* (até 3x):\n👉 ${linkPagar(a.id)}\n\nSe preferir, paga aqui no salão.`)+`\n\nUm dia antes eu te mando um lembrete 😉`,
+  a.pago?null:[{t:'💳 Abrir link de pagamento',fn:`abrirPagar('${a.id}')`}],
+  {txt:`📅 ${rem?'Remarcado':'Novo horário'} na agenda: ${c.nome}, ${s.nome}, ${dCurto(o.ds).toLowerCase()} às ${hm(o.t)} com ${p.nome}.`,acoes:[{t:'Ver na agenda',fn:`S.pTab='agenda';S.pDia='${o.ds}';render()`}]});
+ return 1;
+}
+
 /* ================= Folha (bottom sheet) ================= */
 function sheet(html){fecharSheet();const bg=document.createElement('div');bg.className='sheet-bg';bg.id='sheet';bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;bg.addEventListener('click',e=>{if(e.target===bg)fecharSheet()});document.body.appendChild(bg)}
 function fecharSheet(){const s=$('#sheet');if(s)s.remove()}
@@ -577,11 +852,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharSheet()});
 
 /* ================= Render ================= */
 function render(){
- const t={home:tHome,biz:tBiz,book:tBook,ok:tOk,meus:tMeus,painel:tPainel}[S.tela]||tHome;
+ const t={home:tHome,biz:tBiz,book:tBook,ok:tOk,meus:tMeus,painel:tPainel,pagar:tPagar}[S.tela]||tHome;
  $('#app').innerHTML=t();
  if(S.tela==='painel'&&S.pTab==='agenda'&&S.pDia===hoje()){const n=document.querySelector('.now');if(n&&!S._rolou){S._rolou=1;setTimeout(()=>window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-260),behavior:'smooth'}),150)}}
 }
-const qs=new URLSearchParams(location.search);if(qs.get('dono')==='1')S.tela='painel';
+const qs=new URLSearchParams(location.search);if(qs.get('dono')==='1'){S.tela='painel';const ab=qs.get('aba');if(['agenda','zap','precos','clientes','lemb'].includes(ab))S.pTab=ab}
+if(qs.get('pagar')&&DB.ag.some(a=>a.id===qs.get('pagar'))){const a=DB.ag.find(x=>x.id===qs.get('pagar'));S.pagId=a.id;S.pagMet=a.pg&&a.pg!=='local'?a.pg:'pix';S.tela='pagar';S.pBiz=a.biz}
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
