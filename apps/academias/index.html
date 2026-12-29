@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volta Treino</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="description" content="Traga de volta os alunos que pararam de treinar."><meta property="og:title" content="Volta Treino"><meta property="og:description" content="Traga de volta os alunos que pararam de treinar."><meta property="og:image" content="https://kellercamilodeoliveira-del.github.io/apps/academias/icone-512.png"><meta name="theme-color" content="#1a3fd6"><link rel="manifest" href="manifest.json"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png"><meta name="apple-mobile-web-app-title" content="Volta Treino"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1020);--ink:light-dark(#0e1430,#f1f3fb);--soft:light-dark(#50587a,#a9b1d0);--card:light-dark(#eef1fd,#161d36);--line:light-dark(#d3d9f2,#2b355a);--az:#1a3fd6;--azt:light-dark(#1a3fd6,#9db1ff);--or:#ff6a1f;--ort:light-dark(#b84300,#ff9a62);--ok:light-dark(#0b7a43,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}h2{font-size:32px}h3{font-size:22px}p{margin:0}
+.w{max-width:860px;margin:auto;padding-inline:18px}
+button,.bt{font:600 17px/1.2 Barlow,Arial,sans-serif;min-height:48px;border:0;border-radius:10px;padding:12px 18px;background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.p{background:var(--or);color:#1a0b00}.z{background:var(--az);color:#fff}button:disabled{opacity:.5}
+input,textarea,select{font:16px/1.45 Barlow,Arial,sans-serif;width:100%;min-height:48px;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}label{display:block;font-weight:600;margin:18px 0 6px}.s{color:var(--soft);font-size:15px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-tela="carregando">
+<style>
+body[data-tela=carregando]::before{content:"Abrindo…";display:block;text-align:center;padding:40vh 0 0;font-weight:600;color:var(--soft)}
+body[data-tela]:not([data-tela=app]) header,body[data-tela]:not([data-tela=app]) nav,body[data-tela]:not([data-tela=app]) #aviso,body[data-tela]:not([data-tela=app]) main,body:not([data-tela=login]) #t-login,body:not([data-tela=adm]) #t-adm,body:not([data-tela=msg]) #t-msg{display:none}
+.topo{background:var(--az);color:#fff;padding:18px 0 24px}.topo .t{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}.topo h1{font-size:clamp(34px,8vw,48px);margin-top:16px}
+.mini{min-height:44px;padding:8px 14px;font-size:15px}.topo .mini,header .mini{background:#ffffff26;color:#fff}
+.cx{max-width:460px;margin:0 auto;padding:26px 18px}.cx .p,.cx .z{width:100%;margin-top:20px;min-height:54px}.lk{background:none;color:var(--azt);width:100%;margin-top:8px}
+.er{color:var(--ort);font-weight:600;margin-top:14px;min-height:1.5em}
+.ac2{background:var(--card);border-radius:16px;padding:18px;margin-top:14px}.ac2 .cab{display:flex;gap:12px;align-items:center}.ac2 .cab>div{flex:1}.ac2 h3{font-size:26px;overflow-wrap:break-word;margin-bottom:6px}.lg{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none;background:var(--az);color:#fff;display:flex;align-items:center;justify-content:center;font:700 22px "Barlow Condensed",sans-serif}
+.tag{font-size:14px;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--bg);white-space:nowrap}.tag.o{color:var(--ok)}.tag.x{color:var(--ort)}
+.nr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.nr div{font-size:13px;color:var(--soft);line-height:1.25}.nr b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.bts{display:flex;flex-wrap:wrap;gap:8px}.bts button,.bts a{background:var(--bg);border:1.5px solid var(--line);min-height:44px;font-size:15px;padding:8px 14px}.bts .z{background:var(--az);border-color:var(--az)}
+dialog{border:0;border-radius:16px;padding:22px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0b1020b3}dialog .bts{margin-top:18px}dialog .bts .p{background:var(--or);border-color:var(--or)}
+.pes{padding:14px 0;border-bottom:1px solid var(--line)}.pes b{overflow-wrap:anywhere}
+#toast{position:fixed;inset:auto 12px 84px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:12px;font-weight:600;text-align:center;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+</style>
+<div id="t-login" hidden><div class="topo"><div class="w"><div class="t"><span>Volta Treino</span></div><h1>Entre com o login da sua academia</h1></div></div>
+<form class="cx" id="fLogin"><label for="lEmail" style="margin-top:0">E-mail</label><input id="lEmail" type="email" autocomplete="username" required><label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required><p class="er" id="lErr" role="alert"></p><button class="p" id="lBtn" style="margin-top:4px">Entrar</button><button type="button" class="lk" data-x="esqueci">Esqueci a senha</button><a class="bt lk" href="?demo=1">Ver um exemplo</a></form></div>
+<div id="t-msg" hidden><div class="topo"><div class="w"><div class="t"><span>Volta Treino</span><button class="mini" data-x="sair" id="mSair">Sair</button></div><h1 id="mTit"></h1></div></div><div class="cx"><p id="mTxt" style="font-size:18px"></p><a class="bt p" id="mWa" target="_blank" rel="noopener" href="https://wa.me/5514988324456">Falar com a Keller IA</a></div></div>
+<div id="t-adm" hidden><div class="topo"><div class="w"><div class="t"><span>Volta Treino · Administrador</span><button class="mini" data-x="sair">Sair</button></div><h1 id="aTit"></h1></div></div>
+<div class="w" style="padding-block:22px"><button class="p" data-x="nova" style="width:100%">Cadastrar academia</button><div id="aLista"></div></div></div>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+
+<style>
+header{background:var(--az);color:#fff;padding:18px 0 26px}header .t{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+header h1{font-size:clamp(34px,8vw,52px);margin-top:20px}header .k{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:16px}header .k b{font:700 34px/1 "Barlow Condensed",sans-serif;display:block}
+#aviso{background:var(--card);padding:12px 0;font-size:15px}#aviso button,.fila button:not(.p){border:1.5px solid var(--soft)}#aviso button{min-height:44px;padding:8px 14px;margin-top:8px}
+</style>
+<header><div class="w"><div class="t"><span style="display:flex;gap:10px;align-items:center"><img id="logoAc" alt="" width="40" height="40" style="border-radius:10px" hidden><span id="nomeAc"></span></span><button class="mini" id="bVolta" data-x="sair">Sair</button></div><h1 id="tit" aria-live="polite"></h1><div class="k" id="kpi"></div></div></header>
+<div id="aviso"><div class="w"><span id="avisoT"></span></div></div>
+<main class="w">
+<style>
+.resumo{background:var(--card);border-radius:16px;padding:20px;margin-top:16px;font-size:19px;line-height:1.45}.resumo p+p{margin-top:12px}.resumo .p{width:100%;min-height:56px;font-size:19px;margin-top:18px}
+.perg{display:grid;gap:10px;margin-top:14px}.perg button{justify-content:space-between;text-align:start;border:1.5px solid var(--line);background:var(--bg)}.perg button::after{content:"+";font-size:24px;line-height:1;color:var(--ort)}.perg [aria-expanded=true]::after{content:"−"}.resp{padding:4px 18px 12px;overflow-wrap:anywhere}.resp li{margin:4px 0}.resp ul{margin:8px 0;padding-left:20px}
+</style>
+<section id="v-hoje" hidden><h2>Resumo de hoje</h2><div class="resumo" id="resumo"></div><h3 style="margin-top:30px">Toque para saber</h3><div class="perg" id="perg"></div></section>
+<style>
+section{padding-top:26px}.fila{background:var(--card);border-radius:16px;padding:20px;margin-top:16px}.fila h3{font-size:32px}.msg{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:4px 14px 14px 14px;padding:14px 16px;margin:16px 0}
+.ac{display:flex;flex-wrap:wrap;gap:10px}.ac .p{flex:1 1 240px;font-size:19px;min-height:56px}.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--or)}
+</style>
+<section id="v-chamar"><h2>Chamar de volta</h2><p class="s" id="cota"></p><div class="bar"><i id="cotaB"></i></div><div id="prox"></div></section>
+<style>
+.al{list-style:none;padding:0;margin:14px 0}.al li{padding:14px 0;border-bottom:1px solid var(--line)}.al .l{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.al b{font-size:18px;overflow-wrap:anywhere}.al .d{font-weight:600;white-space:nowrap}.al .d.x{color:var(--ort)}.al .d.o{color:var(--ok)}
+.al .ac{margin-top:10px}.al .ac button{min-height:44px;font-size:15px;padding:8px 14px}.fl{display:grid;gap:10px;margin-top:14px}@media(min-width:620px){.fl{grid-template-columns:1fr 1fr}}
+</style>
+<section id="v-alunos" hidden><h2>Alunos</h2><div class="fl"><input id="busca" type="search" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome"><select id="filtro" aria-label="Filtrar"><option value="sumido">Sumidos</option><option value="chamado">Chamados, sem resposta</option><option value="respondeu">Responderam</option><option value="voltou">Voltaram</option><option value="sair">Não querem mensagem</option><option value="todos">Todos</option></select></div><p class="s" id="qtd" style="margin-top:12px"></p><ul class="al" id="lista"></ul><button id="mais" hidden>Mostrar mais</button></section>
+<style>
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 28px}.big>div{background:var(--card);border-radius:14px;padding:16px}.big .num{font-size:44px;font-weight:700}.big .r{background:var(--or);color:#1a0b00}
+.fu{margin-top:14px}.fu .l{display:flex;justify-content:space-between;font-weight:600}.fu .bar{height:22px}.fu .bar i{background:var(--az)}
+</style>
+<section id="v-resultado" hidden><h2>Resultado</h2><div class="big" id="big"></div><h3>Do sumido até a volta</h3><div id="funil"></div><button id="copia" class="z" style="margin-top:24px">Copiar resumo</button></section>
+<section id="v-ajustes" hidden><h2>Ajustes</h2>
+<div class="fila" id="traz" hidden><h3>Trazer a sua lista</h3><p id="trazT" style="margin:10px 0 16px"></p><button class="p" data-x="traz">Trazer para o meu login</button></div>
+<div class="fila"><h3>Lista de alunos</h3><p class="s" style="margin:8px 0 14px">Excel ou CSV com nome, telefone e último treino (ou dias sem treinar). Mensalidade e treino são opcionais. Importe de novo toda semana para ver quem voltou.</p><details style="margin-bottom:14px"><summary style="font-weight:600;min-height:44px;padding:10px 0;cursor:pointer">Sua academia usa o Next Fit?</summary><ol style="margin:0;padding-left:22px"><li>No Next Fit, abra Relatórios, depois Clientes, e procure Faltantes.</li><li>Coloque os dias sem treinar. Use sempre o mesmo número.</li><li>Se houver opção de exportar, salve em Excel ou CSV.</li><li>Escolha o arquivo aqui no mesmo dia.</li></ol><p class="s" style="margin-top:8px">A lista de Clientes inativos também serve, para chamar ex-alunos.</p></details><label class="bt z" for="arq" style="margin:0">Escolher arquivo</label><input id="arq" type="file" accept=".xlsx,.xls,.csv" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"><div id="mapa" hidden></div><p id="impR" role="status" style="margin-top:12px;font-weight:600"></p><div id="fora" hidden></div></div>
+<label for="c-nome">Nome da academia</label><input id="c-nome" maxlength="40">
+<label for="c-video">Link do vídeo</label><input id="c-video" type="url" placeholder="https://"><p class="s">Pode ser o link do Reels no Instagram. Se ainda não tem, deixe vazio: a mensagem vai sem link, e você anexa o vídeo na conversa.</p>
+<div class="fl"><div><label for="c-min">Chamar depois de quantos dias sem treinar</label><input id="c-min" type="number" min="3" max="365"></div><div><label for="c-lim">Máximo de mensagens por dia</label><input id="c-lim" type="number" min="1" max="60"></div><div><label for="c-mes">Máximo de mensagens por mês</label><input id="c-mes" type="number" min="1" max="5000"></div></div><p class="s" style="margin-top:6px">Se o WhatsApp mostrar outro limite de conversas novas, coloque o número dele aqui.</p>
+<h3 style="margin-top:30px">Mensagens</h3><p class="s">Use {nome}, {academia}, {treino}, {video} e {virada} (a frase de fim ou começo de ano). O sistema troca sozinho. Sem o treino na lista, a frase do treino some.</p>
+<label for="c-v0">Frase até 31 de dezembro</label><textarea id="c-v0" rows="2"></textarea>
+<label for="c-v1">Frase de janeiro, troca sozinha no dia 1º</label><textarea id="c-v1" rows="2"></textarea>
+<label for="c-m5">Sem link do vídeo</label><textarea id="c-m5" rows="5"></textarea>
+<label for="c-m6">Quando o vídeo chegar, para quem respondeu</label><textarea id="c-m6" rows="4"></textarea>
+<label for="c-m0">Até 30 dias sem treinar</label><textarea id="c-m0" rows="5"></textarea>
+<label for="c-m1">De 31 a 90 dias</label><textarea id="c-m1" rows="5"></textarea>
+<label for="c-m2">Mais de 90 dias</label><textarea id="c-m2" rows="5"></textarea>
+<label for="c-m4">Ex-alunos, com contrato encerrado</label><textarea id="c-m4" rows="5"></textarea>
+<label for="c-m3">Lembrete, 5 dias depois sem resposta</label><textarea id="c-m3" rows="4"></textarea>
+<div class="fila"><h3>Apagar a lista</h3><p class="s" style="margin:8px 0 14px">Apaga a lista e a contagem desta academia, em todos os aparelhos.</p><button id="apagar">Apagar tudo</button></div>
+</section>
+</main>
+<style>nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5}nav .w{display:grid;grid-template-columns:repeat(5,1fr);padding-inline:6px}nav button{background:none;border-radius:0;min-height:64px;padding:6px 0;font-size:14px;color:var(--soft);border-top:4px solid transparent}nav [aria-current]{color:var(--azt);border-color:var(--or)}footer{padding:34px 0 20px}</style>
+<nav aria-label="Telas"><div class="w"><button data-v="hoje">Hoje</button><button data-v="chamar">Chamar</button><button data-v="alunos">Alunos</button><button data-v="resultado">Resultado</button><button data-v="ajustes">Ajustes</button></div></nav>
+<footer class="w s">Volta Treino, por Keller IA · (14) 98832-4456</footer>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i),DIA=864e5;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hoje=()=>iso(new Date()),pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const dias=s=>Math.round((pd(hoje())-pd(s))/DIA),menos=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const rs=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const CFG=()=>({nome:'Sua academia',video:'',min:15,lim:30,
+mes:150,v0:'O ano está acabando, e ainda dá tempo de começar o próximo treinando.',v1:'Feliz ano novo! Que tal começar o ano treinando?',
+m5:'Oi, {nome}! Aquela força de quando você treinava ainda está aí dentro. 💪\n\nVolte a treinar com a gente na {academia}. 2027 é o seu ano!\n\n1 - Quero voltar\n2 - Falar com a equipe\n3 - Não quero receber mensagens',m6:'Oi, {nome}! O vídeo da {academia} chegou:\n{video}\n\nVamos marcar o seu dia para voltar?',
+m4:'Oi, {nome}! Aquela força de quando você treinava ainda está aí dentro. 💪\n{video}\n\nVolte a treinar com a gente na {academia}. 2027 é o seu ano!\n\n1 - Quero voltar\n2 - Falar com a equipe\n3 - Não quero receber mensagens',
+m0:'Oi, {nome}! Aqui é da {academia}. Sentimos sua falta! {treino}Quer voltar a treinar com a gente?\n{video}\n\n1 - Quero voltar\n2 - Falar com a equipe\n3 - Agora não',
+m1:'Oi, {nome}! Aqui é da {academia}. Lembra como é bom sair do treino com aquela sensação de vitória? {treino}Vamos viver isso de novo?\n{video}\n\n1 - Quero voltar\n2 - Falar com a equipe\n3 - Agora não',
+m2:'Oi, {nome}! Aqui é da {academia}. Você faz parte da nossa história. Quer fazer uma visita?\n{video}\n\n1 - Quero voltar\n2 - Falar com a equipe\n3 - Agora não',
+m3:'Oi, {nome}! Passando só para lembrar que seu lugar na {academia} continua guardado. Responda 1 que a gente combina o melhor dia para você voltar.'});
+const demo=()=>{const N='Ana Paula Ribeiro,Bruno Tavares,Camila Nogueira,Diego Farias,Elaine Prado,Felipe Moura,Gabriela Lopes,Henrique Sales,Isabela Rocha,João Vitor Pires,Karina Duarte,Lucas Meireles,Mariana Teles,Nathan Barros,Olívia Campos,Paulo Sérgio Leal,Renata Vilela,Samuel Torres,Tatiane Freitas,Vinícius Amaral,Wesley Cunha,Yasmin Porto'.split(','),D=[18,2,44,27,120,5,33,16,1,61,22,95,3,38,19,150,70,26,40,21,55,17];
+ const al=N.map((n,i)=>({id:'d'+i,n,t:'',u:menos(D[i]),m:i%3?99:119,tr:['musculação','pernas e glúteos','peito e tríceps','funcional'][i%4],s:'',h:''}));[[4,'chamado',2],[9,'chamado',1],[13,'respondeu',3],[16,'respondeu',2],[18,'chamado',6],[20,'sair',5]].forEach(([i,s,d])=>{al[i].s=s;al[i].h=menos(d)});[1,5,12].forEach((i,k)=>{al[i].s='voltou';al[i].h=menos(9+k)});
+ return{demo:true,cfg:{...CFG(),nome:'Academia Exemplo'},al}};
+let st={demo:false,cfg:CFG(),al:[]};
+let pulo=new Set(),max=60;
+// 1 = primeira mensagem, 2 = lembrete depois de 5 dias sem resposta, 0 = não chamar agora
+const etapa=a=>['sair','voltou','respondeu'].includes(a.s)?0:!a.h||dias(a.h)>=30?1:a.s==='chamado'&&(a.k||1)===1&&dias(a.h)>=5?2:0;
+// ex = contrato encerrado, sem data de treino; me = menor de idade, falar com o responsável
+const ord=a=>a.u?dias(a.u):1e5+(a.c?dias(a.c):9e4),nm=n=>{const p=n.trim().split(/\s+/)[0]||'';return p.charAt(0).toUpperCase()+p.slice(1).toLowerCase()};
+const pode=a=>etapa(a)&&!a.me&&(a.ex||a.u&&dias(a.u)>=st.cfg.min)&&(st.demo||a.t);
+const sumido=a=>a.s!=='voltou'&&a.s!=='sair'&&!!(a.ex||a.u&&dias(a.u)>=st.cfg.min);
+// a frase troca sozinha: dezembro usa v0, janeiro usa v1, depois some
+const virada=()=>{const m=new Date().getMonth();return(m===11?st.cfg.v0:m===0?st.cfg.v1:'').trim()};
+const texto=(a,vd)=>{const d=dias(a.u),c=st.cfg;return(vd?c.m6:etapa(a)===2?c.m3:!c.video&&!st.demo?c.m5:a.ex?c.m4:d<=30?c.m0:d<=90?c.m1:c.m2).replaceAll('{nome}',nm(a.n)).replaceAll('{academia}',c.nome).replaceAll('{video}',c.video).replace(/\{virada\} ?/g,virada()?virada()+' ':'').replace(/\{treino\} ?/g,a.tr?`Seu treino de ${a.tr} está te esperando. `:'').replace(/\n{3,}/g,'\n\n').trim()};
+const enviadosHoje=()=>st.al.filter(a=>a.h===hoje()&&a.s!=='').length;
+const noMes=()=>st.al.filter(a=>a.h?.slice(0,7)===hoje().slice(0,7)&&a.s!=='').length;
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+function tudo(){
+ const c=st.cfg,su=st.al.filter(sumido),ch=st.al.filter(a=>a.h),vo=st.al.filter(a=>a.s==='voltou'&&a.h),re=st.al.filter(a=>a.h&&(a.s==='respondeu'||a.s==='voltou')),val=vo.reduce((s,a)=>s+(a.m||0),0);
+ $('nomeAc').textContent=c.nome;$('tit').textContent=st.al.length?(su.length?pl(su.length,'aluno','alunos')+' para trazer de volta':'Nenhum aluno sumido agora'):'Importe a lista de alunos';
+ $('kpi').innerHTML=[[st.al.length,'na lista'],[ch.length,'chamados'],[vo.length,'voltaram']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('');
+ $('aviso').hidden=!st.demo;$('avisoT').textContent='Este é um exemplo com alunos inventados. Nenhuma mensagem é enviada.';
+ // chamar
+ const e=enviadosHoje(),nm2=noMes(),falta=!st.demo&&(!c.nome||c.nome==='Sua academia'?'o nome da academia':''),f=st.al.filter(pode).filter(a=>!pulo.has(a.id)).sort((a,b)=>etapa(a)-etapa(b)||ord(a)-ord(b)),a=f[0];
+ $('cota').textContent=`Hoje: ${e} de ${c.lim} mensagens. Neste mês: ${nm2} de ${c.mes}. Faltam ${pl(f.length,'aluno','alunos')} na fila.`;$('cotaB').style.width=Math.min(100,e/c.lim*100)+'%';
+ $('prox').innerHTML=!st.al.length?`<div class="fila"><h3>Comece pela lista</h3><p style="margin:10px 0 16px">Importe o Excel do sistema da academia. Leva um minuto.</p><button class="p" data-ir="ajustes">Importar alunos</button></div>`
+ :falta?`<div class="fila"><h3>Falta ${falta}</h3><p style="margin:10px 0 16px">A fila já está pronta. Preencha em Ajustes para começar a enviar.</p><button class="p" data-ir="ajustes">Preencher agora</button></div>`
+ :nm2>=c.mes?`<div class="fila"><h3>Limite do mês atingido</h3><p style="margin-top:10px">Continue no dia 1º. O WhatsApp pode travar conversas novas de quem passa do limite.</p></div>`
+ :e>=c.lim?`<div class="fila"><h3>Meta de hoje cumprida</h3><p style="margin-top:10px">Continue amanhã. Mandar aos poucos protege o número da academia.</p></div>`
+ :!a?`<div class="fila"><h3>Fila zerada</h3><p style="margin:10px 0 16px">${pulo.size?'Você pulou '+pl(pulo.size,'aluno','alunos')+'.':'Todos os sumidos já foram chamados.'}</p>${pulo.size?'<button data-a="volta">Rever os que pulei</button>':'<button data-ir="alunos">Ver alunos</button>'}</div>`
+ :`<div class="fila"><h3>${esc(a.n)}</h3><p>${a.ex?'Ex-aluno'+(a.c?', cadastro em '+pd(a.c).toLocaleDateString('pt-BR'):''):dias(a.u)+' dias sem treinar'}${a.m?' · mensalidade '+rs(a.m):''}${etapa(a)===2?' · lembrete, não respondeu a primeira':''}</p><p class="msg">${esc(texto(a))}</p><div class="ac">${st.demo?`<button class="p" data-a="env" data-id="${esc(a.id)}">Chamar no WhatsApp</button>`:ADM?`<p class="s" style="flex:1 1 100%">Você está vendo como administrador. Quem envia é o celular da academia.</p>`:`<a class="bt p" target="_blank" rel="noopener" data-a="env" data-id="${esc(a.id)}" href="https://wa.me/${a.t}?text=${encodeURIComponent(texto(a))}">Chamar no WhatsApp</a>`}<button data-a="pula" data-id="${esc(a.id)}">Pular</button></div><p class="s" style="margin-top:12px">Abre o WhatsApp deste celular com a mensagem pronta. É só tocar em enviar.</p></div>`;
+ lista();hojeTela(su,vo,f,e,val);
+ // resultado
+ $('big').innerHTML=`<div class="r"><div class="num">${rs(val)}</div>por mês de volta</div><div><div class="num">${vo.length}</div>alunos voltaram</div><div><div class="num">${ch.length?Math.round(vo.length/ch.length*100):0}%</div>dos chamados voltaram</div>`;
+ const F=[['Chamados',ch.length],['Responderam',re.length],['Voltaram',vo.length]];$('funil').innerHTML=F.map(([n,v])=>`<div class="fu"><div class="l"><span>${n}</span><span>${v}</span></div><div class="bar"><i style="width:${ch.length?v/ch.length*100:0}%"></i></div></div>`).join('');
+ $('copia').dataset.t=`${c.nome}: ${pl(ch.length,'aluno chamado','alunos chamados')}, ${pl(vo.length,'voltou','voltaram')}. ${rs(val)} por mês recuperados.`;
+}
+let aberta=-1;
+function hojeTela(su,vo,f,e,val){
+ const at=su.filter(a=>a.s!=='sair'),perde=at.reduce((s,a)=>s+(a.m||0),0),esp=st.al.filter(a=>a.s==='respondeu'),novo=at.filter(a=>dias(a.u)<st.cfg.min+7),risco=st.al.filter(a=>a.u&&a.s!=='sair'&&dias(a.u)>=7&&dias(a.u)<st.cfg.min),env=Math.min(f.length,Math.max(0,st.cfg.lim-e),Math.max(0,st.cfg.mes-noMes()));
+ $('resumo').innerHTML=!st.al.length?'<p>Importe a lista de alunos para ver o resumo.</p><button class="p" data-ir="ajustes">Importar alunos</button>':
+ `<p><b>${pl(at.length,'aluno parou de treinar','alunos pararam de treinar')}</b>${perde?`. Isso representa <b>${rs(perde)} por mês</b> em mensalidades`:''}.</p>${esp.length?`<p><b>${pl(esp.length,'aluno respondeu','alunos responderam')}</b> e ${esp.length===1?'espera':'esperam'} a sua conversa.</p>`:''}<p>${vo.length?`<b>${pl(vo.length,'aluno já voltou','alunos já voltaram')}</b>${val?`, ${rs(val)} por mês de volta`:''}.`:'Ninguém voltou ainda. Comece a chamar hoje.'}</p>${env?`<button class="p" data-ir="chamar">Chamar ${pl(env,'aluno','alunos')} hoje</button>`:''}`;
+ const nomes=(L,x)=>L.length?`<ul>${L.slice(0,8).map(a=>`<li>${esc(a.n)}${x?': '+x(a):''}</li>`).join('')}</ul>${L.length>8?`E mais ${L.length-8}.`:''}`:'Ninguém no momento.';
+ const d=a=>pl(dias(a.u),'dia','dias')+' sem treinar';
+ const Q=[['Com quem preciso falar agora?',nomes(esp)],['Quem sumiu nos últimos dias?',nomes(novo,d)],['Quem está quase sumindo?',nomes(risco,d)],['Quais são as maiores mensalidades paradas?',nomes(at.filter(a=>a.m).sort((a,b)=>b.m-a.m),a=>rs(a.m))],['Quem já voltou?',nomes(vo)]];
+ $('perg').innerHTML=Q.map(([q,a],i)=>`<div><button style="width:100%" data-q="${i}" aria-expanded="${i===aberta}">${q}</button>${i===aberta?`<div class="resp">${a}</div>`:''}</div>`).join('');
+}
+function lista(){
+ const q=$('busca').value.trim().toLowerCase(),f=$('filtro').value,L=st.al.filter(a=>(f==='todos'||(f==='sumido'?sumido(a)&&a.s!=='sair':a.s===f))&&a.n.toLowerCase().includes(q)).sort((a,b)=>(b.u?dias(b.u):0)-(a.u?dias(a.u):0));
+ const S={chamado:'Chamado',respondeu:'Respondeu',voltou:'Voltou',sair:'Não quer mensagem'};
+ $('qtd').textContent=pl(L.length,'aluno','alunos');$('mais').hidden=L.length<=max;
+ $('lista').innerHTML=L.slice(0,max).map(a=>`<li><div class="l"><b>${esc(a.n)}</b><span class="d ${a.s==='voltou'?'o':sumido(a)?'x':''}">${a.s==='voltou'?'Voltou':a.ex?'Ex-aluno':a.u?pl(dias(a.u),'dia','dias'):'Sem data'}</span></div><p class="s">${a.s&&a.s!=='voltou'?S[a.s]+(a.h?' em '+pd(a.h).toLocaleDateString('pt-BR'):''):a.s?'Chamado em '+(a.h?pd(a.h).toLocaleDateString('pt-BR'):'-'):'Ainda não chamado'}${!st.demo&&!a.t?' · telefone inválido':''}${a.me?' · menor de idade, fale com o responsável':''}${a.b?' · WhatsApp bloqueado no sistema da academia':''}</p>${a.b&&a.s==='sair'?'':a.s==='voltou'||a.s==='sair'?`<div class="ac"><button data-m="" data-id="${esc(a.id)}">Desfazer</button></div>`:`<div class="ac">${a.s==='respondeu'&&st.cfg.video&&a.t&&!st.demo&&!ADM?`<a class="bt ${a.vd?'':'p'}" style="min-height:44px;font-size:15px;padding:8px 14px;flex:none" target="_blank" rel="noopener" data-a="vid" data-id="${esc(a.id)}" href="https://wa.me/${a.t}?text=${encodeURIComponent(texto(a,1))}">${a.vd?'Mandar vídeo de novo':'Mandar o vídeo'}</a>`:''}${a.h&&a.s!=='respondeu'?`<button data-m="respondeu" data-id="${esc(a.id)}">Respondeu</button>`:''}<button data-m="voltou" data-id="${esc(a.id)}">Voltou</button><button data-m="sair" data-id="${esc(a.id)}">Não quer</button></div>`}</li>`).join('')||'<li>Nenhum aluno aqui.</li>';
+}
+function tela(v){for(const b of document.querySelectorAll('nav button')){const on=b.dataset.v===v;on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('v-'+b.dataset.v).hidden=!on}scrollTo(0,0)}
+const campos=()=>{for(const k of['nome','video','min','lim','m0','m1','m2','m3','m4','m5','m6','v0','v1','mes'])$('c-'+k).value=st.cfg[k]};
+for(const k of['nome','video','min','lim','m0','m1','m2','m3','m4','m5','m6','v0','v1','mes'])$('c-'+k).addEventListener('input',e=>{let v=e.target.value;if(k==='min'||k==='lim'||k==='mes'){v=Math.floor(+v);if(!(v>=+e.target.min&&v<=+e.target.max))return}if(k==='video'&&v&&!/^https?:\/\//i.test(v))return;st.cfg[k]=v;salva();tudo()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-ir],[data-a],[data-m],[data-q]');if(!b)return;const d=b.dataset,a=st.al.find(x=>x.id===d.id);
+ if(d.q){aberta=+d.q===aberta?-1:+d.q;tudo();document.querySelector(`[data-q="${d.q}"]`).focus();return}
+ if(d.v||d.ir)return tela(d.v||d.ir);
+ if(d.a==='env'){a.k=etapa(a)||1;a.s='chamado';a.h=hoje();salva();setTimeout(tudo,st.demo?0:400)}
+ if(d.a==='vid'){a.vd=1;salva();setTimeout(tudo,400)}
+ if(d.a==='pula'){pulo.add(a.id);tudo()}if(d.a==='volta'){pulo.clear();tudo()}
+ if('m'in d){a.s=d.m||(a.h?'chamado':'');salva();tudo()}});
+$('busca').oninput=$('filtro').onchange=()=>{max=60;lista()};$('mais').onclick=()=>{max+=60;lista()};
+let conf=0;$('apagar').onclick=async e=>{if(!conf){conf=1;e.target.textContent='Toque de novo para apagar tudo';setTimeout(()=>{conf=0;e.target.textContent='Apagar tudo'},4000);return}conf=0;e.target.textContent='Apagar tudo';st.al=[];pulo.clear();est={};await F.deleteDoc(D('estado','andamento')).catch(ruimSalvar);await salvaLista();salva();campos();tudo()};
+$('copia').onclick=async e=>{try{await navigator.clipboard.writeText(e.target.dataset.t);e.target.textContent='Copiado'}catch{e.target.textContent=e.target.dataset.t}setTimeout(()=>e.target.textContent='Copiar resumo',2500)};
+// importação
+const fone=v=>{let d=String(v??'').replace(/\D/g,'').replace(/^0+/,'');if(d.length===10||d.length===11)d='55'+d;return/^55[1-9]\d{9,10}$/.test(d)?d:''};
+const data=v=>{if(v instanceof Date&&!isNaN(v))return iso(new Date(v.getTime()+432e5));if(typeof v==='number'&&v>30000&&v<80000){const d=new Date(1899,11,30);d.setDate(d.getDate()+Math.floor(v));return iso(d)}
+ const s=String(v??'').trim();let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/),a,b,c;if(m)[c,b,a]=[+m[1],+m[2],+m[3]<100?2000+ +m[3]:+m[3]];else if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))[a,b,c]=[+m[1],+m[2],+m[3]];else return'';const d=new Date(a,b-1,c);return d.getMonth()===b-1&&d.getDate()===c?iso(d):''};
+const din=v=>{if(typeof v==='number')return v;let s=String(v??'').replace(/[^\d.,]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return+s||0};
+const lib=()=>window.XLSX?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='../semijoias/xlsx.full.min.js';s.onload=r;s.onerror=()=>j(Error('Sem internet para ler o arquivo. Tente de novo.'));document.head.append(s)});
+const sem=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const CP=[['n','Nome',/^(?!.*(cod|cpf|matric)).*(nome|aluno|cliente)/],['t','Telefone',/whats|celular|telefone|fone|contato/],['u','Data do último treino',/^(?!.*(dias|ausen|falt)).*(ultim|acesso|frequencia|presenca|check|data.*treino)/],['d','Dias sem treinar (se não tiver a data)',/dias|ausen|falt/],['m','Mensalidade (opcional)',/mensalidade|valor|preco/],['tr','Treino do aluno (opcional)',/ficha|tipo de treino|treino atual|nome do treino|modalidade|^treino$/],['c','Data de cadastro (opcional)',/cadastro/],['na','Data de nascimento (separa os menores de 18)',/nascimento/],['b','Bloqueio de notificações (respeita quem não quer mensagem)',/bloqueio/]];
+let lin=[];
+$('arq').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('impR').textContent='Lendo o arquivo...';$('mapa').hidden=$('fora').hidden=true;
+ try{await lib();const buf=await f.arrayBuffer();let wb;if(/\.csv$/i.test(f.name)){let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf);wb=XLSX.read(t,{type:'string',raw:true})}else wb=XLSX.read(buf,{cellDates:false});
+ const R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true}).filter(r=>r.some(c=>c!==''));
+ let h=R.slice(0,15).findIndex(r=>r.some(c=>CP[0][2].test(sem(c)))&&r.filter(c=>c!=='').length>1);if(h<0)h=0;const H=R[h]||[];lin=R.slice(h+1);if(!lin.length)throw Error('Não achei alunos nesse arquivo.');
+ $('mapa').innerHTML='<p style="margin-top:16px;font-weight:600">Confira as colunas:</p>'+CP.map(([k,r,x])=>{const g=H.findIndex(c=>x.test(sem(c)));return`<label for="mp-${k}">${r}</label><select id="mp-${k}"><option value="-1">Não tem</option>${H.map((c,i)=>`<option value="${i}"${i===g?' selected':''}>${esc(c||'Coluna '+(i+1))}</option>`).join('')}</select>`}).join('')+`<label for="mp-lista">Quem está nesta lista?</label><select id="mp-lista"><option value="todos">Todos os alunos</option><option value="falt"${/falt|ausen/.test(sem(f.name+' '+R.slice(0,h).flat().join(' ')))||H.some(c=>CP[3][2].test(sem(c)))?' selected':''}>Só os faltantes</option><option value="ex"${(i=>i>=0&&lin.every(r=>/inativ|encerr|cancel/.test(sem(r[i]))))(H.findIndex(c=>/situacao/.test(sem(c))))?' selected':''}>Ex-alunos, com contrato encerrado</option></select><button class="p" id="imp" style="margin-top:16px;width:100%">Importar ${pl(lin.length,'linha','linhas')}</button>`;$('mapa').hidden=false;$('impR').textContent='';$('imp').onclick=importa}
+ catch(x){$('impR').textContent=x.message||'Não consegui ler esse arquivo.'}};
+function importa(){
+ const c=Object.fromEntries(CP.map(([k])=>[k,+$('mp-'+k).value]));const tipo=$('mp-lista').value,ex=tipo==='ex';if(c.n<0||c.t<0||!ex&&c.u<0&&c.d<0){$('impR').textContent='Escolha as colunas de nome, telefone e último treino (data ou dias).';return}
+ const vis=new Set(),soFalt=tipo!=='todos';let rep=0,blo=0,men=0;
+ if(st.demo){$('impR').textContent='No exemplo não dá para importar. Entre com o login da academia.';return}
+ const M=new Map(st.al.map(a=>[a.t||'n:'+sem(a.n),a]));let nv=0,at=0,vt=0,ruim=0,sd=0;
+ for(const r of lin){const n=String(r[c.n]??'').trim();if(!n)continue;const t=fone(r[c.t]);let u=c.u<0?'':data(r[c.u]);if(u>hoje())u='';if(!u&&c.d>=0){const q=String(r[c.d]??'').match(/\d+/);if(q&&+q[0]<4000)u=menos(+q[0])}const m=c.m<0?0:din(r[c.m]),tr=c.tr<0?'':String(r[c.tr]??'').trim().slice(0,60),k=t||'n:'+sem(n);const bl=c.b>=0&&/whats|todos|sim/.test(sem(r[c.b])),cad=c.c<0?'':data(r[c.c]),na=c.na<0?'':data(r[c.na]),lm=new Date();lm.setFullYear(lm.getFullYear()-18);const me=!!na&&na>iso(lm);
+  const a=M.get(k);if(a&&vis.has(a.id)){rep++;if(bl&&!a.b){a.b=1;a.s='sair';blo++}continue}
+  if(!t)ruim++;if(!u&&!ex)sd++;if(bl)blo++;else if(me)men++;
+  if(a){at++;vis.add(a.id);a.ex=ex?1:0;if(cad)a.c=cad;a.me=me?1:0;if(bl&&!a.b){a.s='sair'}a.b=bl?1:0;a.n=n;if(u&&u>=(a.u||'')){a.u=u}if(m)a.m=m;if(tr)a.tr=tr;if(a.h&&a.u>a.h&&a.s!=='voltou'&&a.s!=='sair'){a.s='voltou';vt++}else if(a.s==='voltou'&&a.u&&a.u>a.h&&dias(a.u)>=st.cfg.min){a.s='';a.h=''}}
+  else{const x={id:'a'+Date.now().toString(36)+nv,n,t,u,m,tr,s:bl?'sair':'',h:'',ex:ex?1:0,c:cad,me:me?1:0,b:bl?1:0};M.set(k,x);st.al.push(x);vis.add(x.id);nv++}}
+ // lista só de faltantes: quem saiu dela provavelmente voltou a treinar
+ const saiu=soFalt&&vis.size?st.al.filter(a=>!vis.has(a.id)&&(ex?a.ex:a.u&&!a.ex)&&a.s!=='sair'&&a.s!=='voltou'):[],cham=saiu.filter(a=>a.h);for(const a of saiu)if(!a.h){a.u='';a.ex=0}
+ $('fora').hidden=!cham.length;$('fora').innerHTML=cham.length?`<p style="margin:14px 0 10px"><b>${pl(cham.length,'aluno chamado saiu','alunos chamados saíram')} da lista:</b> ${cham.slice(0,8).map(a=>esc(a.n)).join(', ')}${cham.length>8?` e mais ${cham.length-8}`:''}. Se voltaram a treinar, confirme.</p><button class="p" id="foraOk" style="width:100%">Marcar como voltaram</button>`:'';
+ const chI=new Set(cham.map(a=>a.id));if(cham.length)$('foraOk').onclick=()=>{for(const a of st.al)if(chI.has(a.id))a.s='voltou';salva();tudo();$('fora').hidden=true;$('impR').textContent=pl(cham.length,'aluno marcado como voltou.','alunos marcados como voltaram.')};
+ lin=[];salvaLista();salva();campos();tudo();$('mapa').hidden=true;$('impR').textContent=`${nv} novos, ${at} atualizados.`+(vt?` ${pl(vt,'aluno voltou','alunos voltaram')}!`:'')+(ruim?` ${ruim} com telefone inválido.`:'')+(sd?` ${sd} sem data de treino.`:'')+(rep?` ${rep} com telefone repetido, vai uma mensagem só.`:'')+(blo?` ${blo} com WhatsApp bloqueado, ficam de fora.`:'')+(men?` ${men} menores de idade, fale com o responsável.`:'');
+}
+/* ===== login, academias e nuvem =====
+   Usa as coleções e regras das Fichas do MR Truck (projeto escritorio-c3acb), sem regra nova:
+   - academia = os_oficinas/{id} com tipo:'academia' (nome, logo, status ativo|teste|bloqueado, fimTeste, membros[], resumo)
+   - lista    = os_oficinas/{id}/lista/p0..pN  {j: JSON [[id,n,t,u,m,tr,ex,me,b,c],...]} (500 alunos por documento, poucas leituras)
+   - estado   = os_oficinas/{id}/estado/andamento {m:{idAluno:'situacao|data|etapa|video'}} e estado/cfg {j: JSON}
+   - pessoa   = os_usuarios/{uid} papel:'academia', oficinaId = academia (bloqueada: oficinaId '' e ativo:false)
+   Administrador = regra pontoMaster(): quem consegue listar os_oficinas. */
+const V='a1',DT=7,CAMPOS=['id','n','t','u','m','tr','ex','me','b','c'];
+let F=null,auth,fs,USER=null,ADM=false,AC=null,ACD=null,ACS=[],PES=[],parar=[],pararAdm=[],est={},listaJ='',cfgJ='',tmCfg=0,tmRes=0,chegou={};
+const mostra=t=>{document.body.dataset.tela=t;for(const i of['login','adm','msg'])$('t-'+i).hidden=t!==i};
+let tmT;const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tmT);tmT=setTimeout(()=>$('toast').classList.remove('on'),3200)};
+const erro=e=>{const c=e?.code||'';return/invalid-credential|wrong-password|user-not-found/.test(c)?'E-mail ou senha errados.':/invalid-email/.test(c)?'Esse e-mail não está certo.':/too-many/.test(c)?'Muitas tentativas. Espere uns minutos.':/network|unavailable/.test(c)?'Sem internet. Confira a conexão.':/already-in-use/.test(c)?'Esse e-mail já tem login em outro sistema da Keller IA. Use outro.':/weak-password/.test(c)?'A senha precisa ter pelo menos 6 letras ou números.':/permission-denied/.test(c)?'Sem permissão. O acesso pode estar bloqueado.':'Não deu certo ('+(c||'erro')+'). Tente de novo.'};
+const ms=t=>t?.toMillis?t.toMillis():0,livre=o=>!!o&&(o.status==='ativo'||o.status==='teste'&&ms(o.fimTeste)>Date.now());
+const msg=(t,x,wa=true)=>{$('mTit').textContent=t;$('mTxt').textContent=x;$('mWa').hidden=!wa;mostra('msg')};
+const ser=a=>[a.s||'',a.h||'',a.k||'',a.vd||''].join('|'),VAZIO='|||';
+const baseJ=()=>JSON.stringify(st.al.map(a=>CAMPOS.map(k=>a[k]??'')));
+const D=(...p)=>F.doc(fs,'os_oficinas',AC,...p);
+const ruimSalvar=e=>{toast(erro(e))};
+function salva(){
+ if(st.demo||!AC)return;
+ const mud={};for(const a of st.al){const s=ser(a);if((est[a.id]||VAZIO)!==s){mud[a.id]=s;est[a.id]=s}}
+ if(Object.keys(mud).length)F.setDoc(D('estado','andamento'),{m:mud},{merge:true}).catch(ruimSalvar);
+ const cj=JSON.stringify(st.cfg);if(cj!==cfgJ){cfgJ=cj;clearTimeout(tmCfg);const ac=AC;tmCfg=setTimeout(()=>{tmCfg=0;F.setDoc(F.doc(fs,'os_oficinas',ac,'estado','cfg'),{j:cj}).catch(ruimSalvar)},700)}
+ clearTimeout(tmRes);const ac=AC;tmRes=setTimeout(()=>{if(AC!==ac)return;const ch=st.al.filter(a=>a.h&&a.s);F.updateDoc(D(),{resumo:{lista:st.al.length,chamados:ch.length,hoje:enviadosHoje(),dia:hoje(),responderam:ch.filter(a=>a.s==='respondeu'||a.s==='voltou').length,voltaram:ch.filter(a=>a.s==='voltou').length}}).catch(()=>{})},900);
+}
+async function salvaLista(){
+ if(st.demo||!AC)return;const j=baseJ();if(j===listaJ)return;const antes=Math.ceil((listaJ?JSON.parse(listaJ).length:0)/500);listaJ=j;
+ const L=JSON.parse(j),n=Math.ceil(L.length/500),bt=F.writeBatch(fs);
+ for(let i=0;i<n;i++)bt.set(D('lista','p'+i),{j:JSON.stringify(L.slice(i*500,i*500+500)),n:i});
+ for(let i=n;i<antes;i++)bt.delete(D('lista','p'+i));
+ try{await bt.commit()}catch(e){ruimSalvar(e)}
+}
+function monta(){ // junta lista + andamento + ajustes que vieram da nuvem
+ if(!chegou.lista||!chegou.est||!chegou.ac)return;
+ st={demo:false,cfg:{...CFG(),nome:ACD.nome,...(cfgJ?JSON.parse(cfgJ):{})},al:(listaJ?JSON.parse(listaJ):[]).map(r=>{const a=Object.fromEntries(CAMPOS.map((k,i)=>[k,r[i]]));const[s,h,k,vd]=(est[a.id]||VAZIO).split('|');a.s=s;a.h=h;if(k)a.k=+k;if(vd)a.vd=+vd;return a})};
+ $('nomeAc').textContent=st.cfg.nome;if(!document.activeElement?.id?.startsWith('c-'))campos();tudo();
+ if(document.body.dataset.tela!=='app'){mostra('app');tela(st.al.length?'chamar':'ajustes')}
+ $('bVolta').textContent=ADM?'Academias':'Sair';$('bVolta').dataset.x=ADM?'voltar':'sair';$('apagar').closest('.fila').hidden=!ADM;oferta();
+}
+function abre(id){
+ fecha();AC=id;chegou={};est={};listaJ='';cfgJ='';pulo.clear();mostra('carregando');
+ const ruim=e=>/permission/.test(e?.code||'')?msg('Acesso parado','O acesso desta academia está parado no momento. Fale com a gente para liberar.'):msg('Não consegui abrir',erro(e));
+ parar.push(F.onSnapshot(D(),s=>{ACD=s.exists()?s.data():null;if(!ACD||ACD.tipo!=='academia')return msg('Login de outro sistema','Este login não é do Volta Treino.');
+  if(!ADM&&!livre(ACD)){msg('Acesso parado','O acesso da '+ACD.nome+' está parado no momento. Fale com a gente para liberar.');chegou.parado=1;return}
+  if(chegou.parado){delete chegou.parado;return abre(id)}
+  const lg=$('logoAc');lg.hidden=!ACD.logo;if(ACD.logo)lg.src=ACD.logo;const pri=!chegou.ac;chegou.ac=1;if(pri)monta()},ruim));
+ parar.push(F.onSnapshot(F.collection(fs,'os_oficinas',id,'lista'),s=>{listaJ=JSON.stringify(s.docs.map(d=>d.data()).sort((a,b)=>a.n-b.n).flatMap(d=>JSON.parse(d.j)));chegou.lista=1;if(!chegou.parado)monta()},ruim));
+ parar.push(F.onSnapshot(F.collection(fs,'os_oficinas',id,'estado'),s=>{for(const d of s.docs){if(d.id==='andamento')est={...(d.data().m||{})};if(d.id==='cfg'&&!tmCfg)cfgJ=d.data().j}chegou.est=1;if(!chegou.parado)monta()},ruim));
+}
+function fecha(){for(const f of parar)f();parar=[];AC=null;ACD=null}
+// lista que já estava neste aparelho no link antigo (sem login): traz com a contagem
+function local(){for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^voltatreino(1|-[0-9a-f]{8})$/.test(k))continue;try{const x=JSON.parse(localStorage[k]);if(!x.demo&&!x.levado&&x.al?.length)return[k,x]}catch{}}return null}
+function oferta(){
+ let L=null;try{L=ADM?null:local()}catch{}const c=st.al.filter(a=>a.h).length,q=L?L[1].al.filter(a=>a.h).length:0,ok=L&&(!st.al.length||!c&&q);
+ $('traz').hidden=!ok;if(ok)$('trazT').textContent=`Achei neste aparelho uma lista com ${pl(L[1].al.length,'aluno','alunos')} e ${pl(q,'já chamado','já chamados')}.`;
+}
+async function traz(){
+ const L=local();if(!L)return;const[k,x]=L,M=new Map(st.al.map(a=>[a.t||'n:'+sem(a.n),a]));
+ x.al.forEach((o,i)=>{const a=M.get(o.t||'n:'+sem(o.n));if(a){for(const c of['s','h','k','vd'])if(o[c])a[c]=o[c]}else st.al.push({...o,id:'m'+i+'x'+Date.now().toString(36)})});
+ const cf={...x.cfg};if(!cf.nome||cf.nome==='Sua academia')delete cf.nome;st.cfg={...st.cfg,...cf};
+ salva();await salvaLista();x.levado=1;localStorage[k]=JSON.stringify(x);campos();tudo();oferta();tela('chamar');toast('Pronto. Lista e contagem agora estão no seu login.');
+}
+/* ----- administrador ----- */
+function abreAdm(){
+ fecha();for(const f of pararAdm)f();
+ pararAdm=[F.onSnapshot(F.collection(fs,'os_oficinas'),s=>{ADM=true;ACS=s.docs.map(d=>({id:d.id,...d.data()})).filter(o=>o.tipo==='academia').sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));if(!AC){mostra('adm');adm()}},e=>/permission/.test(e?.code||'')?msg('Login de outro sistema','Este login não é do Volta Treino.'):msg('Não consegui abrir',erro(e))),
+ F.onSnapshot(F.collection(fs,'os_usuarios'),s=>{PES=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.papel==='academia');if(dlgAc)pessoas(dlgAc)},()=>{})];
+}
+const situ=o=>o.status==='ativo'?['Liberada','o']:o.status==='teste'?ms(o.fimTeste)>Date.now()?['Teste até '+new Date(ms(o.fimTeste)).toLocaleDateString('pt-BR'),'']:['Teste acabou','x']:['Bloqueada','x'];
+function adm(){
+ $('aTit').textContent=ACS.length?pl(ACS.length,'academia','academias'):'Cadastre a primeira academia';
+ $('aLista').innerHTML=ACS.map(o=>{const r=o.resumo||{},[t,c]=situ(o);return`<div class="ac2"><div class="cab">${o.logo?`<img class="lg" src="${esc(o.logo)}" alt="">`:`<span class="lg">${esc((o.nome||'?')[0])}</span>`}<div><h3>${esc(o.nome)}</h3><span class="tag ${c}">${t}</span></div></div>
+ <div class="nr"><div><b>${r.lista||0}</b>na lista</div><div><b>${r.dia===hoje()?r.hoje:0}</b>chamados hoje</div><div><b>${r.responderam||0}</b>respostas</div><div><b>${r.voltaram||0}</b>voltaram</div></div>
+ <div class="bts"><button class="z" data-x="abrir" data-id="${esc(o.id)}">Abrir</button><button data-x="pessoas" data-id="${esc(o.id)}">Logins</button><button data-x="editar" data-id="${esc(o.id)}">Editar</button>${o.status!=='ativo'?`<button data-x="st" data-s="ativo" data-id="${esc(o.id)}">Liberar</button>`:''}${o.status!=='teste'?`<button data-x="st" data-s="teste" data-id="${esc(o.id)}">Teste ${DT} dias</button>`:''}${o.status!=='bloqueado'?`<button data-x="st" data-s="bloqueado" data-id="${esc(o.id)}">Bloquear</button>`:''}</div></div>`}).join('');
+}
+let dlgAc=null,novo=null;const dl=$('dlg');dl.addEventListener('close',()=>{if(dl.open)return;dlgAc=null;novo=null;dl.innerHTML=''}); // a senha some da tela
+const abreD=h=>{dl.innerHTML=h;if(!dl.open)dl.showModal()};
+const formAc=o=>`<h2>${o?'Editar academia':'Cadastrar academia'}</h2><form id="fAc" data-id="${o?esc(o.id):''}"><label for="fN">Nome da academia</label><input id="fN" required maxlength="40" value="${esc(o?.nome)}"><label for="fL">Logo (opcional)</label><input id="fL" type="file" accept="image/*">${o?'':`<label for="fS">Acesso</label><select id="fS"><option value="teste">Teste de ${DT} dias</option><option value="ativo">Liberada</option></select>`}<p class="er" id="fE" role="alert"></p><div class="bts"><button class="p" id="fB">${o?'Salvar':'Cadastrar'}</button><button type="button" data-x="fechaD">Cancelar</button></div></form>`;
+const logo=async f=>{if(!f)return'';const im=await createImageBitmap(f),q=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,160,160);return c.toDataURL('image/jpeg',.85)};
+const linkApp=()=>location.origin+location.pathname;
+function pessoas(id){
+ const o=ACS.find(x=>x.id===id);if(!o)return;dlgAc=id;const L=PES.filter(p=>p.academiaId===id);
+ if(novo){const t=`Olá! O acesso da ${o.nome} ao Volta Treino está pronto.\n\nLink: ${linkApp()}\nE-mail: ${novo.email}\nSenha: ${novo.senha}\n\nAbra no celular que usa o WhatsApp da academia.`;
+  return abreD(`<h2>Login criado</h2><p class="msg" style="background:var(--card)">${esc(t)}</p><div class="bts"><a class="bt p" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">Mandar no WhatsApp</a><button data-x="copiaL" data-t="${esc(t)}">Copiar</button><button data-x="fechaD">Fechar</button></div><p class="s" style="margin-top:14px">A senha só aparece agora.</p>`)}
+ if(dl.open&&$('pE')&&($('pE').value||$('pN').value))return;
+ abreD(`<h2>Logins</h2><p class="s">${esc(o.nome)}</p>${L.map(p=>`<div class="pes"><b>${esc(p.nome)}</b><p class="s" style="overflow-wrap:anywhere">${esc(p.email)}${p.ativo===false?' · bloqueado':''}</p><div class="bts" style="margin-top:8px"><button data-x="pesA" data-id="${esc(p.id)}">${p.ativo===false?'Liberar':'Bloquear'}</button><button data-x="pesS" data-e="${esc(p.email)}">Trocar senha</button></div></div>`).join('')||'<p style="margin-top:14px">Nenhum login ainda.</p>'}
+ <form id="fPes"><h3 style="margin-top:24px">Novo login</h3><label for="pN">Nome da pessoa</label><input id="pN" required><label for="pE">E-mail</label><input id="pE" type="email" autocomplete="off" required><label for="pS">Senha (6 ou mais)</label><input id="pS" type="text" autocomplete="off" minlength="6" required><p class="er" id="fE" role="alert"></p><div class="bts"><button class="p" id="fB">Criar login</button><button type="button" data-x="fechaD">Fechar</button></div></form>`);
+}
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+ if(f.id==='fLogin'){const b=$('lBtn');b.disabled=true;$('lErr').textContent='';try{await F.signInWithEmailAndPassword(auth,$('lEmail').value.trim(),$('lSenha').value);$('lSenha').value=''}catch(x){$('lErr').textContent=erro(x)}b.disabled=false}
+ if(f.id==='fAc'){const nome=$('fN').value.trim(),id=f.dataset.id,b=$('fB');if(!nome)return;b.disabled=true;
+  try{let lg='';try{lg=await logo($('fL').files[0])}catch{throw{code:'imagem que não abriu'}}
+   if(id)await F.updateDoc(F.doc(fs,'os_oficinas',id),lg?{nome,logo:lg}:{nome});
+   else{const n='academia-'+sem(nome).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)+'-'+Math.random().toString(36).slice(2,6);
+    await F.setDoc(F.doc(fs,'os_oficinas',n),{tipo:'academia',nome,logo:lg,membros:[],status:$('fS').value,fimTeste:F.Timestamp.fromDate(new Date(Date.now()+DT*864e5)),criadoEm:F.serverTimestamp()});if(!ACS.some(x=>x.id===n))ACS.push({id:n,nome,status:'teste'});return pessoas(n)}
+   dl.close();toast('Salvo')}catch(x){$('fE').textContent=erro(x);b.disabled=false}}
+ if(f.id==='fPes'){const g=i=>$(i).value.trim(),nome=g('pN'),email=g('pE').toLowerCase(),senha=g('pS'),id=dlgAc,b=$('fB');if(email===(USER.email||'').toLowerCase()){$('fE').textContent='Use o e-mail da academia, diferente do seu.';return}b.disabled=true;let a2;
+  try{a2=F.initializeApp(FB,'cad'+Date.now());const au=F.getAuth(a2),cr=await F.createUserWithEmailAndPassword(au,email,senha),u=cr.user.uid;await F.signOut(au);
+   novo={email,senha};await F.setDoc(F.doc(fs,'os_usuarios',u),{nome,email,papel:'academia',oficinaId:id,academiaId:id,ativo:true,criadoEm:F.serverTimestamp()});pessoas(id)}
+  catch(x){novo=null;if($('fE'))$('fE').textContent=erro(x);b.disabled=false}finally{if(a2)F.deleteApp(a2).catch(()=>{})}}
+});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,id=b.dataset.id;
+ try{
+ if(x==='sair'){if(!F){location.href=location.pathname;return}fecha();await F.signOut(auth)}
+ if(x==='voltar')abreAdm();
+ if(x==='esqueci'){const m=$('lEmail').value.trim();if(!m){$('lErr').textContent='Digite o seu e-mail acima e toque de novo.';return}await F.sendPasswordResetEmail(auth,m);$('lErr').textContent='Mandamos um e-mail para criar a senha nova. Olhe também o spam.'}
+ if(x==='nova')abreD(formAc());if(x==='editar')abreD(formAc(ACS.find(o=>o.id===id)));if(x==='pessoas'){dl.innerHTML='';pessoas(id)}
+ if(x==='abrir')abre(id);if(x==='fechaD')dl.close();if(x==='traz'){b.disabled=true;await traz();b.disabled=false}
+ if(x==='st'){const s=b.dataset.s;if(s==='bloqueado'&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Bloquear'}},4000);return}await F.updateDoc(F.doc(fs,'os_oficinas',id),{status:s,...(s==='teste'?{fimTeste:F.Timestamp.fromDate(new Date(Date.now()+DT*864e5))}:{})});toast(s==='ativo'?'Academia liberada':s==='teste'?'Teste de '+DT+' dias liberado':'Academia bloqueada')}
+ if(x==='pesA'){const p=PES.find(o=>o.id===id),at=p.ativo===false;await F.updateDoc(F.doc(fs,'os_usuarios',id),{ativo:at,oficinaId:at?p.academiaId:''});toast(at?'Login liberado':'Login bloqueado')}
+ if(x==='pesS'){await F.sendPasswordResetEmail(auth,b.dataset.e);toast('E-mail de troca de senha enviado')}
+ if(x==='copiaL'){await navigator.clipboard.writeText(b.dataset.t);toast('Copiado')}
+ }catch(er){if(x==='esqueci')$('lErr').textContent=erro(er);else toast(erro(er))}});
+/* ----- começo ----- */
+const FB={apiKey:'AIzaSyBZyZ4Dqs0BI5VSsm3HB2TNGpk7Z7330CE',authDomain:'escritorio-c3acb.firebaseapp.com',projectId:'escritorio-c3acb',storageBucket:'escritorio-c3acb.firebasestorage.app',messagingSenderId:'752996396852',appId:'1:752996396852:web:13569631f01d301d5a3f61'};
+if(new URLSearchParams(location.search).has('demo')){st=demo();$('bVolta').textContent='Entrar';$('bVolta').dataset.x='sair';mostra('app');campos();tudo();tela('hoje')}
+else{mostra('carregando');
+ try{const B='https://www.gstatic.com/firebasejs/10.12.2/firebase-',[a,b,c]=await Promise.all(['app','auth','firestore'].map(x=>import(B+x+'.js')));F={...a,...b,...c};
+  const bd=await new Promise(r=>{setTimeout(()=>r(false),1500);try{const q=indexedDB.open('kia-teste-banco');q.onsuccess=()=>{try{q.result.close()}catch{}r(true)};q.onerror=()=>r(false)}catch{r(false)}});
+  const app=F.initializeApp(FB);auth=F.initializeAuth(app,{persistence:bd?[F.indexedDBLocalPersistence,F.browserLocalPersistence,F.inMemoryPersistence]:[F.browserLocalPersistence,F.inMemoryPersistence]});
+  try{fs=F.initializeFirestore(app,{localCache:bd?F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()}):F.memoryLocalCache()})}catch{fs=F.initializeFirestore(app,{localCache:F.memoryLocalCache()})}
+  F.onAuthStateChanged(auth,async u=>{fecha();for(const f of pararAdm)f();pararAdm=[];ADM=false;USER=u;if(dl.open)dl.close();if(!u)return mostra('login');mostra('carregando');
+   try{const p=await F.getDoc(F.doc(fs,'os_usuarios',u.uid));if(p.exists()){const d=p.data();if(d.papel!=='academia')return msg('Login de outro sistema','Este login não é do Volta Treino.');if(d.ativo===false||!d.oficinaId)return msg('Acesso parado','O seu login está parado no momento. Fale com a gente para liberar.');return abre(d.oficinaId)}}
+   catch(e){if(!/permission/.test(e?.code||''))return msg('Não consegui abrir',erro(e))}
+   abreAdm()});
+ }catch(e){msg('Sem internet','Não consegui carregar o app. Confira a internet e abra de novo.',false)}
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ // versão nova entra sozinha, sem interromper quem está digitando
+ const ve=async()=>{try{const r=await(await fetch('version.json',{cache:'no-store'})).json();if(r.v!==V&&!dl.open&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')&&$('mapa').hidden)location.reload()}catch{}};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)ve()});setInterval(ve,18e5);
+}
+})();
+</script></body></html>

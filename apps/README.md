@@ -250,3 +250,11 @@ Abre as Fichas (../mrtruck/) e o Controle de Estoque (../mrtruck-estoque/) lado 
 - Lista já pronta: `listas/<id>.bin`, criptografada (AES-GCM). A chave vai só no link do cliente (depois do #) e NUNCA pode ser escrita neste repositório. Nunca subir lista de alunos aberta.
 - O andamento (quem já foi chamado) fica só no aparelho (localStorage `voltatreino-<id>`). Não mudar essa chave: a pessoa perderia o andamento e mandaria repetido.
 - Academia MT: página do vídeo em `volte/` (vídeo, logo e prévia para o WhatsApp) e entrada do app em `volte/app/` (só passa para o app, com a logo na prévia). `apps/volta-treino/mt/` só redireciona. O mapa `VIDEO` do index.html liga o vídeo à lista.
+
+## Volta Treino com login (produto Keller IA, multiacademia)
+- App: https://kellercamilodeoliveira-del.github.io/apps/academias/ (arquivo único `apps/academias/index.html`). Exemplo sem login: `?demo=1`.
+- O Keller é o administrador (regra `pontoMaster()`); cada academia tem login próprio e só vê a lista dela. Painel: cadastrar academia, criar login, Liberar / Teste 7 dias / Bloquear, trocar senha, logo, abrir a academia (sem botão de envio: quem envia é o celular da academia).
+- NÃO tem regras próprias no Firebase: usa `escritorio-c3acb` e as regras das Fichas do MR Truck. Academia = `os_oficinas/{id}` com `tipo:'academia'`; lista em `lista/p0..pN` (500 alunos por documento); andamento em `estado/andamento`; ajustes em `estado/cfg`; pessoa = `os_usuarios/{uid}` com `papel:'academia'`. As academias aparecem na lista de oficinas do painel do MR Truck: não mexer nelas por lá.
+- Quem usava o link sem login (`apps/volta-treino/`) abre o novo NO MESMO navegador, entra e toca em "Trazer para o meu login": vem a lista com a contagem. O link antigo continua no ar.
+- Não ligar envio automático por QR Code no número da academia.
+- Publicar: subir `V` (index.html), `VERSAO` (sw.js) e `version.json` com o mesmo valor (a2, a3…). Teste obrigatório: `python3 tests/academias/app.py` (tem que terminar com "TUDO OK").
