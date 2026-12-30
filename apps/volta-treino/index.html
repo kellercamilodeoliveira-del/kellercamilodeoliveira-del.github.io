@@ -51,6 +51,7 @@ section{padding-top:26px}.fila{background:var(--card);border-radius:16px;padding
 <h3 style="margin-top:30px">Mensagens</h3><p class="s">Use {nome}, {academia}, {treino}, {video} e {virada} (a frase de fim ou começo de ano). O sistema troca sozinho. Sem o treino na lista, a frase do treino some.</p>
 <label for="c-v0">Frase até 31 de dezembro</label><textarea id="c-v0" rows="2"></textarea>
 <label for="c-v1">Frase de janeiro, troca sozinha no dia 1º</label><textarea id="c-v1" rows="2"></textarea>
+<label for="c-v2">De 2 a 31 de janeiro, no lugar de "2027 é o seu ano!"</label><textarea id="c-v2" rows="2"></textarea>
 <label for="c-m5">Sem link do vídeo</label><textarea id="c-m5" rows="5"></textarea>
 <label for="c-m6">Quando o vídeo chegar, para quem respondeu</label><textarea id="c-m6" rows="4"></textarea>
 <label for="c-m0">Até 30 dias sem treinar</label><textarea id="c-m0" rows="5"></textarea>
@@ -75,7 +76,7 @@ const hoje=()=>iso(new Date()),pd=s=>{const[a,b,c]=s.split('-').map(Number);retu
 const dias=s=>Math.round((pd(hoje())-pd(s))/DIA),menos=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 const rs=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const CFG=()=>({nome:'Sua academia',video:'',min:15,lim:30,
-mes:150,v0:'O ano está acabando, e ainda dá tempo de começar o próximo treinando.',v1:'Feliz ano novo! Que tal começar o ano treinando?',
+mes:150,v0:'O ano está acabando, e ainda dá tempo de começar o próximo treinando.',v1:'Feliz ano novo! Que tal começar o ano treinando?',v2:'Feliz 2027! O ano já começou. Bora começar treinando?',
 m5:'Oi, {nome}! Aquela força de quando você treinava ainda está aí dentro. 💪\n\nVolte a treinar com a gente na {academia}. 2027 é o seu ano!\n\n1 - Quero voltar\n2 - Falar com a equipe\n3 - Não quero receber mensagens',m6:'Oi, {nome}! O vídeo da {academia} chegou:\n{video}\n\nVamos marcar o seu dia para voltar?',
 m4:'Oi, {nome}! Aquela força de quando você treinava ainda está aí dentro. 💪\n{video}\n\nVolte a treinar com a gente na {academia}. 2027 é o seu ano!\n\n1 - Quero voltar\n2 - Falar com a equipe\n3 - Não quero receber mensagens',
 m0:'Oi, {nome}! Aqui é da {academia}. Sentimos sua falta! {treino}Quer voltar a treinar com a gente?\n{video}\n\n1 - Quero voltar\n2 - Falar com a equipe\n3 - Agora não',
@@ -105,7 +106,9 @@ const pode=a=>etapa(a)&&!a.me&&(a.ex||a.u&&dias(a.u)>=st.cfg.min)&&(st.demo||a.t
 const sumido=a=>a.s!=='voltou'&&a.s!=='sair'&&!!(a.ex||a.u&&dias(a.u)>=st.cfg.min);
 // a frase troca sozinha: dezembro usa v0, janeiro usa v1, depois some
 const virada=()=>{const m=new Date().getMonth();return(m===11?st.cfg.v0:m===0?st.cfg.v1:'').trim()};
-const texto=(a,vd)=>{const d=dias(a.u),c=st.cfg;return(vd?c.m6:etapa(a)===2?c.m3:!c.video&&!st.demo?c.m5:a.ex?c.m4:d<=30?c.m0:d<=90?c.m1:c.m2).replaceAll('{nome}',nm(a.n)).replaceAll('{academia}',c.nome).replaceAll('{video}',c.video).replace(/\{virada\} ?/g,virada()?virada()+' ':'').replace(/\{treino\} ?/g,a.tr?`Seu treino de ${a.tr} está te esperando. `:'').replace(/\n{3,}/g,'\n\n').trim()};
+// virou o ano: troca a frase sozinha, mesmo nas mensagens já salvas no celular
+const anoNovo=t=>{const h=hoje(),v=(st.cfg.v2||'').trim();return v&&h>='2027-01-02'&&h<='2027-01-31'?t.replaceAll('2027 é o seu ano!',()=>v):t};
+const texto=(a,vd)=>{const d=dias(a.u),c=st.cfg;return anoNovo(vd?c.m6:etapa(a)===2?c.m3:!c.video&&!st.demo?c.m5:a.ex?c.m4:d<=30?c.m0:d<=90?c.m1:c.m2).replaceAll('{nome}',nm(a.n)).replaceAll('{academia}',c.nome).replaceAll('{video}',c.video).replace(/\{virada\} ?/g,virada()?virada()+' ':'').replace(/\{treino\} ?/g,a.tr?`Seu treino de ${a.tr} está te esperando. `:'').replace(/\n{3,}/g,'\n\n').trim()};
 const enviadosHoje=()=>st.al.filter(a=>a.h===hoje()&&a.s!=='').length;
 const noMes=()=>st.al.filter(a=>a.h?.slice(0,7)===hoje().slice(0,7)&&a.s!=='').length;
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
@@ -146,8 +149,8 @@ function lista(){
  $('lista').innerHTML=L.slice(0,max).map(a=>`<li><div class="l"><b>${esc(a.n)}</b><span class="d ${a.s==='voltou'?'o':sumido(a)?'x':''}">${a.s==='voltou'?'Voltou':a.ex?'Ex-aluno':a.u?pl(dias(a.u),'dia','dias'):'Sem data'}</span></div><p class="s">${a.s&&a.s!=='voltou'?S[a.s]+(a.h?' em '+pd(a.h).toLocaleDateString('pt-BR'):''):a.s?'Chamado em '+(a.h?pd(a.h).toLocaleDateString('pt-BR'):'-'):'Ainda não chamado'}${!st.demo&&!a.t?' · telefone inválido':''}${a.me?' · menor de idade, fale com o responsável':''}${a.b?' · WhatsApp bloqueado no sistema da academia':''}</p>${a.b&&a.s==='sair'?'':a.s==='voltou'||a.s==='sair'?`<div class="ac"><button data-m="" data-id="${esc(a.id)}">Desfazer</button></div>`:`<div class="ac">${a.s==='respondeu'&&st.cfg.video&&a.t&&!st.demo?`<a class="bt ${a.vd?'':'p'}" style="min-height:44px;font-size:15px;padding:8px 14px;flex:none" target="_blank" rel="noopener" data-a="vid" data-id="${esc(a.id)}" href="https://wa.me/${a.t}?text=${encodeURIComponent(texto(a,1))}">${a.vd?'Mandar vídeo de novo':'Mandar o vídeo'}</a>`:''}${a.h&&a.s!=='respondeu'?`<button data-m="respondeu" data-id="${esc(a.id)}">Respondeu</button>`:''}<button data-m="voltou" data-id="${esc(a.id)}">Voltou</button><button data-m="sair" data-id="${esc(a.id)}">Não quer</button></div>`}</li>`).join('')||'<li>Nenhum aluno aqui.</li>';
 }
 function tela(v){for(const b of document.querySelectorAll('nav button')){const on=b.dataset.v===v;on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');$('v-'+b.dataset.v).hidden=!on}scrollTo(0,0)}
-const campos=()=>{for(const k of['nome','video','min','lim','m0','m1','m2','m3','m4','m5','m6','v0','v1','mes'])$('c-'+k).value=st.cfg[k]};
-for(const k of['nome','video','min','lim','m0','m1','m2','m3','m4','m5','m6','v0','v1','mes'])$('c-'+k).addEventListener('input',e=>{let v=e.target.value;if(k==='min'||k==='lim'||k==='mes'){v=Math.floor(+v);if(!(v>=+e.target.min&&v<=+e.target.max))return}if(k==='video'&&v&&!/^https?:\/\//i.test(v))return;st.cfg[k]=v;salva();tudo()});
+const campos=()=>{for(const k of['nome','video','min','lim','m0','m1','m2','m3','m4','m5','m6','v0','v1','v2','mes'])$('c-'+k).value=st.cfg[k]};
+for(const k of['nome','video','min','lim','m0','m1','m2','m3','m4','m5','m6','v0','v1','v2','mes'])$('c-'+k).addEventListener('input',e=>{let v=e.target.value;if(k==='min'||k==='lim'||k==='mes'){v=Math.floor(+v);if(!(v>=+e.target.min&&v<=+e.target.max))return}if(k==='video'&&v&&!/^https?:\/\//i.test(v))return;st.cfg[k]=v;salva();tudo()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-ir],[data-a],[data-m],[data-q]');if(!b)return;const d=b.dataset,a=st.al.find(x=>x.id===d.id);
  if(d.q){aberta=+d.q===aberta?-1:+d.q;tudo();document.querySelector(`[data-q="${d.q}"]`).focus();return}
  if(d.v||d.ir)return tela(d.v||d.ir);
